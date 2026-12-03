@@ -133,7 +133,8 @@ export default defineSchema({
     expiresAt: v.number(),
   })
     .index("by_tokenHash", ["tokenHash"])
-    .index("by_passId", ["passId"]),
+    .index("by_passId", ["passId"])
+    .index("by_expiresAt", ["expiresAt"]),
 
   // AI product mockups made in the Mockup Studio
   mockups: defineTable({

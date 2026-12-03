@@ -146,15 +146,44 @@ export const startSession = mutation({
     if (!pass?.isActive) return { ok: false as const, reason: "invalid" as const, retryAfterMs: 0 };
 
     const token = newSessionToken();
-    await ctx.db.insert("studioSessions", {
+    const expiresAt = Date.now() + SESSION_DAYS * 86_400_000;
+    const sessionId = await ctx.db.insert("studioSessions", {
       passId: pass._id,
       tokenHash: await sha256(token),
-      expiresAt: Date.now() + SESSION_DAYS * 86_400_000,
+      expiresAt,
     });
+    // queries can't read the clock, so an expired session is deleted rather than checked
+    await ctx.scheduler.runAt(expiresAt, internal.mockups.expireSession, { sessionId });
     // keep the table tidy: drop this pass's expired sessions
     const old = await ctx.db.query("studioSessions").withIndex("by_passId", (q) => q.eq("passId", pass._id)).take(50);
     await Promise.all(old.filter((x) => x.expiresAt < Date.now()).map((x) => ctx.db.delete(x._id)));
     return { ok: true as const, token };
+  },
+});
+
+/** Deletes one session at its expiry time (scheduled by startSession). */
+export const expireSession = internalMutation({
+  args: { sessionId: v.id("studioSessions") },
+  returns: v.null(),
+  handler: async (ctx, { sessionId }) => {
+    const s = await ctx.db.get(sessionId);
+    if (s && s.expiresAt <= Date.now()) await ctx.db.delete(sessionId);
+    return null;
+  },
+});
+
+/** Hourly backstop: deletes any expired sessions (also covers sessions made before expireSession existed). */
+export const sweepExpiredSessions = internalMutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    const expired = await ctx.db
+      .query("studioSessions")
+      .withIndex("by_expiresAt", (q) => q.lte("expiresAt", Date.now()))
+      .take(200);
+    await Promise.all(expired.map((x) => ctx.db.delete(x._id)));
+    if (expired.length === 200) await ctx.scheduler.runAfter(0, internal.mockups.sweepExpiredSessions, {});
+    return null;
   },
 });
 
