@@ -1,9 +1,9 @@
 import { COMPANY, telHref, waLink } from '@/data/site';
 
 /* "We're working on the site" screen. While MAINTENANCE is true the proxy
-   (src/proxy.js) shows this to every visitor who isn't signed in to the admin,
-   with a 503 so search engines keep the old listing and check back later.
-   Signed-in staff see the real site. Only on the live site: local dev and
+   (src/proxy.js) shows this to every visitor, signed in or not, with a 503
+   so search engines keep the old listing and check back later. The admin
+   still works. Only on the live site: local dev and
    Vercel previews always show the real site. Set SHOW_ON_LIVE to false to go live. */
 const SHOW_ON_LIVE = true;
 export const MAINTENANCE = SHOW_ON_LIVE && process.env.VERCEL_ENV === 'production';

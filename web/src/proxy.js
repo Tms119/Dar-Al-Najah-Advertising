@@ -3,7 +3,8 @@ import { convexAuthNextjsProxy, nextjsProxyRedirect } from '@/lib/convexAuth';
 import { MAINTENANCE, maintenanceHtml } from '@/lib/maintenance';
 
 // Guards the admin area, and while MAINTENANCE is on shows the "new site
-// coming soon" screen to visitors who aren't signed in (staff see the site).
+// coming soon" screen on every public page, to everyone (staff included:
+// they check the real site on a local copy or a Vercel preview).
 export default convexAuthNextjsProxy(async (request, { isAuthenticated }) => {
   const { pathname } = request.nextUrl;
 
@@ -15,7 +16,7 @@ export default convexAuthNextjsProxy(async (request, { isAuthenticated }) => {
     return;
   }
 
-  if (MAINTENANCE && !(await isAuthenticated())) {
+  if (MAINTENANCE) {
     return new NextResponse(maintenanceHtml(), {
       status: 503, // temporary: search engines keep the listing and retry
       headers: { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '86400', 'Cache-Control': 'no-store' },
