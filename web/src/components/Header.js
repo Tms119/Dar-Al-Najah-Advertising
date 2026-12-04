@@ -51,6 +51,8 @@ export default function Header() {
   const active = mega ? (SERVICES.find((c) => c.id === svc) ?? SERVICES[0]) : null;
   const shown = peek && active?.groups.some((g) => g.items.includes(peek)) ? peek : null;
   const hrefOf = (c) => c.href ?? categoryHref(c.id);
+  // phone menu: the category shown in the right-hand pane (first one by default)
+  const mCat = SERVICES.find((c) => !c.href && c.id === mobileCat) ?? SERVICES.find((c) => !c.href);
 
   // Hover intent: wait a moment before closing, so moving the mouse from a
   // pill down into the dropdown (or a slightly wobbly path) doesn't close it.
@@ -205,36 +207,45 @@ export default function Header() {
           <Logo onClick={() => setOpen(false)} />
           <button className="pill" onClick={() => setOpen(false)}>Close ✕</button>
         </div>
-        <div className="mobile-list">
-          {SERVICES.map((c, i) => c.href ? (
-            <Link key={c.id} href={c.href} className="m-link m-link-svc" style={{ '--i': i }}>
-              <span><i className="dot" style={{ background: c.color }} />{c.name}</span>
-            </Link>
-          ) : (
-            <div key={c.id} className={`m-cat ${mobileCat === c.id ? 'is-open' : ''}`} style={{ '--i': i }}>
-              <button className="m-cat-btn" onClick={() => setMobileCat(mobileCat === c.id ? null : c.id)}>
-                <span><i className="dot" style={{ background: c.color }} />{c.name}</span>
-                <span className="m-plus">+</span>
+        <div className="m-split">
+          <nav className="m-rail" aria-label="Services">
+            {SERVICES.map((c) => c.href ? (
+              <Link key={c.id} href={c.href} className="m-rail-btn" style={{ '--c': c.color }}>
+                <span>{c.name}</span><b aria-hidden="true">›</b>
+              </Link>
+            ) : (
+              <button key={c.id} type="button" className={`m-rail-btn ${mCat?.id === c.id ? 'is-on' : ''}`} style={{ '--c': c.color }} aria-pressed={mCat?.id === c.id} onClick={() => setMobileCat(c.id)}>
+                <span>{c.name}</span><b aria-hidden="true">›</b>
               </button>
-              <div className="m-cat-body">
-                <div>
-                  {c.groups.map((g) => (
-                    <div key={g.name} className="m-group">
-                      <h5>{g.name}</h5>
-                      <div className="m-chips">
-                        {g.items.map((it) => (
-                          <Link key={it.slug} href={`/products/${it.slug}`} className="chip">{it.name}</Link>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+            ))}
+            <div className="m-rail-foot">
+              {isStaff && <Link href="/admin" className="m-rail-link is-dash">Dashboard ↗</Link>}
+              <Link href="/products" className="m-rail-link">All products</Link>
+              <Link href="/contact" className="m-rail-link">Contact</Link>
             </div>
-          ))}
-          {isStaff && <Link href="/admin" className="m-link m-dash" style={{ '--i': 0 }}>Dashboard ↗</Link>}
-          <Link href="/products" className="m-link" style={{ '--i': SERVICES.length }}>All products</Link>
-          <Link href="/contact" className="m-link" style={{ '--i': SERVICES.length + 1 }}>Contact</Link>
+          </nav>
+          {mCat && (
+            <div className="m-pane" key={mCat.id} style={{ '--c': mCat.color }}>
+              <Link href={categoryHref(mCat.id)} className="m-pane-title">{mCat.name} <b aria-hidden="true">▸</b></Link>
+              {mCat.groups.map((g) => (
+                <div key={g.name} className="m-group">
+                  <h5>{g.name}</h5>
+                  <div className="m-tiles">
+                    {g.items.map((it) => (
+                      <Link key={it.slug} href={`/products/${it.slug}`} className="m-tile">
+                        <span className="m-tile-img">
+                          {it.image
+                            ? <Photo src={it.image} alt="" fill sizes="110px" className="m-tile-photo" />
+                            : <Mock shape={it.shape} color={mCat.color} />}
+                        </span>
+                        <span className="m-tile-name">{it.name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         <div className="mobile-foot">
           <a href={telHref}>{COMPANY.phone}</a>

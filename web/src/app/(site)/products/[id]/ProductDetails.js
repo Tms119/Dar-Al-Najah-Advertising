@@ -3,9 +3,8 @@
 import Photo from '@/components/Photo';
 import { useState } from 'react';
 import Mock from '@/components/Mock';
-import { WhatsAppIcon } from '@/components/icons';
-import { COMPANY, waAbout } from '@/data/site';
-import { SpecList } from './ProductVariants';
+import { COMPANY } from '@/data/site';
+import ProductOptions from './ProductOptions';
 
 const PERKS = [
   { title: 'High-quality print', text: 'Bright, durable prints that make your brand stand out.', path: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z' },
@@ -23,11 +22,18 @@ const STEPS = [
    No prices online: customers ask on WhatsApp and get a tailored quote. */
 export default function ProductDetails({ p }) {
   const [view, setView] = useState(0);
+  const [vi, setVi] = useState(0); // picked type (variant)
+  const [picks, setPicks] = useState({}); // picked size, material…
+  const v = p.variants[vi];
 
-  // real photos when uploaded, otherwise illustrated views
-  const views = p.images.length
-    ? p.images.map((url) => ({ url }))
+  // the picked type's photo first, then the product's own photos;
+  // illustrated views until any photos exist
+  const photos = [...(v?.image ? [v.image] : []), ...p.images];
+  const views = photos.length
+    ? photos.map((url) => ({ url }))
     : [{ bg: p.tint }, { bg: '#fff' }, { bg: '#121212' }];
+  const pickType = (i) => { setVi(i); setPicks({}); setView(0); };
+  const pick = (label, x) => setPicks((cur) => ({ ...cur, [label]: x }));
   const cur = views[Math.min(view, views.length - 1)];
 
   return (
@@ -36,7 +42,7 @@ export default function ProductDetails({ p }) {
         <div className="pdp-stage" style={{ background: cur.url ? '#fff' : cur.bg }}>
           {p.badge && <span className="p-badge">{p.badge}</span>}
           {cur.url ? (
-            <Photo src={cur.url} alt={p.name} fill eager sizes="(max-width: 980px) 100vw, 50vw" className="pdp-photo" key={cur.url} />
+            <Photo src={cur.url} alt={v && view === 0 && v.image ? `${p.name}: ${v.name}` : p.name} fill eager sizes="(max-width: 980px) 100vw, 50vw" className="pdp-photo" key={cur.url} />
           ) : (
             <>
               <Mock shape={p.shape} color={p.color} className="pdp-mock" title={p.name} key={view} />
@@ -60,26 +66,7 @@ export default function ProductDetails({ p }) {
         <h1 className="display lg">{p.name}</h1>
         <p className="pdp-desc">{p.desc}</p>
 
-        {p.variants.length > 0 && (
-          <a href="#options" className="pdp-options-link" style={{ '--c': p.color }}>
-            <span>{p.variants.length}</span> option{p.variants.length === 1 ? '' : 's'} to choose from: {p.variants.slice(0, 3).map((v) => v.name).join(', ')}{p.variants.length > 3 ? '…' : ''} <b>↓</b>
-          </a>
-        )}
-
-        {(p.specs.length > 0 || p.features.length > 0) && (
-          <div className="pdp-specs">
-            <h2>Specifications</h2>
-            <SpecList specs={p.specs} />
-            {p.features.length > 0 && <ul className="pv-features">{p.features.map((f) => <li key={f}>{f}</li>)}</ul>}
-          </div>
-        )}
-
-        <div className="pdp-ask">
-          <p>Tell us what you need: size, quantity, finish and deadline. We reply fast with options and a quote.</p>
-          <a className="btn btn-ink btn-wa" href={waAbout(`Hi Dar Al Najah! I'm interested in ${p.name}.`, `/products/${p.id}`)} target="_blank" rel="noopener noreferrer">
-            <WhatsAppIcon size={18} /> Ask on WhatsApp
-          </a>
-        </div>
+        <ProductOptions p={p} vi={vi} onType={pickType} picks={picks} onPick={pick} />
 
         <ul className="pdp-perks">
           {PERKS.map((k) => (
