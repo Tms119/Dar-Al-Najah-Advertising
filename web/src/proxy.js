@@ -1,14 +1,32 @@
+import { NextResponse } from 'next/server';
 import { convexAuthNextjsProxy, nextjsProxyRedirect } from '@/lib/convexAuth';
+import { MAINTENANCE, maintenanceHtml } from '@/lib/maintenance';
 
-// Guards the admin area only. Public pages never run this.
+// Guards the admin area, and while MAINTENANCE is on shows the "new site
+// coming soon" screen to visitors who aren't signed in (staff see the site).
 export default convexAuthNextjsProxy(async (request, { isAuthenticated }) => {
   const { pathname } = request.nextUrl;
-  const isSignIn = pathname === '/admin/signin';
-  const authed = await isAuthenticated();
-  if (!isSignIn && !authed) return nextjsProxyRedirect(request, '/admin/signin');
-  if (isSignIn && authed) return nextjsProxyRedirect(request, '/admin');
+
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    const isSignIn = pathname === '/admin/signin';
+    const authed = await isAuthenticated();
+    if (!isSignIn && !authed) return nextjsProxyRedirect(request, '/admin/signin');
+    if (isSignIn && authed) return nextjsProxyRedirect(request, '/admin');
+    return;
+  }
+
+  if (MAINTENANCE && !(await isAuthenticated())) {
+    return new NextResponse(maintenanceHtml(), {
+      status: 503, // temporary: search engines keep the listing and retry
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '86400', 'Cache-Control': 'no-store' },
+    });
+  }
 });
 
 export const config = {
-  matcher: ['/admin', '/admin/:path*'],
+  // admin, plus every public page while MAINTENANCE is on. Skipped: Next.js
+  // files, API and auth routes, the Mockup Studio, and files with an extension
+  // (images, robots.txt, sitemap.xml…). When going live, set MAINTENANCE to
+  // false and drop the second pattern so public pages skip the proxy again.
+  matcher: ['/admin', '/admin/:path*', '/((?!_next/|api/|auth/|studio|admin|.*\\..*).*)'],
 };

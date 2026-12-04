@@ -338,3 +338,27 @@ export const importPhotos = internalAction({
     return { stored, failed };
   },
 });
+
+export const categoryIdBySlug = internalQuery({
+  args: { slug: v.string() },
+  returns: v.union(v.id("categories"), v.null()),
+  handler: async (ctx, { slug }) =>
+    (await ctx.db.query("categories").withIndex("by_slug", (q) => q.eq("slug", slug)).unique())?._id ?? null,
+});
+
+/** Sets a category's cover (home cards, menu) from a supplied photo URL:
+    npx convex run --prod catalogDetails:setCategoryCoverFromUrl '{"slug":"signboards","url":"https://…"}' */
+export const setCategoryCoverFromUrl = internalAction({
+  args: { slug: v.string(), url: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { slug, url }): Promise<boolean> => {
+    const categoryId: Id<"categories"> | null = await ctx.runQuery(internal.catalogDetails.categoryIdBySlug, { slug });
+    if (!categoryId) return false;
+    const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130 Safari/537.36" } });
+    const blob = await res.blob();
+    if (!res.ok || !blob.type.startsWith("image/")) throw new Error(`Not an image: HTTP ${res.status} ${blob.type}`);
+    const storageId = await ctx.storage.store(blob);
+    await ctx.runMutation(internal.catalogSeeds.attachImage, { storageId, productId: null, categoryId });
+    return true;
+  },
+});
