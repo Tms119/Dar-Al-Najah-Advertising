@@ -17,3 +17,15 @@ npx convex run catalogDetails:extraViewsUntilDone "$(cat scripts/catalog-details
 ```
 
 Add `--prod` to run against the live site.
+
+## Partner photos (dlxprint)
+
+`photos.json` lists dlxprint photos for each product: option photos are matched
+by option name, and `images` replace the photos of products without options.
+Import it in chunks (one action has a 10-minute limit):
+
+```bash
+for i in $(seq 0 8 96); do npx convex run --prod catalogDetails:importPhotos "$(python3 -c "import json;d=json.load(open('scripts/catalog-details/photos.json'));print(json.dumps({'items':d['items'][$i:$i+8]}))")"; done
+```
+
+`catalogDetails:stopPhotoJobs` stops the AI option-photo and extra-view jobs.

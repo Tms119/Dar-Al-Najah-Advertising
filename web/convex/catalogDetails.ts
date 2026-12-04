@@ -258,3 +258,83 @@ export const extraViewsUntilDone = internalAction({
     return `${made} made; ${Math.max(0, todo.length - 12)} products queued for the next batch.`;
   },
 });
+
+/* ---------- supplied photos (our print partner's product photos) ---------- */
+
+/** Stops the variant-photo and extra-view jobs (pending and running runs). */
+export const stopPhotoJobs = internalMutation({
+  args: {},
+  returns: v.number(),
+  handler: async (ctx) => {
+    const jobs = await ctx.db.system.query("_scheduled_functions").order("desc").take(300);
+    let n = 0;
+    for (const j of jobs) {
+      if (/variantPhotosUntilDone|extraViewsUntilDone/.test(j.name) && (j.state.kind === "pending" || j.state.kind === "inProgress")) {
+        await ctx.scheduler.cancel(j._id);
+        n++;
+      }
+    }
+    return n;
+  },
+});
+
+export const productIdBySlug = internalQuery({
+  args: { slug: v.string() },
+  returns: v.union(v.id("products"), v.null()),
+  handler: async (ctx, { slug }) => (await bySlug(ctx, slug))?._id ?? null,
+});
+
+/** Replaces a product's photos, deleting the old files. */
+export const replaceProductImages = internalMutation({
+  args: { productId: v.id("products"), storageIds: v.array(v.id("_storage")) },
+  returns: v.null(),
+  handler: async (ctx, { productId, storageIds }) => {
+    const p = await ctx.db.get(productId);
+    if (!p) { await Promise.all(storageIds.map((id) => ctx.storage.delete(id))); return null; }
+    await Promise.all(p.imageIds.filter((id) => !storageIds.includes(id)).map((id) => ctx.storage.delete(id)));
+    await ctx.db.patch(productId, { imageIds: storageIds });
+    return null;
+  },
+});
+
+/** Downloads supplied photos and attaches them: variant photos by name, and
+    `images` (when given) replace the product's own photos. CLI only:
+    npx convex run catalogDetails:importPhotos "$(cat scripts/catalog-details/photos-1.json)" */
+export const importPhotos = internalAction({
+  args: {
+    items: v.array(v.object({
+      slug: v.string(),
+      images: v.array(v.string()),
+      variants: v.array(v.object({ name: v.string(), url: v.string() })),
+    })),
+  },
+  returns: v.object({ stored: v.number(), failed: v.array(v.string()) }),
+  handler: async (ctx, { items }) => {
+    let stored = 0;
+    const failed: string[] = [];
+    const store = async (url: string): Promise<Id<"_storage">> => {
+      const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130 Safari/537.36" } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      if (!blob.type.startsWith("image/")) throw new Error(`not an image (${blob.type})`);
+      stored++;
+      return await ctx.storage.store(blob);
+    };
+    for (const it of items) {
+      const productId: Id<"products"> | null = await ctx.runQuery(internal.catalogDetails.productIdBySlug, { slug: it.slug });
+      if (!productId) { failed.push(`${it.slug}: no such product`); continue; }
+      for (const x of it.variants) {
+        try {
+          const storageId = await store(x.url);
+          await ctx.runMutation(internal.catalogDetails.attachVariantImage, { productId, variant: x.name, storageId });
+        } catch (e) { failed.push(`${it.slug} / ${x.name}: ${e instanceof Error ? e.message : String(e)}`); }
+      }
+      const ids: Id<"_storage">[] = [];
+      for (const url of it.images) {
+        try { ids.push(await store(url)); } catch (e) { failed.push(`${it.slug} photo: ${e instanceof Error ? e.message : String(e)}`); }
+      }
+      if (ids.length) await ctx.runMutation(internal.catalogDetails.replaceProductImages, { productId, storageIds: ids });
+    }
+    return { stored, failed };
+  },
+});

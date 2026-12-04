@@ -1,0 +1,1708 @@
+{
+ "items": [
+  {
+   "slug": "business-cards",
+   "images": [],
+   "variants": [
+    {
+     "name": "Standard Pack Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/standard-business-cards-printing-dubai.0og0a5foyma8t.webp"
+    },
+    {
+     "name": "Bristol Pack Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/bristol-pack-business-cards-dubai.10tu5c_~xer05.webp"
+    },
+    {
+     "name": "Pearl White Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/pearl-white-business-cards-dubai.0jvtspb7dsspi.webp"
+    },
+    {
+     "name": "PVC Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/pvc-business-cards-printing-dubai.0ka2xz~b7a7zr.webp"
+    },
+    {
+     "name": "Kraft Pack Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/craft-business-cards-printing-dubai.10uj466swkswe.webp"
+    },
+    {
+     "name": "Classic - Conqueror Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/classic-business-cards-printing-dubai.009h5nvlukuw6.webp"
+    },
+    {
+     "name": "Classic - Ice Gold Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/classic-ice-gold-business-cards-dubai.01o_7ur50.ajs.webp"
+    },
+    {
+     "name": "Velvet Pack Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/velvet-business-cards-printing-dubai.0o6g-ikunz0tz.webp"
+    },
+    {
+     "name": "Textured Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/pantone-business-cards-printing-dubai.0rqle3jm06hph.webp"
+    },
+    {
+     "name": "Translucent Pack Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/translucent-business-cards-printing-dubai.0q2trp5j~-s~i.webp"
+    },
+    {
+     "name": "3D Spot UV Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/royal-business-card-printing-dubai.09dfdqgaddqy3.webp"
+    },
+    {
+     "name": "3D Foil Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/3d-foil-business-cards-dubai.00kn5bcjh8cl~.webp"
+    },
+    {
+     "name": "3D Spot UV & 3D Foil Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/royal-business-card-printing-dubai.09dfdqgaddqy3.webp"
+    },
+    {
+     "name": "Recycled Eco Friendly Business Cards",
+     "url": "https://www.dlxprint.com/_next/static/media/recycled-business-cards-printing-dubai.10dk20t1~wymv.webp"
+    }
+   ]
+  },
+  {
+   "slug": "flyers",
+   "images": [],
+   "variants": [
+    {
+     "name": "A6 Flyers",
+     "url": "https://www.dlxprint.com/_next/static/media/flyers-printing-dubai.01wp0y663om51.webp"
+    },
+    {
+     "name": "DL Flyers",
+     "url": "https://www.dlxprint.com/_next/static/media/a4-folded-to-dl-flyers-printing-dubai.0avw33qr9xc4x.webp"
+    },
+    {
+     "name": "A5 Flyers",
+     "url": "https://www.dlxprint.com/_next/static/media/a5-flyers-printing-dubai.04ql.nxae3mkc.webp"
+    },
+    {
+     "name": "A4 Flyers",
+     "url": "https://www.dlxprint.com/_next/static/media/a4-flyers-printing-uae.0b8sj2.na6xe0.webp"
+    },
+    {
+     "name": "Folded Flyers",
+     "url": "https://www.dlxprint.com/_next/static/media/dl-flyers-printing-uae.07eswz9u01fx9.webp"
+    }
+   ]
+  },
+  {
+   "slug": "leaflet",
+   "images": [],
+   "variants": [
+    {
+     "name": "A6 Flyers",
+     "url": "https://www.dlxprint.com/_next/static/media/flyers-printing-dubai.01wp0y663om51.webp"
+    },
+    {
+     "name": "DL Flyers",
+     "url": "https://www.dlxprint.com/_next/static/media/a4-folded-to-dl-flyers-printing-dubai.0avw33qr9xc4x.webp"
+    },
+    {
+     "name": "A5 Flyers",
+     "url": "https://www.dlxprint.com/_next/static/media/a5-flyers-printing-dubai.04ql.nxae3mkc.webp"
+    },
+    {
+     "name": "A4 Flyers",
+     "url": "https://www.dlxprint.com/_next/static/media/a4-flyers-printing-uae.0b8sj2.na6xe0.webp"
+    },
+    {
+     "name": "Folded Flyers",
+     "url": "https://www.dlxprint.com/_next/static/media/dl-flyers-printing-uae.07eswz9u01fx9.webp"
+    }
+   ]
+  },
+  {
+   "slug": "poster",
+   "images": [],
+   "variants": [
+    {
+     "name": "Poster Printing",
+     "url": "https://www.dlxprint.com/_next/static/media/foam-core-mounted-poster-uae.0rfe6cey9p952.webp"
+    },
+    {
+     "name": "Large Posters",
+     "url": "https://www.dlxprint.com/_next/static/media/large-grey-back-posters-dubai.179hhhoszm865.webp"
+    },
+    {
+     "name": "Mounted Posters",
+     "url": "https://www.dlxprint.com/_next/static/media/mounted-posters-printing-uae.0s8ctqjbyav.8.webp"
+    },
+    {
+     "name": "Poster Hangers",
+     "url": "https://www.dlxprint.com/_next/static/media/ceiling-hanging-posters-dubai.07r995sed408w.webp"
+    }
+   ]
+  },
+  {
+   "slug": "greeting-card",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/thank-you-card-printing-dubai.0-n6yvymlgibo.webp",
+    "https://www.dlxprint.com/_next/static/media/thank-you-cards-templates-001.0snx7tiyae6ns.webp",
+    "https://www.dlxprint.com/_next/static/media/thank-you-cards-templates-002.0uzuirk8wgr-s.webp",
+    "https://www.dlxprint.com/_next/static/media/thank-you-cards-templates-003.0hef-d5zx.ii7.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "booklet",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/booklet-printing-uae.0_m_yoilky6sr.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "catalog",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/booklet-printing-uae.0_m_yoilky6sr.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "raised-printing",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/spot-uv-business-cards-printing-dubai.0zlnuf-630~cs.webp",
+    "https://www.dlxprint.com/_next/static/media/customized-3d-gold-foil-business-cards-uae.0_zjl__8c1evw.webp",
+    "https://www.dlxprint.com/_next/static/media/3d-raised-spot-uv-business-cards-printing-dubai.05jpjwum18483.webp",
+    "https://www.dlxprint.com/_next/static/media/3d-spot-uv-business-cards-printing-uae.03td3xkxu89au.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "presentation-folders",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/folders-printing-dubai.0a7.xmx~ijd7d.webp",
+    "https://www.dlxprint.com/_next/static/media/folders-printing-dubai-01.0-g9fblk2-yq~.webp",
+    "https://www.dlxprint.com/_next/static/media/folders-printing-dubai-02.0qmds-wy2_dtr.webp",
+    "https://www.dlxprint.com/_next/static/media/folders-printing-dubai-03.0gt9~yq59dij4.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "calendar",
+   "images": [],
+   "variants": [
+    {
+     "name": "Card Calendars",
+     "url": "https://www.dlxprint.com/_next/static/media/calendars-printing-uae.0zj0i0oaq8qpc.webp"
+    },
+    {
+     "name": "Customized Calendars",
+     "url": "https://www.dlxprint.com/_next/static/media/calendars-printing-dubai.00.sc91xb_g7t.webp"
+    }
+   ]
+  },
+  {
+   "slug": "letterhead",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/letterhead-printing-dubai.09.uj4zyqv1u2.webp",
+    "https://youtu.be/m44K3nzRuaY?si=kbKTspkNKrDGhQ95"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "envelope",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/envelopes-printing-dubai.0s6ig1h-jrvfy.webp",
+    "https://www.dlxprint.com/_next/static/media/customised-envelopes-printing-uae.04prrdg5dfkaa.webp",
+    "https://www.dlxprint.com/_next/static/media/a3-envelope-printing-dubai.0nnie6v-.y~8u.webp",
+    "https://www.dlxprint.com/_next/static/media/a4-envelope-printing-dubai.0nnie6v-.y~8u.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "brochures",
+   "images": [],
+   "variants": [
+    {
+     "name": "Gate Fold Brochures",
+     "url": "https://www.dlxprint.com/_next/static/media/double-folded-to-a4-brochure-printing-dubai.0md.8c12y5-b8.webp"
+    },
+    {
+     "name": "Single Fold Brochures",
+     "url": "https://www.dlxprint.com/_next/static/media/a3-to-a4-brochure-printing-dubai.0m3jb3b.7e3u9.webp"
+    },
+    {
+     "name": "A4 folded to A5",
+     "url": "https://www.dlxprint.com/_next/static/media/a4-to-a5-brochures-printing-dubai.1395psubm_8hx.webp"
+    },
+    {
+     "name": "Single Fold A4 Size Landscape Brochures",
+     "url": "https://www.dlxprint.com/_next/static/media/a4-brochures-printing-uae.0o7vr9xyd7g5q.webp"
+    }
+   ]
+  },
+  {
+   "slug": "invoice-book",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/invoice-books-printing-dubai.0f42dehpl.xg..webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "pvc-id-card",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/id-cards-membership-cards-printing-dubai.0suj--xy0ys5w.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "banner",
+   "images": [],
+   "variants": [
+    {
+     "name": "Flex Banner",
+     "url": "https://www.dlxprint.com/_next/static/media/hanging-banner-flex-uae.059~4gtxhu0yp.webp"
+    },
+    {
+     "name": "Flex Hanging Banner",
+     "url": "https://www.dlxprint.com/_next/static/media/hanging-banner-flex-printing-dubai.0dqubg6nu_3k7.webp"
+    },
+    {
+     "name": "Fabric Banner",
+     "url": "https://www.dlxprint.com/_next/static/media/thick-fabric-banner-dubai.0t7xrmmq3v53i.webp"
+    },
+    {
+     "name": "Fabric Hanging Banner",
+     "url": "https://www.dlxprint.com/_next/static/media/hanging-banners-printing-uae.11uikhativkkq.webp"
+    }
+   ]
+  },
+  {
+   "slug": "roll-up-stands",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/fabric-rollup-banner-printing-dubai.06ittuj.mne0n.webp",
+    "https://www.dlxprint.com/_next/static/media/table-top-rollup-banners-dubai-standard.01df.zsnqg6f..webp",
+    "https://www.dlxprint.com/_next/static/media/table-top-rollup-banners-uae-fabric.0mrzmn.rzx2xf.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "pop-up-stands",
+   "images": [],
+   "variants": [
+    {
+     "name": "Pop Up Display Counter",
+     "url": "https://www.dlxprint.com/_next/static/media/popup-display-counter-structure-dubai.0tm0hw6jovmu8.webp"
+    }
+   ]
+  },
+  {
+   "slug": "x-stands",
+   "images": [],
+   "variants": [
+    {
+     "name": "X Standee (Small)",
+     "url": "https://www.dlxprint.com/_next/static/media/small-x-standee-dubai.04j-5wzx7~1ht.webp"
+    },
+    {
+     "name": "X Standee (Large)",
+     "url": "https://www.dlxprint.com/_next/static/media/big-x-standee-uae.0.lo78lqddfv0.webp"
+    }
+   ]
+  },
+  {
+   "slug": "sticker",
+   "images": [],
+   "variants": [
+    {
+     "name": "Die Cut Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/die-cut-stickers-printing-dubai-2.0g00mkh_xkb_5.webp"
+    },
+    {
+     "name": "Print & Cut Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/print-and-cut-stickers-printing-dubai.0ydh62.yf1x2~.webp"
+    },
+    {
+     "name": "UV DTF Sticker",
+     "url": "https://www.dlxprint.com/_next/static/media/uv-dtf-stickers-dubai.0u99v-rlh~cqg.webp"
+    },
+    {
+     "name": "Paper Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/kraft-paper-stickers-printing-dubai-2.0-h-xrrbkcmen.webp"
+    },
+    {
+     "name": "PVC Transparent Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/pvc-transparent-stickers-printing-dubai-2.1234~rjvlf.iq.webp"
+    },
+    {
+     "name": "PVC White Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/pvc-white-stickers-printing-dubai.0r1kazify8cgv.webp"
+    },
+    {
+     "name": "White Ink Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/white-ink-stickers-printing-dubai.0.2ca.ut15re6.webp"
+    },
+    {
+     "name": "Epoxy Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/epoxy-stickers-printing-dubai-2.0zj64y00u8yuo.webp"
+    },
+    {
+     "name": "Windshield Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/windshield-stickers-printing-dubai-2.0ty-w.g.b_g3r.webp"
+    },
+    {
+     "name": "Stencil Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/stencil-stickers-printing-dubai-2.00p_lxufa-dar.webp"
+    },
+    {
+     "name": "Foil Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/foil-stickers-printing-dubai.0~f1pqi0f6vpq.webp"
+    },
+    {
+     "name": "Metal Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/metal-stickers-printing-dubai.15d5ayzrb7-xy.webp"
+    },
+    {
+     "name": "Embossing Seal Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/embossing-seal-stickers-printing-dubai-2.011lu~_cbtqo6.webp"
+    },
+    {
+     "name": "Helmet Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/helmet-stickers-printing-dubai-2.0lrfv3j7lzvrz.webp"
+    },
+    {
+     "name": "Hologram Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/hologram-stickers-printing-dubai.0t5f7qhvd7_lp.webp"
+    },
+    {
+     "name": "Roll Label Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/roll-label-stickers-printing-dubai.07tywranwhv~n.webp"
+    },
+    {
+     "name": "Kraft Paper Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/paper-stickers-printing-dubai-3.0ma8lm-1z22yk.webp"
+    }
+   ]
+  },
+  {
+   "slug": "postcard",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/thank-you-card-printing-dubai.0-n6yvymlgibo.webp",
+    "https://www.dlxprint.com/_next/static/media/thank-you-cards-templates-001.0snx7tiyae6ns.webp",
+    "https://www.dlxprint.com/_next/static/media/thank-you-cards-templates-002.0uzuirk8wgr-s.webp",
+    "https://www.dlxprint.com/_next/static/media/thank-you-cards-templates-003.0hef-d5zx.ii7.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "gift-voucher",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/coupons-printing-uae.13l4dtul0-.6z.webp",
+    "https://www.dlxprint.com/_next/static/media/coupons-printing-dubai.00j~24a3a0kwd.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "coupon",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/coupons-printing-uae.13l4dtul0-.6z.webp",
+    "https://www.dlxprint.com/_next/static/media/coupons-printing-dubai.00j~24a3a0kwd.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "magnet",
+   "images": [],
+   "variants": [
+    {
+     "name": "Car Magnets",
+     "url": "https://www.dlxprint.com/_next/static/media/car-magnets-uae.16jgps4fr2oqv.webp"
+    },
+    {
+     "name": "Magnetic wall",
+     "url": "https://www.dlxprint.com/_next/static/media/magnetic-calendar-wall-uae.0mvhu.40m4fx-.webp"
+    },
+    {
+     "name": "Domed Magnets",
+     "url": "https://www.dlxprint.com/_next/static/media/domed-magnet-printing-uae.0~1.n~2m9q4in.webp"
+    },
+    {
+     "name": "Fridge Magnets",
+     "url": "https://www.dlxprint.com/_next/static/media/oval-shape-fridge-magnetic-sticker-dubai.0ob-_.ki43-ik.webp"
+    },
+    {
+     "name": "Magnetic Sheets",
+     "url": "https://www.dlxprint.com/_next/static/media/custom-border-magnetic-sheet.0dx_h6ibe6564.webp"
+    }
+   ]
+  },
+  {
+   "slug": "paper-bag",
+   "images": [],
+   "variants": [
+    {
+     "name": "Personalized Paper Bags",
+     "url": "https://www.dlxprint.com/_next/static/media/paper-bags-sizes.0g35kk1r4c231.webp"
+    },
+    {
+     "name": "Ready-Made Paper Bags",
+     "url": "https://www.dlxprint.com/_next/static/media/Printed-Paper-Bags-(Ready-Made).0u0pzdcsx2c39.png"
+    }
+   ]
+  },
+  {
+   "slug": "product-label",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/sticker-roll-printing-dubai.0ctsiik2b9ag_.webp",
+    "https://www.dlxprint.com/_next/static/media/vinly-sticker-roll-printing-uae.0tt7xf.dr3u8q.webp",
+    "https://www.dlxprint.com/_next/static/media/vinly-sticker-roll-printing-dubai.0zyn~qudu6wik.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "hang-tag",
+   "images": [],
+   "variants": [
+    {
+     "name": "Shape Cut",
+     "url": "https://www.dlxprint.com/_next/static/media/oval-hang-tag-printing-uae-1.0p5fismzy9vgk.webp"
+    },
+    {
+     "name": "Die Cut",
+     "url": "https://www.dlxprint.com/_next/static/media/die-cut-hang-tag-printing-dubai-3.0-sq8k7ch5eqo.webp"
+    },
+    {
+     "name": "Folded",
+     "url": "https://www.dlxprint.com/_next/static/media/sublimation-hang-tag-printing-dubai-2.0472u5p5e_y0_.webp"
+    },
+    {
+     "name": "Kraft Tag",
+     "url": "https://www.dlxprint.com/_next/static/media/kraft-hang-tag-printing-dubai-3.0c9v~27nh9nv0.webp"
+    },
+    {
+     "name": "Cotton Tag",
+     "url": "https://www.dlxprint.com/_next/static/media/cotton-hang-tag-printing-uae-3.0kcsnlkyrwk32.webp"
+    },
+    {
+     "name": "Canvas Tag",
+     "url": "https://www.dlxprint.com/_next/static/media/canvas-hang-tag-printing-dubai-3.06wmub2jkzamy.webp"
+    },
+    {
+     "name": "PU Tag",
+     "url": "https://www.dlxprint.com/_next/static/media/etching-hang-tag-printing-dubai-2.0zgojs3lg7d.s.webp"
+    },
+    {
+     "name": "Translucent Tag",
+     "url": "https://www.dlxprint.com/_next/static/media/translucent-hang-tag-printing-uae-3.0in70p1j13~uw.webp"
+    },
+    {
+     "name": "Plastic card Tag",
+     "url": "https://www.dlxprint.com/_next/static/media/plastic-hang-tag-printing-dubai-3.0_ecck.6sxy7m.webp"
+    }
+   ]
+  },
+  {
+   "slug": "journal",
+   "images": [],
+   "variants": [
+    {
+     "name": "Scribble Books - Kraft Cover",
+     "url": "https://www.dlxprint.com/_next/static/media/kraft-scribble-notebook-printing-dubai.01ewl82cmg6or.webp"
+    }
+   ]
+  },
+  {
+   "slug": "diary",
+   "images": [],
+   "variants": [
+    {
+     "name": "Scribble Books - Kraft Cover",
+     "url": "https://www.dlxprint.com/_next/static/media/kraft-scribble-notebook-printing-dubai.01ewl82cmg6or.webp"
+    }
+   ]
+  },
+  {
+   "slug": "custom-woven-labels",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/clothing-labels-printing-dubai-03.0mnj-qo-.q_bk.webp",
+    "https://www.dlxprint.com/_next/static/media/woven-fabric-labels-uae.17c8wmyoikq55.webp",
+    "https://www.dlxprint.com/_next/static/media/clothing-labels-printing-dubai-01.0le35ml9s~ylp.webp",
+    "https://www.dlxprint.com/_next/static/media/woven-labels-printing.0n5528p9h53fd.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "cap-printing",
+   "images": [],
+   "variants": [
+    {
+     "name": "Solid Color Caps",
+     "url": "https://www.dlxprint.com/_next/static/media/solid-color-caps-printing-uae-04.0lw2vyo9oiihz.webp"
+    },
+    {
+     "name": "Trucker Caps",
+     "url": "https://www.dlxprint.com/_next/static/media/multi-color-trucker-caps-dubai-01.0zn7idvmm~_7s.webp"
+    },
+    {
+     "name": "Bucket Caps",
+     "url": "https://www.dlxprint.com/_next/static/media/multi-color-bucket-caps-dubai.03y0oomkvbx~..webp"
+    },
+    {
+     "name": "Baseball Caps",
+     "url": "https://www.dlxprint.com/_next/static/media/baseball-caps-printing-uae.07dct7u1m~noq.webp"
+    },
+    {
+     "name": "Flex Fit Caps",
+     "url": "https://www.dlxprint.com/_next/static/media/flexi-fit-caps-printing-dubai.0rtmv4h7j-w64.webp"
+    },
+    {
+     "name": "Sports Caps",
+     "url": "https://www.dlxprint.com/_next/static/media/sports-caps-printing-dubai-1.0i23s-x15rusg.webp"
+    }
+   ]
+  },
+  {
+   "slug": "engraving-notebook",
+   "images": [],
+   "variants": [
+    {
+     "name": "A6 PU Notebook",
+     "url": "https://www.dlxprint.com/_next/static/media/pu-notebook-colors-dubai-A6.0_m4j3ojyckaa.webp"
+    },
+    {
+     "name": "Cork Notebook",
+     "url": "https://www.dlxprint.com/_next/static/media/cork-notebook-dubai-4.1447s03oea048.webp"
+    }
+   ]
+  },
+  {
+   "slug": "pillow-cover",
+   "images": [],
+   "variants": [
+    {
+     "name": "Tiny Cushion",
+     "url": "https://www.dlxprint.com/_next/static/media/tiny-cushion-cover-printing-uae-02.05p_0nk.x6-n1.webp"
+    },
+    {
+     "name": "Floor Cushion",
+     "url": "https://www.dlxprint.com/_next/static/media/floor-cushion-cover-printing-uae-04.0n2nvp4fwh-vr.webp"
+    },
+    {
+     "name": "Bolster Pillow",
+     "url": "https://www.dlxprint.com/_next/static/media/bolster-cushion-cover-printing-uae-02.0ce6lr_xj8~p0.webp"
+    },
+    {
+     "name": "Embroidered Pillows",
+     "url": "https://www.dlxprint.com/_next/static/media/pillow-cushion-printing-uae.0chutjfqr2u11.webp"
+    }
+   ]
+  },
+  {
+   "slug": "safety-jacket",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/safety-vest-uae.0zhh4~a.xpbf~.webp",
+    "https://www.dlxprint.com/_next/static/media/safety-vest-jacket-uae.15dq8no33n7ay.webp",
+    "https://www.dlxprint.com/_next/static/media/fabric-safety-vest-dht-dubai.0kmfsdwo35uoh.webp",
+    "https://www.dlxprint.com/_next/static/media/fabric-safety-vest-vnj-uae.09tnhk3-rv_ul.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "uv-printing-bottle",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/sustainable-bottles-printing-dubai.0ht-fm6c4f8vq.webp",
+    "https://www.dlxprint.com/_next/static/media/cooper-bottle-white-dubai.0j2uewk8lr06n.webp",
+    "https://www.dlxprint.com/_next/static/media/cooper-white-bottle-uae.0jt23dib5362q.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "print-on-ceramics",
+   "images": [],
+   "variants": [
+    {
+     "name": "Solid Mugs - Glossy",
+     "url": "https://www.dlxprint.com/_next/static/media/solid-mugs-glossy-printing-dubai-01.0oi8c8w2yi4fz.webp"
+    },
+    {
+     "name": "Cork Mug",
+     "url": "https://www.dlxprint.com/_next/static/media/cork-mug-printing-uae-2.082ajc821slsl.webp"
+    },
+    {
+     "name": "Steel Bamboo Mug",
+     "url": "https://www.dlxprint.com/_next/static/media/steel-bamboo-mugs-printing-uae.18aj4p__-eros.webp"
+    },
+    {
+     "name": "Magic Mug",
+     "url": "https://www.dlxprint.com/_next/static/media/magic-mugs-uae-02.0q.g77dzn-_~..webp"
+    },
+    {
+     "name": "Solid Mugs - Matt",
+     "url": "https://www.dlxprint.com/_next/static/media/solid-mug-matt-red-dubai.0y59hjgq362bm.webp"
+    },
+    {
+     "name": "Half Coloured Mugs",
+     "url": "https://www.dlxprint.com/_next/static/media/half-coloured-mug-printing-uae-02.01a-c98l.g8vp.webp"
+    }
+   ]
+  },
+  {
+   "slug": "pen-engraving",
+   "images": [],
+   "variants": [
+    {
+     "name": "Plastic Pens",
+     "url": "https://www.dlxprint.com/_next/static/media/plastic-pens-printing-uae-04.0e.5q3hxntpe-.webp"
+    },
+    {
+     "name": "Bamboo Pens",
+     "url": "https://www.dlxprint.com/_next/static/media/bamboo-pens-with-custom-branding-dubai.12m1tjx~64eoy.webp"
+    },
+    {
+     "name": "Rubberized Pens",
+     "url": "https://www.dlxprint.com/_next/static/media/rubberized-pens-uae.01zhf1f0vfotx.webp"
+    },
+    {
+     "name": "Crystal Pens",
+     "url": "https://www.dlxprint.com/_next/static/media/crystal-pens-decoration-uae-02.0mr722o1w1clp.webp"
+    },
+    {
+     "name": "Pens with Stylus",
+     "url": "https://www.dlxprint.com/_next/static/media/pens-with-stylus-printing-dubai.0p2bajmn05-8u.webp"
+    }
+   ]
+  },
+  {
+   "slug": "name-plate",
+   "images": [],
+   "variants": [
+    {
+     "name": "Home Name Plate",
+     "url": "https://www.dlxprint.com/_next/static/media/backlit-stencil-cut-name-plate-dubai.0p7xd_ov~c8my.webp"
+    },
+    {
+     "name": "Office Name Plate",
+     "url": "https://www.dlxprint.com/_next/static/media/office-name-plate-printing-dubai.15j53i-i1x69n.webp"
+    },
+    {
+     "name": "Wooden Name Plates",
+     "url": "https://www.dlxprint.com/_next/static/media/woodem-plate.03_qy-8knn-~1.webp"
+    }
+   ]
+  },
+  {
+   "slug": "key-chain",
+   "images": [],
+   "variants": [
+    {
+     "name": "Acrylic Keychain",
+     "url": "https://www.dlxprint.com/_next/static/media/acrylic-keychain-dubai-04.002z4no15idgl.webp"
+    },
+    {
+     "name": "Acrylic Keychain - Customized",
+     "url": "https://www.dlxprint.com/_next/static/media/acrylic-keychain-dubai-05.023rqp00ka8-p.webp"
+    },
+    {
+     "name": "Embroidered Keychain",
+     "url": "https://www.dlxprint.com/_next/static/media/embroidered-keychain-02.0zlfrlxymf-p..webp"
+    },
+    {
+     "name": "Metal Keychains - Customized",
+     "url": "https://www.dlxprint.com/_next/static/media/metal-keychain-in-uae-04.0v6m~6aigyh-d.webp"
+    },
+    {
+     "name": "Rubber Keychains",
+     "url": "https://www.dlxprint.com/_next/static/media/embossed-printing.0zw3t30jy6kgv.webp"
+    },
+    {
+     "name": "Leather Keychains",
+     "url": "https://www.dlxprint.com/_next/static/media/leather-keychain-printing-dubai-01.10mur8maav6yy.webp"
+    },
+    {
+     "name": "Metal Keychains",
+     "url": "https://www.dlxprint.com/_next/static/media/metal-keychain-in-dubai-03.07xuo888tb._x.webp"
+    }
+   ]
+  },
+  {
+   "slug": "custom-flag",
+   "images": [],
+   "variants": [
+    {
+     "name": "Sail Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/sail-flags-dubai.0bpuv1yx.f4-6.webp"
+    },
+    {
+     "name": "Tear Drop Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/tear-drop-flags-dubai.0ysx7vj3_c4y5.webp"
+    },
+    {
+     "name": "L-Shape Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/l-shape-flag-dubai.10nx8dd0~2li9.webp"
+    },
+    {
+     "name": "Blade Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/blade-flag-dubai.0cp8a4cy_plgw.webp"
+    },
+    {
+     "name": "Telescopic Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/telescopic-flags-dubai.0cdpbh2.mkp_2.webp"
+    },
+    {
+     "name": "Advertising Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/advertising-flags-dubai.0ht7uh38f0x-0.webp"
+    },
+    {
+     "name": "Pole Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/pole-flags-dubai.0dcqpq5q2a8.3.webp"
+    },
+    {
+     "name": "Hand Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/hand-flags-dubai.0jw_zbpyk5mpz.webp"
+    },
+    {
+     "name": "Finish Line",
+     "url": "https://www.dlxprint.com/_next/static/media/finish-line-dubai.0uz4wkeait7_-.webp"
+    },
+    {
+     "name": "Body Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/body-flags-dubai.0tyof~v9-5kph.webp"
+    },
+    {
+     "name": "Fan Scarf",
+     "url": "https://www.dlxprint.com/_next/static/media/fan-scarf-dubai.0eefb~tg_vutl.webp"
+    },
+    {
+     "name": "Table Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/premium-table-flags-dubai.0~6gbvw1ol0rv.webp"
+    },
+    {
+     "name": "Conference Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/hanging-conference-flags-dubai.13g2t85ykb3_0.webp"
+    },
+    {
+     "name": "Car Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/4x4-flags-a3-size-dubai.0.hfl7f.bj6xi.webp"
+    },
+    {
+     "name": "Dashboard Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/dashboard-flags-printing-dubai-01.0kupn7kfjqoc8.webp"
+    },
+    {
+     "name": "Pennant Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/pennant-flags-dubai.0_818m76~tdf-.webp"
+    },
+    {
+     "name": "Bunting Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/bunting-flags-dubai.0_9i98whdngh-.webp"
+    },
+    {
+     "name": "Toothpick Flags",
+     "url": "https://www.dlxprint.com/_next/static/media/toothpick-flags-dubai.0svtze.11y68b.webp"
+    },
+    {
+     "name": "Flag Base",
+     "url": "https://www.dlxprint.com/_next/static/media/flag-water-base.039s6piz66h.i.webp"
+    }
+   ]
+  },
+  {
+   "slug": "custom-ribbon",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/ceremonial-ribbon-printing-dubai.13zzkyl17v1q-.webp",
+    "https://www.dlxprint.com/_next/static/media/ceremonial-ribbon-printing-dubai-02.06wlgnymocnnk.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "lanyard",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/lanyards-printing-dubai.10j_qth6w_pkv.webp",
+    "https://www.dlxprint.com/_next/static/media/lanyards-printing-uae-large.04n9wb0lpbj.a.webp",
+    "https://youtu.be/rdw5yxr7S-g?si=wJhPUgI6F0Ml12by",
+    "https://www.dlxprint.com/_next/static/media/lanyards-printing-uae.0i4gu-f~vvmgo.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "usb",
+   "images": [],
+   "variants": [
+    {
+     "name": "Crystal USB",
+     "url": "https://www.dlxprint.com/_next/static/media/crystal-usb-printing-dubai.0hhfz~_gdm.vv.webp"
+    },
+    {
+     "name": "Corporate Card USB",
+     "url": "https://www.dlxprint.com/_next/static/media/corporate-card-usb-printing-uae.0kp2d-2lfblrn.webp"
+    },
+    {
+     "name": "Premium Silver Card USB",
+     "url": "https://www.dlxprint.com/_next/static/media/silver-card-usb-dubai-02.0i84h.otf500a.webp"
+    },
+    {
+     "name": "Twister USB",
+     "url": "https://www.dlxprint.com/_next/static/media/twister-usb-printing-uae.104ispphrxt.m.webp"
+    },
+    {
+     "name": "Wooden USB",
+     "url": "https://www.dlxprint.com/_next/static/media/wooden-usb-printing-dubai.0v7qzxurlc.xv.webp"
+    },
+    {
+     "name": "3D USB",
+     "url": "https://www.dlxprint.com/_next/static/media/3d-usb-uae.0_1upmayl0fj_.webp"
+    },
+    {
+     "name": "Metal USB",
+     "url": "https://www.dlxprint.com/_next/static/media/metal-clip-usb-printing-uae.0wd06ugsbhpp_.webp"
+    },
+    {
+     "name": "Round USB",
+     "url": "https://www.dlxprint.com/_next/static/media/round-usb-printing-uae.0rdbe4qnqhqpu.webp"
+    },
+    {
+     "name": "Pen USB",
+     "url": "https://www.dlxprint.com/_next/static/media/pen-usb-printing-dubai.0t4bdhlk273jc.webp"
+    },
+    {
+     "name": "Metal Clip USB",
+     "url": "https://www.dlxprint.com/_next/static/media/metal-usb-printing-engraving-dubai.0-sfs0iyzsftm.webp"
+    }
+   ]
+  },
+  {
+   "slug": "corporate-kit",
+   "images": [],
+   "variants": [
+    {
+     "name": "Cork Gift Sets",
+     "url": "https://www.dlxprint.com/_next/static/media/cork-girf-dubai.0dchxocweer-2.webp"
+    },
+    {
+     "name": "Bamboo Gift Sets",
+     "url": "https://www.dlxprint.com/_next/static/media/bamboo-gift-dubai.0hhp.8aogb~l8.webp"
+    }
+   ]
+  },
+  {
+   "slug": "name-badge",
+   "images": [],
+   "variants": [
+    {
+     "name": "Button Badges",
+     "url": "https://www.dlxprint.com/_next/static/media/button-name-badges-printing-dubai.13iy9zii-4lb..webp"
+    },
+    {
+     "name": "Corporate Name Badges",
+     "url": "https://www.dlxprint.com/_next/static/media/corporate-name-badge-uae.0mh3ehbcxzes5.webp"
+    },
+    {
+     "name": "Dome Badges",
+     "url": "https://www.dlxprint.com/_next/static/media/dome-badges-printing-uae-3.0bl838hvee~ot.webp"
+    },
+    {
+     "name": "Event Badges",
+     "url": "https://www.dlxprint.com/_next/static/media/event-badges-printing-dubai-3.0hmkmudbxckda.webp"
+    },
+    {
+     "name": "Metal Name Badges",
+     "url": "https://www.dlxprint.com/_next/static/media/reusable-metal-name-badges-dubai.0x9mcbr9le7wv.webp"
+    },
+    {
+     "name": "Reusable Metal Badges",
+     "url": "https://www.dlxprint.com/_next/static/media/reusable-metal-badges-printing-uae.0.mb3yphr154z.webp"
+    }
+   ]
+  },
+  {
+   "slug": "mug-printing",
+   "images": [],
+   "variants": [
+    {
+     "name": "Solid Mugs - Glossy",
+     "url": "https://www.dlxprint.com/_next/static/media/solid-mugs-glossy-printing-dubai-01.0oi8c8w2yi4fz.webp"
+    },
+    {
+     "name": "Cork Mug",
+     "url": "https://www.dlxprint.com/_next/static/media/cork-mug-printing-uae-2.082ajc821slsl.webp"
+    },
+    {
+     "name": "Steel Bamboo Mug",
+     "url": "https://www.dlxprint.com/_next/static/media/steel-bamboo-mugs-printing-uae.18aj4p__-eros.webp"
+    },
+    {
+     "name": "Magic Mug",
+     "url": "https://www.dlxprint.com/_next/static/media/magic-mugs-uae-02.0q.g77dzn-_~..webp"
+    },
+    {
+     "name": "Solid Mugs - Matt",
+     "url": "https://www.dlxprint.com/_next/static/media/solid-mug-matt-red-dubai.0y59hjgq362bm.webp"
+    },
+    {
+     "name": "Half Coloured Mugs",
+     "url": "https://www.dlxprint.com/_next/static/media/half-coloured-mug-printing-uae-02.01a-c98l.g8vp.webp"
+    }
+   ]
+  },
+  {
+   "slug": "notebook-printing",
+   "images": [],
+   "variants": [
+    {
+     "name": "A6 PU Notebook",
+     "url": "https://www.dlxprint.com/_next/static/media/pu-notebook-colors-dubai-A6.0_m4j3ojyckaa.webp"
+    },
+    {
+     "name": "Cork Notebook",
+     "url": "https://www.dlxprint.com/_next/static/media/cork-notebook-dubai-4.1447s03oea048.webp"
+    }
+   ]
+  },
+  {
+   "slug": "pen-printing",
+   "images": [],
+   "variants": [
+    {
+     "name": "Plastic Pens",
+     "url": "https://www.dlxprint.com/_next/static/media/plastic-pens-printing-uae-04.0e.5q3hxntpe-.webp"
+    },
+    {
+     "name": "Bamboo Pens",
+     "url": "https://www.dlxprint.com/_next/static/media/bamboo-pens-with-custom-branding-dubai.12m1tjx~64eoy.webp"
+    },
+    {
+     "name": "Rubberized Pens",
+     "url": "https://www.dlxprint.com/_next/static/media/rubberized-pens-uae.01zhf1f0vfotx.webp"
+    },
+    {
+     "name": "Crystal Pens",
+     "url": "https://www.dlxprint.com/_next/static/media/crystal-pens-decoration-uae-02.0mr722o1w1clp.webp"
+    },
+    {
+     "name": "Pens with Stylus",
+     "url": "https://www.dlxprint.com/_next/static/media/pens-with-stylus-printing-dubai.0p2bajmn05-8u.webp"
+    }
+   ]
+  },
+  {
+   "slug": "die-cut-stickers",
+   "images": [],
+   "variants": [
+    {
+     "name": "Die Cut Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/die-cut-bottle-stickers-dubai.0uw8.hy0zjzx3.webp"
+    },
+    {
+     "name": "Raised Glossy Stickers",
+     "url": "https://www.dlxprint.com/videos/gloss-raised-print-stickers-dubai.mp4"
+    }
+   ]
+  },
+  {
+   "slug": "print-and-cut-stickers",
+   "images": [],
+   "variants": [
+    {
+     "name": "Print and Cut Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/print-and-cut-stickers-printing.0ivvj7wv_suu..webp"
+    },
+    {
+     "name": "Raised Glossy Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/raised-glossy-stickers-uae.091uxr9t94uic.webp"
+    }
+   ]
+  },
+  {
+   "slug": "uv-dtf-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/uv-dtf-stickers-dubai.0u99v-rlh~cqg.webp",
+    "https://www.dlxprint.com/_next/static/media/personalized-uv-dtf-stickers-dubai.08v~nwvclwgrl.webp",
+    "https://www.dlxprint.com/_next/static/media/personalized-uv-dtf-stickers-uae.0f4c.0o9u45rj.webp",
+    "https://www.dlxprint.com/_next/static/media/corporate-uv-dtf-stickers.03yvy-kahkv40.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "paper-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/paper-sticker-printing-dubai.030x3f9b.ywmd.webp",
+    "https://www.dlxprint.com/_next/static/media/paper-sticker-uae.09wy9~m3gy1zw.webp",
+    "https://www.dlxprint.com/_next/static/media/paper-stickers-dubai.1711dnnj0b1kl.webp",
+    "https://www.dlxprint.com/_next/static/media/paper-matt-sticker-uae.0zcf4n~y-k39h.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "kraft-paper-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/kraft-stickers-printing-uae.07fzv~8b9w~qi.webp",
+    "https://www.dlxprint.com/_next/static/media/kraft-paper-stickers-printing-dubai.0rwx8ssu-pb50.webp",
+    "https://www.dlxprint.com/_next/static/media/kraft-paper-stickers-printing.0e11ioxjjjxlw.webp",
+    "https://www.dlxprint.com/_next/static/media/kraft-paper-stickers-uae.0x7cjzo2g7sf6.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "transparent-pvc-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/pvc-transparent-stickers-printing-dubai.0fzttau19l6y6.webp",
+    "https://www.dlxprint.com/_next/static/media/pvc-transparent-sticker.04~e39g.33bog.webp",
+    "https://www.dlxprint.com/_next/static/media/pvc-transparent-stickers-dubai.07lroat0f5ib2.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "white-pvc-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/pvc-stickers-dubai.0~n_i~5iw~qq1.webp",
+    "https://www.dlxprint.com/_next/static/media/pvc-white-stickers-printing-uae.10hk2dccex~wg.webp",
+    "https://www.dlxprint.com/_next/static/media/pvc-sticker-dubai.0tl.-i_703f8i.webp",
+    "https://www.dlxprint.com/_next/static/media/pvc-gloss-sticker-uae.0~fpu2_9k-p5-.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "white-ink-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/white-ink-stickers.0.~4aqko3bfj-.webp",
+    "https://www.dlxprint.com/_next/static/media/white-ink-stickers-printing-uae.08tfzhg7drt.x.webp",
+    "https://www.dlxprint.com/_next/static/media/white-ink-stickers-dubai.15uf-zm9t4_0p.webp",
+    "https://www.dlxprint.com/_next/static/media/white-ink-labels.0zc0bse-u9_50.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "roll-labels",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/sticker-roll-printing-dubai.0ctsiik2b9ag_.webp",
+    "https://www.dlxprint.com/_next/static/media/vinly-sticker-roll-printing-uae.0tt7xf.dr3u8q.webp",
+    "https://www.dlxprint.com/_next/static/media/vinly-sticker-roll-printing-dubai.0zyn~qudu6wik.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "foil-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/foil-stickers-dubai.0kkh4-7lj9ldf.webp",
+    "https://www.dlxprint.com/_next/static/media/gold-foil-stickers-dubai.06a6i7.-f8p-f.webp",
+    "https://www.dlxprint.com/_next/static/media/foiled-stickers-uae.02edf3iwazm2t.webp",
+    "https://www.dlxprint.com/_next/static/media/silver-foil-stickers-dubai.0yy4xl_svuoy1.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "metal-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/metal-stickers-dubai.0lfh3~bqyuwau.webp",
+    "https://www.dlxprint.com/_next/static/media/metal-stickers-dubai-02.09jasta1t_fyu.webp",
+    "https://www.dlxprint.com/_next/static/media/metal-stickers-uae-03.119h0mh42oa2m.webp",
+    "https://www.dlxprint.com/_next/static/media/metal-stickers-dubai-04.0gq.f__m321ax.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "embossed-seal-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/embossing-seal-dubai.09qnh-tz~1ogt.webp",
+    "https://www.dlxprint.com/_next/static/media/embossing-seal-uae-gallery-1.0a3bdveoxfw81.webp",
+    "https://www.dlxprint.com/_next/static/media/embossing-seal-dubai-gallery-2.0r2b1eqoes~ix.webp",
+    "https://www.dlxprint.com/_next/static/media/embossing-seal-uae-gallery-3.10~l~j4~f6tl7.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "hologram-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/hologram-sticker-printing-dubai-1.06y6n-ev3by2l.webp",
+    "https://www.dlxprint.com/_next/static/media/hologram-sticker-printing-uae.0jjonj9hemh_h.webp",
+    "https://www.dlxprint.com/_next/static/media/hologram-sticker-printing-dubai-01.16u2b6b305fk4.webp",
+    "https://www.dlxprint.com/_next/static/media/hologram-sticker-printing-uae-02.0s1o3_i1die-5.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "windshield-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/windshield-stickers-printing-dubai.0g6w6vqyd9fvl.webp",
+    "https://www.dlxprint.com/_next/static/media/windshield-stickers.0vb5wtfzqr7ui.webp",
+    "https://www.dlxprint.com/_next/static/media/windshield-sticker.0j.mcm2p4_.8t.webp",
+    "https://www.dlxprint.com/_next/static/media/car-parking-sticker.0cl1u16ckz932.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "helmet-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/helmet-stickers-dubai.0zd7isailduf7.webp",
+    "https://www.dlxprint.com/_next/static/media/helmet-white-stickers-printing-dubai.0sbn~zk4h5abk.webp",
+    "https://www.dlxprint.com/_next/static/media/helmet-sticker-uae.0lbwpryc75c_5.webp",
+    "https://www.dlxprint.com/_next/static/media/helmet-stickers-printing-dubai.16ccgd2xik4ba.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "floor-graphics",
+   "images": [],
+   "variants": [
+    {
+     "name": "Floor Direction Sticker",
+     "url": "https://www.dlxprint.com/_next/static/media/floor-direction-stickers-printing-dubai.09ed35eqshros.webp"
+    },
+    {
+     "name": "Floor Sale Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/floor-sale-stickers-printing-dubai.0dda7ev8nb_m1.webp"
+    },
+    {
+     "name": "Reflective Vinyl Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/reflective-pillar-stickers-printing-dubai.144ax~oj2337v.webp"
+    },
+    {
+     "name": "Photo Luminescent Vinyl Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/photoluminescent-floor-stickers-dubai.14bnud.1zir9j.webp"
+    }
+   ]
+  },
+  {
+   "slug": "floor-direction-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/square-cut-floor-sticker-uae.12wyh48-byo13.webp",
+    "https://www.dlxprint.com/_next/static/media/custom-floor-sticker-dubai.08hef4av9cyi5.webp",
+    "https://www.dlxprint.com/_next/static/media/custom-border-floor-sticker-uae.0fjcpcv0ye0n-.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "frosted-glass-stickers",
+   "images": [],
+   "variants": [
+    {
+     "name": "Frosted Glass Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/blank-frosted-glass-stickers-dubai-04.0k725h031ps8e.webp"
+    },
+    {
+     "name": "Printed Frosted Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/blank-frosted-glass-stickers-uae-03.0nit~95tyoh7u.webp"
+    },
+    {
+     "name": "Blank Frosted Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/blank-frosted-glass-stickers-dubai-02.0rl915crgjmu0.webp"
+    },
+    {
+     "name": "Reverse Cut Frosted Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/standard-cut-frosted-sticker.0-tws3ulim_90.webp"
+    },
+    {
+     "name": "Standard Cut Frosted Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/exact-cut-frosted-sticker.0c4mid-9ua.ti.webp"
+    }
+   ]
+  },
+  {
+   "slug": "window-vinyl-lettering",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/vinyl-lettering-window-decal-dubai.07dk4zf4pj1ws.webp",
+    "https://www.dlxprint.com/_next/static/media/standard_cut_window_vinyl_lettering.0~yvx9163xxqw.webp",
+    "https://www.dlxprint.com/_next/static/media/reverse_cut_window_vinyl_lettering.0j_-71zv.2sxl.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "clear-window-decals",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/clear-window-decal-dubai.0vcxf8k-~l--w.webp",
+    "https://www.dlxprint.com/_next/static/media/clear-window-clings-uae.0jclw17b8tw4-.webp",
+    "https://www.dlxprint.com/_next/static/media/clear-window-sticker.0h5lit6hisa.r.webp",
+    "https://www.dlxprint.com/_next/static/media/clear-window-decal.17tm7wh~n_o8x.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "opaque-window-decals",
+   "images": [],
+   "variants": [
+    {
+     "name": "Window Vinyl Lettering",
+     "url": "https://www.dlxprint.com/_next/static/media/window-vinyl-lettering-dubai.0wv3dbgywtae8.webp"
+    },
+    {
+     "name": "Clear Window Decal",
+     "url": "https://www.dlxprint.com/_next/static/media/custom-clear-window-decals-dubai.0mr-up2m3..q7.webp"
+    },
+    {
+     "name": "Opaque Window Decal",
+     "url": "https://www.dlxprint.com/_next/static/media/opaque-window-decals-dubai.0--mxf--x4qqc.webp"
+    },
+    {
+     "name": "One Way Vision Sticker",
+     "url": "https://www.dlxprint.com/_next/static/media/one-way-vision-window-stickers-dubai.0o1sgaq6ddpbf.webp"
+    }
+   ]
+  },
+  {
+   "slug": "one-way-vision-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/one-way-vision-sticker-dubai.0mx728n21e7t-.webp",
+    "https://www.dlxprint.com/_next/static/media/indoor-one-way-vision-decal-dubai.0r9yt.k3bht89.webp",
+    "https://img.youtube.com/vi/Bl5FzDB3AJI/hqdefault.jpg",
+    "https://www.dlxprint.com/_next/static/media/one-way-vision-glass-sticker-uae.0ad6y1pgzs.hs.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "static-cling-stickers",
+   "images": [],
+   "variants": [
+    {
+     "name": "Clear Static Cling",
+     "url": "https://www.dlxprint.com/_next/static/media/clear-static-cling-dubai.16ut4r.cdcwhp.webp"
+    },
+    {
+     "name": "Clear Static with White Ink",
+     "url": "https://www.dlxprint.com/_next/static/media/clear-static-with-white-ink-dubai.0n_~opj73uk36.webp"
+    },
+    {
+     "name": "White Static Cling",
+     "url": "https://www.dlxprint.com/_next/static/media/white-static-cling-dubai.0b-vfj1q8rbx4.webp"
+    },
+    {
+     "name": "Shape Cutout Cling",
+     "url": "https://www.dlxprint.com/_next/static/media/shape-cut-out-cling-dubai.0dt.9443l7imo.webp"
+    }
+   ]
+  },
+  {
+   "slug": "wall-vinyl-lettering",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/wall-quotes-dubai.10yrf3mza3q5..webp",
+    "https://www.dlxprint.com/videos/wall-vinly-lettering.mp4",
+    "https://www.dlxprint.com/_next/static/media/wall-quote-stickers-dubai-01.0uifmury456kn.webp",
+    "https://www.dlxprint.com/_next/static/media/office-wall-vinyl-lettering-uae.180_4n.q~x_5d.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "wall-stickers",
+   "images": [],
+   "variants": [
+    {
+     "name": "Wall Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/wall-decal-dubai.0ju638eiiij_0.webp"
+    },
+    {
+     "name": "Wall Decal",
+     "url": "https://www.dlxprint.com/_next/static/media/wall-decal-sticker-dubai.17-_hac~0m~4m.webp"
+    }
+   ]
+  },
+  {
+   "slug": "wall-decals",
+   "images": [],
+   "variants": [
+    {
+     "name": "Wall Vinyl Lettering",
+     "url": "https://www.dlxprint.com/_next/static/media/wall-vinyl-lettering-dubai.124itveaf4wz-.webp"
+    },
+    {
+     "name": "Wall Stickers",
+     "url": "https://www.dlxprint.com/_next/static/media/custom-wall-stickers-dubai.02ki8mtskfd_8.webp"
+    },
+    {
+     "name": "Wall Decal",
+     "url": "https://www.dlxprint.com/_next/static/media/custom-wall-decals-dubai.02d5ufgkr3q4f.webp"
+    },
+    {
+     "name": "Pillar Branding",
+     "url": "https://www.dlxprint.com/_next/static/media/pillar-branding-printing-dubai.0lvzw49.ye5n5.webp"
+    }
+   ]
+  },
+  {
+   "slug": "pillar-branding",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/pillar-branding-dubai.0yjjr0ail1-u5.webp",
+    "https://www.dlxprint.com/_next/static/media/pillar-branding-uae.0n8ugvovq-lft.webp",
+    "https://www.dlxprint.com/_next/static/media/custom-pillar-branding-uae.0ck_prw4ero6e.webp",
+    "https://www.dlxprint.com/_next/static/media/indoor_pillar_branding_dubai.0exmix3os5akx.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "printed-wallpaper",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/bedroom-wallpaper-printing-dubai-1.0r9bhbqc6dmc4.webp",
+    "https://www.dlxprint.com/_next/static/media/bedroom-wallpaper-printing-uae-2.0annl5_t51foy.webp",
+    "https://www.dlxprint.com/_next/static/media/bedroom-wallpaper-printing-dubai-3.0-2_5pve.3yyx.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "car-stickers",
+   "images": [],
+   "variants": [
+    {
+     "name": "Car Branding",
+     "url": "https://www.dlxprint.com/_next/static/media/car-wrap-branding-dubai.04r2_dn5b7k~..webp"
+    },
+    {
+     "name": "Van Branding",
+     "url": "https://www.dlxprint.com/_next/static/media/van-wrap-branding-dubai.095ah-pj9kvt2.webp"
+    },
+    {
+     "name": "Boat/ Yacht Branding",
+     "url": "https://www.dlxprint.com/_next/static/media/yacht-stickers-dubai.0jr5kw78c~uq4.webp"
+    },
+    {
+     "name": "Golf Cart Branding",
+     "url": "https://www.dlxprint.com/_next/static/media/custom-golf-cart-branding-dubai.029-8yg~5b3n5.webp"
+    }
+   ]
+  },
+  {
+   "slug": "van-branding",
+   "images": [],
+   "variants": [
+    {
+     "name": "Car Door Branding",
+     "url": "https://www.dlxprint.com/_next/static/media/car-door-branding-dubai.0ds-p3eq7yi23.webp"
+    },
+    {
+     "name": "Half Wrap Vehicle Branding",
+     "url": "https://www.dlxprint.com/_next/static/media/half-wrap-vehicle-branding-uae.0z9wygrftkxn1.webp"
+    },
+    {
+     "name": "Full Wrap Vehicle Branding",
+     "url": "https://www.dlxprint.com/_next/static/media/full-wrap-vehicle-branding-uae.0ix.6fqs8m1d4.webp"
+    },
+    {
+     "name": "Full Wrap Van Branding",
+     "url": "https://www.dlxprint.com/_next/static/media/bus-branding-uae-02.163zm3p60k8f6.webp"
+    }
+   ]
+  },
+  {
+   "slug": "boat-and-yacht-stickers",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/yacht-stickers-dubai.11ebei1vjeuz6.webp",
+    "https://www.dlxprint.com/_next/static/media/yacht-stickers-printing-uae.0o5hfjdl6rytr.webp",
+    "https://www.dlxprint.com/_next/static/media/boat-yatch-sticker-dubai.0slg1nufqbvmv.webp",
+    "https://www.dlxprint.com/_next/static/media/yacht-stickers-printing-uae-02.0tj4-1fpiede3.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "golf-cart-branding",
+   "images": [],
+   "variants": [
+    {
+     "name": "Golf Cart Branding",
+     "url": "https://www.dlxprint.com/_next/static/media/golf-cart-branding-dubai.0p_rl3fyvgbji.webp"
+    }
+   ]
+  },
+  {
+   "slug": "magnetic-car-signs",
+   "images": [],
+   "variants": [
+    {
+     "name": "Car Magnets",
+     "url": "https://www.dlxprint.com/_next/static/media/car-magnets-uae.16jgps4fr2oqv.webp"
+    },
+    {
+     "name": "Magnetic wall",
+     "url": "https://www.dlxprint.com/_next/static/media/magnetic-calendar-wall-uae.0mvhu.40m4fx-.webp"
+    },
+    {
+     "name": "Domed Magnets",
+     "url": "https://www.dlxprint.com/_next/static/media/domed-magnet-printing-uae.0~1.n~2m9q4in.webp"
+    },
+    {
+     "name": "Fridge Magnets",
+     "url": "https://www.dlxprint.com/_next/static/media/oval-shape-fridge-magnetic-sticker-dubai.0ob-_.ki43-ik.webp"
+    },
+    {
+     "name": "Magnetic Sheets",
+     "url": "https://www.dlxprint.com/_next/static/media/custom-border-magnetic-sheet.0dx_h6ibe6564.webp"
+    }
+   ]
+  },
+  {
+   "slug": "fridge-magnets",
+   "images": [],
+   "variants": [
+    {
+     "name": "Car Magnets",
+     "url": "https://www.dlxprint.com/_next/static/media/car-magnets-uae.16jgps4fr2oqv.webp"
+    },
+    {
+     "name": "Magnetic wall",
+     "url": "https://www.dlxprint.com/_next/static/media/magnetic-calendar-wall-uae.0mvhu.40m4fx-.webp"
+    },
+    {
+     "name": "Domed Magnets",
+     "url": "https://www.dlxprint.com/_next/static/media/domed-magnet-printing-uae.0~1.n~2m9q4in.webp"
+    },
+    {
+     "name": "Fridge Magnets",
+     "url": "https://www.dlxprint.com/_next/static/media/oval-shape-fridge-magnetic-sticker-dubai.0ob-_.ki43-ik.webp"
+    },
+    {
+     "name": "Magnetic Sheets",
+     "url": "https://www.dlxprint.com/_next/static/media/custom-border-magnetic-sheet.0dx_h6ibe6564.webp"
+    }
+   ]
+  },
+  {
+   "slug": "sign-board",
+   "images": [],
+   "variants": [
+    {
+     "name": "3D Signage (Unlit)",
+     "url": "https://www.dlxprint.com/_next/static/media/unlit-3d-signage-dubai.164ha_t5s.dn4.webp"
+    },
+    {
+     "name": "Backlit Signage",
+     "url": "https://www.dlxprint.com/_next/static/media/backlit-3d-signage-dubai.0d5bj6.4wjvxf.webp"
+    },
+    {
+     "name": "Outlit 3D Signage",
+     "url": "https://www.dlxprint.com/_next/static/media/outlit-3d-signage-dubai.01jfdh.nw1.cw.webp"
+    },
+    {
+     "name": "Flex Face Signage",
+     "url": "https://www.dlxprint.com/_next/static/media/flex-face-signage-printing-dubai.03_p5m8-kuwms.webp"
+    },
+    {
+     "name": "Neon Sign Board",
+     "url": "https://www.dlxprint.com/_next/static/media/neon-sign-board-dubai.0jjnssjw9i-9h.webp"
+    },
+    {
+     "name": "Sign Board",
+     "url": "https://www.dlxprint.com/_next/static/media/sign-board-dubai.0d_sz.gmk8ee-.webp"
+    },
+    {
+     "name": "Push Through Signage",
+     "url": "https://www.dlxprint.com/_next/static/media/push-through-sign-board-dubai.12i8e~8lsj5gp.webp"
+    },
+    {
+     "name": "Frontlit Signage",
+     "url": "https://www.dlxprint.com/_next/static/media/frontlit-3d-sign-board-dubai.0ra_i01fkb3wk.webp"
+    }
+   ]
+  },
+  {
+   "slug": "led-sign-board",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/neon-sign-board-dubai.0jjnssjw9i-9h.webp",
+    "https://www.dlxprint.com/_next/static/media/acrylic-led-neon-letters-signboard-uae.0oijhk771u15m.webp",
+    "https://www.dlxprint.com/_next/static/media/led-neon-letters-signboard-dubai.0sej8r-_15r-7.webp",
+    "https://www.dlxprint.com/_next/static/media/led-neon-letters-signboard-uae-01.03tu-utpkj6tn.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "3d-letter-signs",
+   "images": [],
+   "variants": [
+    {
+     "name": "3D Signage (Unlit)",
+     "url": "https://www.dlxprint.com/_next/static/media/unlit-3d-signage-dubai.164ha_t5s.dn4.webp"
+    },
+    {
+     "name": "Backlit Signage",
+     "url": "https://www.dlxprint.com/_next/static/media/backlit-3d-signage-dubai.0d5bj6.4wjvxf.webp"
+    },
+    {
+     "name": "Outlit 3D Signage",
+     "url": "https://www.dlxprint.com/_next/static/media/outlit-3d-signage-dubai.01jfdh.nw1.cw.webp"
+    },
+    {
+     "name": "Flex Face Signage",
+     "url": "https://www.dlxprint.com/_next/static/media/flex-face-signage-printing-dubai.03_p5m8-kuwms.webp"
+    },
+    {
+     "name": "Neon Sign Board",
+     "url": "https://www.dlxprint.com/_next/static/media/neon-sign-board-dubai.0jjnssjw9i-9h.webp"
+    },
+    {
+     "name": "Sign Board",
+     "url": "https://www.dlxprint.com/_next/static/media/sign-board-dubai.0d_sz.gmk8ee-.webp"
+    },
+    {
+     "name": "Push Through Signage",
+     "url": "https://www.dlxprint.com/_next/static/media/push-through-sign-board-dubai.12i8e~8lsj5gp.webp"
+    },
+    {
+     "name": "Frontlit Signage",
+     "url": "https://www.dlxprint.com/_next/static/media/frontlit-3d-sign-board-dubai.0ra_i01fkb3wk.webp"
+    }
+   ]
+  },
+  {
+   "slug": "flex-banner-printing",
+   "images": [],
+   "variants": [
+    {
+     "name": "Flex Banner",
+     "url": "https://www.dlxprint.com/_next/static/media/hanging-banner-flex-uae.059~4gtxhu0yp.webp"
+    },
+    {
+     "name": "Flex Hanging Banner",
+     "url": "https://www.dlxprint.com/_next/static/media/hanging-banner-flex-printing-dubai.0dqubg6nu_3k7.webp"
+    },
+    {
+     "name": "Fabric Banner",
+     "url": "https://www.dlxprint.com/_next/static/media/thick-fabric-banner-dubai.0t7xrmmq3v53i.webp"
+    },
+    {
+     "name": "Fabric Hanging Banner",
+     "url": "https://www.dlxprint.com/_next/static/media/hanging-banners-printing-uae.11uikhativkkq.webp"
+    }
+   ]
+  },
+  {
+   "slug": "custom-patch",
+   "images": [],
+   "variants": [
+    {
+     "name": "Embroidery Patches",
+     "url": "https://www.dlxprint.com/_next/static/media/custom-embroidery-patches-printing-uae.12vxsh5h_06z5.webp"
+    }
+   ]
+  },
+  {
+   "slug": "abaya-embroidery",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/abaya-fashion-dubai.0xi_vvu4uyyzn.webp",
+    "https://www.dlxprint.com/_next/static/media/abaya-silk-sensation-dubai-01.0uww9joc1vox8.webp",
+    "https://www.dlxprint.com/_next/static/media/abaya-crepe-uae-01.10pdxu7ytp~4l.webp",
+    "https://www.dlxprint.com/_next/static/media/abaya-cut-piece-dubai-01.07hsrf7ns6xj2.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "embroidery-cap",
+   "images": [],
+   "variants": [
+    {
+     "name": "Solid Color Caps",
+     "url": "https://www.dlxprint.com/_next/static/media/solid-color-caps-printing-uae-04.0lw2vyo9oiihz.webp"
+    },
+    {
+     "name": "Trucker Caps",
+     "url": "https://www.dlxprint.com/_next/static/media/multi-color-trucker-caps-dubai-01.0zn7idvmm~_7s.webp"
+    },
+    {
+     "name": "Bucket Caps",
+     "url": "https://www.dlxprint.com/_next/static/media/multi-color-bucket-caps-dubai.03y0oomkvbx~..webp"
+    },
+    {
+     "name": "Baseball Caps",
+     "url": "https://www.dlxprint.com/_next/static/media/baseball-caps-printing-uae.07dct7u1m~noq.webp"
+    },
+    {
+     "name": "Flex Fit Caps",
+     "url": "https://www.dlxprint.com/_next/static/media/flexi-fit-caps-printing-dubai.0rtmv4h7j-w64.webp"
+    },
+    {
+     "name": "Sports Caps",
+     "url": "https://www.dlxprint.com/_next/static/media/sports-caps-printing-dubai-1.0i23s-x15rusg.webp"
+    }
+   ]
+  },
+  {
+   "slug": "embroidery-towel",
+   "images": [],
+   "variants": [
+    {
+     "name": "Pool Towel",
+     "url": "https://www.dlxprint.com/_next/static/media/pool-towel-printing-dubai-01.0kt0i91pd9ac-.webp"
+    },
+    {
+     "name": "Personalized Towel",
+     "url": "https://www.dlxprint.com/_next/static/media/tery-towel-fabric-uae-01.0~c92oh2ms277.webp"
+    },
+    {
+     "name": "Face Towel",
+     "url": "https://www.dlxprint.com/_next/static/media/face-towel-uae-01.0fgrk19j40zli.webp"
+    },
+    {
+     "name": "Tea Towel",
+     "url": "https://www.dlxprint.com/_next/static/media/tea-towel-dubai-01.0uqfb4c8miju2.webp"
+    },
+    {
+     "name": "Embroidered Towel",
+     "url": "https://www.dlxprint.com/_next/static/media/embroidered-towel-02-uae.00ad8.j3f9f1~.webp"
+    }
+   ]
+  },
+  {
+   "slug": "custom-apron",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/apron-printing-dubai.0v5j.bvnoei8y.webp",
+    "https://www.dlxprint.com/_next/static/media/custom-apron-printing-dubai.14aip7-.nviw~.webp",
+    "https://www.dlxprint.com/_next/static/media/custom-apron-printing-uae-01.0yee9.t1~-myr.webp",
+    "https://www.dlxprint.com/_next/static/media/apron-printing-dubai-01.0xzgxs~a4tzjw.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "table-cloths",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/table-cloth-printing-dubai-04.088zkbsy~gq.j.webp",
+    "https://www.dlxprint.com/_next/static/media/table-branding-uae-05.0pwpwenou9e6s.webp",
+    "https://www.dlxprint.com/_next/static/media/customized-table-cloth-printing-dubai.0g48bi20dqpey.webp",
+    "https://youtu.be/_9X8q7v_fys?si=bI7p2dIQyXaIK_FO"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "table-runner",
+   "images": [],
+   "variants": [
+    {
+     "name": "Table Cloth",
+     "url": "https://www.dlxprint.com/_next/static/media/dining-table-cloth-dubai-01.110ssbs0tqds8.webp"
+    },
+    {
+     "name": "Table Runner",
+     "url": "https://www.dlxprint.com/_next/static/media/dining-table-runner-dubai-03.0j9t3hnwmnk2s.webp"
+    }
+   ]
+  },
+  {
+   "slug": "sports-jersey",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/v-neck-jersey-printing-dubai-02.09m7efsx4r0~j.webp",
+    "https://www.dlxprint.com/_next/static/media/v-neck-jersey-printing-uae-04.0~wn.9~p6ouct.webp",
+    "https://www.dlxprint.com/videos/round-neck-jersey-video.mp4",
+    "https://www.dlxprint.com/_next/static/media/tshirt-sublimation-uae.04-g_ki2e9o7q.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "t-shirt-printing",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/t-shirts-printing-dubai-main.0ac31go_.-jx-.webp",
+    "https://www.dlxprint.com/_next/static/media/fully-customized-t-shirts.01ov9djxxn11f.webp",
+    "https://www.dlxprint.com/_next/static/media/fully-customized-t-shirts-01.0qtt1eiw43.-m.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "half-sleeve",
+   "images": [
+    "https://www.dlxprint.com/_next/static/media/t-shirts-printing-dubai-main.0ac31go_.-jx-.webp",
+    "https://www.dlxprint.com/_next/static/media/fully-customized-t-shirts.01ov9djxxn11f.webp",
+    "https://www.dlxprint.com/_next/static/media/fully-customized-t-shirts-01.0qtt1eiw43.-m.webp"
+   ],
+   "variants": []
+  },
+  {
+   "slug": "box",
+   "images": [],
+   "variants": [
+    {
+     "name": "Cork Gift Sets",
+     "url": "https://www.dlxprint.com/_next/static/media/cork-girf-dubai.0dchxocweer-2.webp"
+    },
+    {
+     "name": "Bamboo Gift Sets",
+     "url": "https://www.dlxprint.com/_next/static/media/bamboo-gift-dubai.0hhp.8aogb~l8.webp"
+    }
+   ]
+  }
+ ]
+}
