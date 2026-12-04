@@ -22,6 +22,7 @@ export default function Header() {
   const { categories: CATALOG } = useCatalog();
   const [mega, setMega] = useState(null); // 'services' when the menu is open
   const [svc, setSvc] = useState(null); // service previewed in the menu
+  const [peek, setPeek] = useState(null); // product hovered in the menu: its photo shows in the panel
   const [open, setOpen] = useState(false);
   const [mobileCat, setMobileCat] = useState(null);
   const [scrolled, setScrolled] = useState(false);
@@ -48,6 +49,7 @@ export default function Header() {
 
   const SERVICES = withExhibitions(CATALOG);
   const active = mega ? (SERVICES.find((c) => c.id === svc) ?? SERVICES[0]) : null;
+  const shown = peek && active?.groups.some((g) => g.items.includes(peek)) ? peek : null;
   const hrefOf = (c) => c.href ?? categoryHref(c.id);
 
   // Hover intent: wait a moment before closing, so moving the mouse from a
@@ -131,8 +133,8 @@ export default function Header() {
                   <Link
                     href={hrefOf(c)}
                     className={c.id === active.id ? 'is-active' : ''}
-                    onMouseEnter={() => setSvc(c.id)}
-                    onFocus={() => setSvc(c.id)}
+                    onMouseEnter={() => { setSvc(c.id); setPeek(null); }}
+                    onFocus={() => { setSvc(c.id); setPeek(null); }}
                     style={{ '--c': c.color }}
                   >
                     <i className="dot" style={{ background: c.color }} />{c.name}
@@ -140,25 +142,50 @@ export default function Header() {
                 </li>
               ))}
             </ul>
-            <div className="mega-feature" key={active.id} style={{ background: active.tint }}>
-              <span className="eyebrow">{active.name}</span>
-              <p>{active.tagline}</p>
-              {active.image ? (
-                <div className="mega-photo"><Photo src={active.image} alt={active.name} fill sizes="260px" /></div>
-              ) : (
-                <Mock shape={active.hero} color={active.color} className="mega-mock" />
-              )}
-              <Link href={hrefOf(active)} className="btn btn-ink btn-sm">
-                View all {active.short.toLowerCase()} <span className="btn-arrow">→</span>
-              </Link>
-            </div>
+            {shown ? (
+              <div className="mega-feature is-product" key={`p-${shown.slug}`} style={{ background: active.tint }}>
+                <span className="eyebrow">{active.short}</span>
+                <p>{shown.name}</p>
+                {shown.image ? (
+                  <div className="mega-photo"><Photo src={shown.image} alt={shown.name} fill sizes="260px" /></div>
+                ) : (
+                  <Mock shape={shown.shape ?? active.hero} color={active.color} className="mega-mock" />
+                )}
+                <Link href={shown.href ?? `/products/${shown.slug}`} className="btn btn-ink btn-sm">
+                  View {shown.name.length > 18 ? 'product' : shown.name.toLowerCase()} <span className="btn-arrow">→</span>
+                </Link>
+              </div>
+            ) : (
+              <div className="mega-feature" key={active.id} style={{ background: active.tint }}>
+                <span className="eyebrow">{active.name}</span>
+                <p>{active.tagline}</p>
+                {active.image ? (
+                  <div className="mega-photo"><Photo src={active.image} alt={active.name} fill sizes="260px" /></div>
+                ) : (
+                  <Mock shape={active.hero} color={active.color} className="mega-mock" />
+                )}
+                <Link href={hrefOf(active)} className="btn btn-ink btn-sm">
+                  View all {active.short.toLowerCase()} <span className="btn-arrow">→</span>
+                </Link>
+              </div>
+            )}
             <div className="mega-cols" key={`${active.id}-cols`}>
               {active.groups.map((g) => (
                 <div key={g.name} className="mega-col">
                   <p className="mega-h">{g.name}</p>
                   <ul>
                     {g.items.slice(0, MEGA_LIMIT).map((it) => (
-                      <li key={it.slug}><Link href={it.href ?? `/products/${it.slug}`}>{it.name}</Link></li>
+                      <li key={it.slug}>
+                        <Link
+                          href={it.href ?? `/products/${it.slug}`}
+                          className={shown === it ? 'is-peek' : ''}
+                          onMouseEnter={() => setPeek(it)}
+                          onFocus={() => setPeek(it)}
+                        >
+                          <span className="mega-thumb" aria-hidden="true">{it.image ? <Photo src={it.image} alt="" fill sizes="28px" /> : <i className="dot" style={{ background: active.color }} />}</span>
+                          {it.name}
+                        </Link>
+                      </li>
                     ))}
                     {g.items.length > MEGA_LIMIT && (
                       <li><Link href={hrefOf(active)} className="mega-more">See all {g.items.length} →</Link></li>

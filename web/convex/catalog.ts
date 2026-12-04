@@ -30,6 +30,7 @@ function toCard(
     badge: p.badge,
     featured: p.isFeatured,
     image,
+    variantCount: p.variants?.length ?? 0,
   };
 }
 
@@ -38,6 +39,12 @@ async function firstImage(ctx: QueryCtx, p: Doc<"products">) {
 }
 
 async function buildCatalog(ctx: QueryCtx) {
+  // each product's first photo, looked up once (menu items and cards share it)
+  const photos = new Map<Id<"products">, Promise<string | null>>();
+  const photoOf = (p: Doc<"products">) => {
+    if (!photos.has(p._id)) photos.set(p._id, firstImage(ctx, p));
+    return photos.get(p._id)!;
+  };
   const cats = await ctx.db
     .query("categories")
     .withIndex("by_isActive_and_sortOrder", (q) => q.eq("isActive", true))
@@ -79,7 +86,7 @@ async function buildCatalog(ctx: QueryCtx) {
       for (const link of links) {
         const p = products.get(link.productId);
         if (!p?.isActive) continue;
-        items.push({ name: p.name, slug: p.slug, shape: p.mockupShape });
+        items.push({ name: p.name, slug: p.slug, shape: p.mockupShape, image: await photoOf(p) });
         const m = memberships.get(p._id) ?? [];
         if (!m.some((x) => x.c === cat.slug && x.g === g.name)) m.push({ c: cat.slug, g: g.name });
         memberships.set(p._id, m);
@@ -106,7 +113,7 @@ async function buildCatalog(ctx: QueryCtx) {
     }
   }
 
-  const images = await Promise.all(cardSources.map(({ p }) => firstImage(ctx, p)));
+  const images = await Promise.all(cardSources.map(({ p }) => photoOf(p)));
   return {
     categories,
     products: cardSources.map(({ p, cat, group }, i) => ({ ...toCard(p, cat, group, images[i]), in: memberships.get(p._id) ?? [] })),
@@ -155,6 +162,14 @@ export const getProduct = query({
       sameGroup.filter((l) => l.productId !== p._id).slice(0, 12).map((l) => ctx.db.get(l.productId)),
     )).filter((r): r is Doc<"products"> => r?.isActive === true).slice(0, 4);
     const related = await Promise.all(candidates.map(async (r) => toCard(r, cat, group.name, await firstImage(ctx, r))));
+    const variants = await Promise.all((p.variants ?? []).map(async (x) => ({
+      name: x.name,
+      group: x.group,
+      desc: x.desc,
+      specs: x.specs,
+      features: x.features,
+      image: x.imageId ? await ctx.storage.getUrl(x.imageId) : null,
+    })));
 
     return {
       status: "ok" as const,
@@ -162,6 +177,9 @@ export const getProduct = query({
         ...toCard(p, cat, group.name, images[0] ?? null),
         images,
         desc: p.description,
+        specs: p.specs ?? [],
+        features: p.features ?? [],
+        variants,
       },
       related,
     };

@@ -31,6 +31,20 @@ export const invoiceItem = v.object({
   unitPrice: v.number(), // AED, before VAT
 });
 
+/** One product detail row, e.g. { label: "Material", values: ["400gsm art card"] }. */
+export const productSpec = v.object({ label: v.string(), values: v.array(v.string()) });
+
+/** A version of a product (e.g. "Velvet" business cards), shown in the
+    product page gallery with its own photo, description and specs. */
+export const productVariant = v.object({
+  name: v.string(),
+  group: v.string(), // optional sub-heading for gallery chips, "" for none
+  desc: v.string(),
+  imageId: v.union(v.id("_storage"), v.null()),
+  specs: v.array(productSpec),
+  features: v.array(v.string()),
+});
+
 export default defineSchema({
   // app-owned user rows; usernames/passwords live in the Convex Auth components
   // isAdmin: accounts created through Admin → Team or the CLI bootstrap
@@ -68,6 +82,10 @@ export default defineSchema({
     isFeatured: v.boolean(),
     isActive: v.boolean(),
     sortOrder: v.number(),
+    // details shown on the product page: sizes, materials, finishes…
+    specs: v.optional(v.array(productSpec)),
+    features: v.optional(v.array(v.string())),
+    variants: v.optional(v.array(productVariant)),
   })
     .index("by_slug", ["slug"])
     .index("by_isActive_and_isFeatured_and_sortOrder", ["isActive", "isFeatured", "sortOrder"]),

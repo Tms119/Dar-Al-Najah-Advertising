@@ -5,6 +5,7 @@ import { useState } from 'react';
 import Mock from '@/components/Mock';
 import { WhatsAppIcon } from '@/components/icons';
 import { COMPANY, waAbout } from '@/data/site';
+import { SpecList } from './ProductVariants';
 
 const PERKS = [
   { title: 'High-quality print', text: 'Bright, durable prints that make your brand stand out.', path: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z' },
@@ -58,6 +59,20 @@ export default function ProductDetails({ p }) {
         <span className="pill pill-solid" style={{ background: p.color }}>{p.group}</span>
         <h1 className="display lg">{p.name}</h1>
         <p className="pdp-desc">{p.desc}</p>
+
+        {p.variants.length > 0 && (
+          <a href="#options" className="pdp-options-link" style={{ '--c': p.color }}>
+            <span>{p.variants.length}</span> option{p.variants.length === 1 ? '' : 's'} to choose from: {p.variants.slice(0, 3).map((v) => v.name).join(', ')}{p.variants.length > 3 ? '…' : ''} <b>↓</b>
+          </a>
+        )}
+
+        {(p.specs.length > 0 || p.features.length > 0) && (
+          <div className="pdp-specs">
+            <h2>Specifications</h2>
+            <SpecList specs={p.specs} />
+            {p.features.length > 0 && <ul className="pv-features">{p.features.map((f) => <li key={f}>{f}</li>)}</ul>}
+          </div>
+        )}
 
         <div className="pdp-ask">
           <p>Tell us what you need: size, quantity, finish and deadline. We reply fast with options and a quote.</p>

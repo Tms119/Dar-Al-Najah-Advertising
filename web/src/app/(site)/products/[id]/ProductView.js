@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePreloadedQuery } from 'convex/react';
 import ProductDetails from './ProductDetails';
+import ProductVariants from './ProductVariants';
 import ProductCard from '@/components/ProductCard';
 import { highlightsFor } from '@/data/categoryHighlights';
 
@@ -33,6 +34,8 @@ export default function ProductView({ preloaded }) {
         </nav>
 
         <ProductDetails p={p} key={p.id} />
+
+        <ProductVariants p={p} key={`v-${p.id}`} />
 
         <section className="pdp-info" style={{ '--c': p.color, '--t': p.tint }}>
           {highlightsFor(p.category).map(([t, d, path], i) => (

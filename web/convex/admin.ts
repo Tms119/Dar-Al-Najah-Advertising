@@ -390,6 +390,7 @@ export const deleteProduct = mutation({
     await Promise.all([
       ...links.map((l) => ctx.db.delete(l._id)),
       ...p.imageIds.map((img) => ctx.storage.delete(img)),
+      ...(p.variants ?? []).flatMap((x) => (x.imageId ? [ctx.storage.delete(x.imageId)] : [])),
     ]);
     await ctx.db.delete(id);
     return null;

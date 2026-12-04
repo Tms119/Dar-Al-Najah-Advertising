@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { COMPANY, SOCIALS, categoryHref, mapsLink, telHref, waLink } from '@/data/site';
+import { COMPANY, MAP_EMBED, SOCIALS, categoryHref, mapsLink, telHref, waLink } from '@/data/site';
 import { useCatalog } from './CatalogProvider';
 import { SOCIAL_ICONS } from './icons';
 
@@ -44,8 +44,20 @@ export default function Footer() {
             <p className="f-about-text">
               Printing, embroidery, gifts, stickers and woven labels in Dubai. Everything is designed, printed and finished in our own studio.
             </p>
+            <figure className="f-map">
+              <iframe
+                src={MAP_EMBED}
+                title="Dar Al Najah Advertising on Google Maps"
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+              <figcaption>
+                <span>{COMPANY.address}</span>
+                <a href={mapsLink} target="_blank" rel="noopener noreferrer">Directions ↗</a>
+              </figcaption>
+            </figure>
             <dl className="f-info">
-              <div><dt>Visit</dt><dd><a href={mapsLink} target="_blank" rel="noopener noreferrer">{COMPANY.address}</a></dd></div>
               <div><dt>Hours</dt><dd>{COMPANY.hours}</dd></div>
             </dl>
             <div className="socials">

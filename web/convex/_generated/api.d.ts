@@ -11,6 +11,7 @@
 import type * as admin from "../admin.js";
 import type * as auth from "../auth.js";
 import type * as catalog from "../catalog.js";
+import type * as catalogDetails from "../catalogDetails.js";
 import type * as catalogSeeds from "../catalogSeeds.js";
 import type * as crons from "../crons.js";
 import type * as invoices from "../invoices.js";
@@ -42,6 +43,7 @@ declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   auth: typeof auth;
   catalog: typeof catalog;
+  catalogDetails: typeof catalogDetails;
   catalogSeeds: typeof catalogSeeds;
   crons: typeof crons;
   invoices: typeof invoices;

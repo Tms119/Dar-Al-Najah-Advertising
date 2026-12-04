@@ -13,7 +13,7 @@ const buildCsp = ({ admin }) => [
   "img-src 'self' data: blob: https://*.convex.cloud https://*.convex.site https://vercel.com https://vercel.live",
   "font-src 'self' data: https://vercel.live",
   `connect-src 'self'${admin ? ' data: blob:' : ''} https://va.vercel-scripts.com https://*.convex.cloud wss://*.convex.cloud https://*.convex.site https://vercel.live wss://ws-us3.pusher.com`,
-  "frame-src https://vercel.live",
+  "frame-src https://vercel.live https://www.google.com", // Google Maps embed in the footer
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
