@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Photo from '@/components/Photo';
 import Mock from '@/components/Mock';
+import ScrollRow from '@/components/ScrollRow';
 import { WhatsAppIcon } from '@/components/icons';
 import { waAbout } from '@/data/site';
 
@@ -107,13 +108,13 @@ export default function ProductOptions({ p, vi, onType, picks, onPick }) {
         <div className="po-block">
           <div className="po-head"><span>Type</span><b>{v.name}</b></div>
           {groups.length > 1 && (
-            <div className="po-tabs">
+            <ScrollRow className="po-tabs">
               {['all', ...groups].map((g) => (
                 <button key={g} type="button" className={group === g ? 'is-on' : ''} onClick={() => { setGroup(g); setAllTypes(false); }}>
                   {g === 'all' ? 'All' : g}
                 </button>
               ))}
-            </div>
+            </ScrollRow>
           )}
           <div className="po-types">
             {types.map(([x, i]) => (

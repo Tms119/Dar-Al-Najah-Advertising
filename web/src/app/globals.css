@@ -1168,7 +1168,7 @@ a.c-card:hover .c-sub { color: inherit; opacity: 0.85; }
 
 /* Footer: Google Maps embed, fluid at every width */
 .f-map { margin: 0 0 22px; max-width: 420px; border-radius: var(--r); overflow: hidden; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
-.f-map iframe { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border: 0; filter: saturate(0.9); }
+.f-map iframe { display: block; width: 100%; height: auto; aspect-ratio: 20 / 9; /* laptops: 40% shorter than 4:3 */ border: 0; filter: saturate(0.9); }
 .f-map figcaption { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 14px; font-size: 13.5px; line-height: 1.4; color: rgba(255, 255, 255, 0.75); }
 .f-map figcaption a { flex: none; font-weight: 600; color: #fff; }
 .f-map figcaption a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -1184,3 +1184,26 @@ a.c-card:hover .c-sub { color: inherit; opacity: 0.85; }
 .mega-feature.is-product p { font-family: var(--font-display, inherit); font-size: 19px; font-weight: 700; line-height: 1.2; }
 @keyframes megaPeek { from { opacity: 0.4; transform: translateY(4px); } }
 .mega-thumb { display: grid; place-items: center; }
+
+/* Sideways-scrolling rows (src/components/ScrollRow.js): a soft fade and a
+   bouncing arrow on the side that has more, shown only when the row overflows */
+.srow { position: relative; z-index: 3; min-width: 0; }
+.srow-btn {
+  position: absolute; top: 50%; z-index: 5; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--ink); color: #fff; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.45), 0 0 0 3px var(--paper);
+  opacity: 0; pointer-events: none; transform: translateY(-50%) scale(0.6); transition: opacity 0.25s, transform 0.25s var(--ease);
+}
+.srow-next { right: 2px; }
+.srow-prev { left: 2px; }
+.srow.has-right .srow-next, .srow.has-left .srow-prev { opacity: 1; pointer-events: auto; transform: translateY(-50%) scale(1); }
+.srow.has-right .srow-next svg { animation: srow-nudge 1.4s ease-in-out infinite; }
+.srow.has-left .srow-prev svg { animation: srow-nudge-l 1.4s ease-in-out infinite; }
+@keyframes srow-nudge { 50% { transform: translateX(3px); } }
+@keyframes srow-nudge-l { 50% { transform: translateX(-3px); } }
+/* the row's own edge fades so chips slide under the arrow */
+.srow .po-tabs { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+.srow:not(.has-right) .po-tabs { -webkit-mask-image: none; mask-image: none; }
+.srow .po-tabs { padding-right: 36px; }
+/* the hero row is full-bleed on phones: keep its arrow inside the screen edge */
+@media (max-width: 760px) { .srow:has(> .hero-quick) .srow-next { right: calc(var(--gutter) - 6px); } .srow:has(> .hero-quick) .srow-prev { display: none; } }
+@media (prefers-reduced-motion: reduce) { .srow-btn svg { animation: none !important; } }

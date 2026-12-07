@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import Mock from './Mock';
+import ScrollRow from './ScrollRow';
 import { useCatalog } from './CatalogProvider';
 import { WhatsAppIcon } from './icons';
 import { waLink } from '@/data/site';
@@ -83,12 +84,12 @@ export default function Hero() {
           <a href={waLink('Hi Dar Al Najah! I would like to discuss a print job.')} target="_blank" rel="noopener noreferrer" className="btn btn-ghost"><WhatsAppIcon size={18} /> Chat on WhatsApp</a>
         </div>
 
-        <nav className="hero-quick" aria-label="Our services">
+        <ScrollRow as="nav" className="hero-quick" aria-label="Our services">
           <span>Our services:</span>
           {SERVICES.map((sv) => (
             <Link key={sv.label} href={sv.href} className="chip">{sv.label}</Link>
           ))}
-        </nav>
+        </ScrollRow>
       </div>
     </section>
   );
