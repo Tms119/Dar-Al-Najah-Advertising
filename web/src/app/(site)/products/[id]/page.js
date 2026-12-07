@@ -1,16 +1,11 @@
-import { cache } from 'react';
 import { notFound, redirect } from 'next/navigation';
-import { preloadQuery, preloadedQueryResult } from 'convex/nextjs';
-import { api } from '@convex/_generated/api';
+import { getProduct } from '@/lib/catalogCache';
 import ProductView from './ProductView';
 import { categoryHref } from '@/data/site';
 import { JsonLd, breadcrumbSchema, serviceSchema } from '@/lib/structuredData';
 
-// generateMetadata and the page share one Convex request per render
-const loadProduct = cache(async (slug) => {
-  const preloaded = await preloadQuery(api.catalog.getProduct, { slug });
-  return { preloaded, result: preloadedQueryResult(preloaded) };
-});
+// generateMetadata and the page share one cached Convex read
+const loadProduct = async (slug) => ({ result: await getProduct(slug) });
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -30,7 +25,7 @@ export async function generateMetadata({ params }) {
 
 export default async function ProductPage({ params }) {
   const { id } = await params;
-  const { preloaded, result } = await loadProduct(id);
+  const { result } = await loadProduct(id);
   if (!result) notFound();
   // hidden/disabled product → send visitors to its category instead of a dead page
   if (result.status === 'inactive') redirect(result.categorySlug ? `/products?cat=${result.categorySlug}` : '/products');
@@ -41,7 +36,7 @@ export default async function ProductPage({ params }) {
         serviceSchema({ name: p.name, description: p.desc, path: `/products/${p.id}`, image: p.image, category: p.categoryName }),
         breadcrumbSchema([['Home', '/'], [p.categoryName, categoryHref(p.category)], [p.name, `/products/${p.id}`]]),
       ]} />
-      <ProductView preloaded={preloaded} />
+      <ProductView result={result} />
     </>
   );
 }

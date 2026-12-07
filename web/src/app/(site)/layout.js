@@ -1,5 +1,4 @@
-import { preloadQuery, preloadedQueryResult } from 'convex/nextjs';
-import { api } from '@convex/_generated/api';
+import { getCatalog } from '@/lib/catalogCache';
 import { CatalogProvider } from '@/components/CatalogProvider';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -9,11 +8,11 @@ import PerfObserver from '@/components/PerfObserver';
 import { JsonLd, businessSchema } from '@/lib/structuredData';
 
 export default async function SiteLayout({ children }) {
-  const preloaded = await preloadQuery(api.catalog.getCatalog, {});
+  const catalog = await getCatalog();
   return (
-    <CatalogProvider preloaded={preloaded}>
+    <CatalogProvider catalog={catalog}>
       {/* who the business is and what it offers, for search and AI answer engines */}
-      <JsonLd data={businessSchema(preloadedQueryResult(preloaded)?.categories ?? [])} />
+      <JsonLd data={businessSchema(catalog?.categories ?? [])} />
       <Header />
       <main>{children}</main>
       <Footer />

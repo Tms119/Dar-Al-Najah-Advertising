@@ -1,13 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { usePreloadedQuery } from 'convex/react';
 import ProductDetails from './ProductDetails';
 import ProductCard from '@/components/ProductCard';
 import { highlightsFor } from '@/data/categoryHighlights';
 
-export default function ProductView({ preloaded }) {
-  const result = usePreloadedQuery(preloaded);
+export default function ProductView({ result }) {
 
   // the product was hidden or deleted while this page was open
   if (!result || result.status !== 'ok') {

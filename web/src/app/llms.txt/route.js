@@ -1,5 +1,4 @@
-import { fetchQuery } from 'convex/nextjs';
-import { api } from '@convex/_generated/api';
+import { getCatalog } from '@/lib/catalogCache';
 import { COMPANY, SITE_URL, SOCIALS, categoryHref, waLink } from '@/data/site';
 import { EXHIBITION_GROUPS } from '@/data/exhibitions';
 
@@ -10,7 +9,7 @@ import { EXHIBITION_GROUPS } from '@/data/exhibitions';
 export const revalidate = 3600;
 
 export async function GET() {
-  const { categories, products } = await fetchQuery(api.catalog.getCatalog, {});
+  const { categories, products } = await getCatalog();
 
   const sections = categories.map((c) => {
     const items = products.filter((p) => p.in.some((x) => x.c === c.id));

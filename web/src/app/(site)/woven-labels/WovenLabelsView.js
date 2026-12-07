@@ -3,7 +3,6 @@
 import Photo from '@/components/Photo';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { usePreloadedQuery } from 'convex/react';
 import Mock from '@/components/Mock';
 import { useCatalog } from '@/components/CatalogProvider';
 import { WhatsAppIcon } from '@/components/icons';
@@ -12,7 +11,7 @@ import { useTabsRow } from '@/lib/useTabsRow';
 
 /* Woven Labels: same layout as the other category pages (header, category
    tabs, search, group chips), with each label shown with its description.
-   Products come live from the catalogue, so admin edits show instantly. */
+   Products come from the catalogue (cached on the server for a few minutes). */
 
 function LabelCard({ p, i, color, tint, eager = false }) {
   return (
@@ -37,8 +36,7 @@ function LabelCard({ p, i, color, tint, eager = false }) {
   );
 }
 
-export default function WovenLabelsView({ preloaded }) {
-  const page = usePreloadedQuery(preloaded);
+export default function WovenLabelsView({ page }) {
   const { categories, products } = useCatalog();
   const [group, setGroup] = useState('all');
   const [q, setQ] = useState('');

@@ -1,5 +1,4 @@
-import { fetchQuery } from 'convex/nextjs';
-import { api } from '@convex/_generated/api';
+import { getCatalog } from '@/lib/catalogCache';
 import Catalog from './Catalog';
 
 const ALL = {
@@ -12,7 +11,7 @@ const ALL = {
 export async function generateMetadata({ searchParams }) {
   const { cat } = await searchParams;
   if (!cat) return { ...ALL, alternates: { canonical: '/products' } };
-  const { categories } = await fetchQuery(api.catalog.getCatalog, {});
+  const { categories } = await getCatalog();
   const c = categories.find((x) => x.id === cat);
   if (!c) return { ...ALL, alternates: { canonical: '/products' } };
   return {

@@ -1,11 +1,10 @@
-import { fetchQuery } from 'convex/nextjs';
-import { api } from '@convex/_generated/api';
+import { getCatalog } from '@/lib/catalogCache';
 import { SITE_URL as base } from '@/data/site';
 
 export const revalidate = 3600;
 
 export default async function sitemap() {
-  const { categories, products } = await fetchQuery(api.catalog.getCatalog, {});
+  const { categories, products } = await getCatalog();
   return [
     { url: `${base}/`, priority: 1 },
     { url: `${base}/products`, priority: 0.9 },

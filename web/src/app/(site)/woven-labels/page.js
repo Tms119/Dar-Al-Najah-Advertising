@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
-import { preloadQuery, preloadedQueryResult } from 'convex/nextjs';
-import { api } from '@convex/_generated/api';
+import { getCategoryPage } from '@/lib/catalogCache';
 import WovenLabelsView from './WovenLabelsView';
 import { JsonLd, breadcrumbSchema, serviceSchema } from '@/lib/structuredData';
 
@@ -11,8 +10,8 @@ export const metadata = {
 };
 
 export default async function WovenLabelsPage() {
-  const preloaded = await preloadQuery(api.catalog.getCategoryPage, { slug: 'woven-labels' });
-  if (!preloadedQueryResult(preloaded)) notFound();
+  const page = await getCategoryPage('woven-labels');
+  if (!page) notFound();
   return (
     <>
       <JsonLd data={[
@@ -24,7 +23,7 @@ export default async function WovenLabelsPage() {
         }),
         breadcrumbSchema([['Home', '/'], ['Woven Labels', '/woven-labels']]),
       ]} />
-      <WovenLabelsView preloaded={preloaded} />
+      <WovenLabelsView page={page} />
     </>
   );
 }
