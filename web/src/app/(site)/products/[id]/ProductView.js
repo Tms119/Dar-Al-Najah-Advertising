@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import ProductDetails from './ProductDetails';
-import ProductCard from '@/components/ProductCard';
 import { highlightsFor } from '@/data/categoryHighlights';
 
 export default function ProductView({ result }) {
@@ -20,7 +19,7 @@ export default function ProductView({ result }) {
     );
   }
 
-  const { product: p, related } = result;
+  const { product: p } = result;
   return (
     <div className="pdp page-pad">
       <div className="container">
@@ -31,18 +30,6 @@ export default function ProductView({ result }) {
         </nav>
 
         <ProductDetails p={p} key={p.id} />
-
-        {related.length > 0 && (
-          <section className="related">
-            <div className="section-head split" data-reveal>
-              <h2 className="display sm">You might also need</h2>
-              <Link href={`/products?cat=${p.category}`} className="btn btn-ghost btn-sm">View all <span className="btn-arrow">→</span></Link>
-            </div>
-            <div className="p-grid">
-              {related.map((r, i) => <ProductCard key={r.id} p={r} i={i} />)}
-            </div>
-          </section>
-        )}
 
         <section className="pdp-info" style={{ '--c': p.color, '--t': p.tint }}>
           {highlightsFor(p.category).map(([t, d, path], i) => (
