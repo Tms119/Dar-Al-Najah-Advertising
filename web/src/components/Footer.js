@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { COMPANY, MAP_EMBED, SOCIALS, categoryHref, mapsLink, telHref, waLink } from '@/data/site';
 import { useCatalog } from './CatalogProvider';
-import { SOCIAL_ICONS, WhatsAppIcon } from './icons';
+import { SOCIAL_ICONS } from './icons';
 
 
 export default function Footer() {
@@ -58,10 +58,8 @@ export default function Footer() {
               </figcaption>
             </figure>
             <p className="f-hours">{COMPANY.hours}</p>
+            <p className="f-hours">WhatsApp: <a href={waLink('Hi Dar Al Najah! I have a question.')} target="_blank" rel="noopener noreferrer">{COMPANY.phone}</a></p>
             <div className="socials">
-              <a href={waLink("Hi Dar Al Najah! I have a question.")} target="_blank" rel="noopener noreferrer" className="pill social-pill social-wa" aria-label={`WhatsApp ${COMPANY.phone}`}>
-                <WhatsAppIcon size={16} />{COMPANY.phone}
-              </a>
               {SOCIALS.map((s) => {
                 const Icon = SOCIAL_ICONS[s.name];
                 return (

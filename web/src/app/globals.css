@@ -1293,3 +1293,6 @@ a.c-card:hover .c-sub { color: inherit; opacity: 0.85; }
 }
 /* opening hours under the footer map */
 .f-hours { margin: -6px 0 16px; font-size: 14px; color: rgba(255, 255, 255, 0.75); }
+.f-hours + .f-hours { margin-top: -10px; }
+.f-hours a { color: #fff; font-weight: 600; }
+.f-hours a:hover { text-decoration: underline; text-underline-offset: 3px; }
