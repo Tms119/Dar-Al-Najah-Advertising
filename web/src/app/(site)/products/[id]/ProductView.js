@@ -32,6 +32,18 @@ export default function ProductView({ result }) {
 
         <ProductDetails p={p} key={p.id} />
 
+        {related.length > 0 && (
+          <section className="related">
+            <div className="section-head split" data-reveal>
+              <h2 className="display sm">You might also need</h2>
+              <Link href={`/products?cat=${p.category}`} className="btn btn-ghost btn-sm">View all <span className="btn-arrow">→</span></Link>
+            </div>
+            <div className="p-grid">
+              {related.map((r, i) => <ProductCard key={r.id} p={r} i={i} />)}
+            </div>
+          </section>
+        )}
+
         <section className="pdp-info" style={{ '--c': p.color, '--t': p.tint }}>
           {highlightsFor(p.category).map(([t, d, path], i) => (
             <div key={t} className="info-card" data-reveal style={{ '--d': `${i * 80}ms` }}>
@@ -46,18 +58,6 @@ export default function ProductView({ result }) {
             </div>
           ))}
         </section>
-
-        {related.length > 0 && (
-          <section className="related">
-            <div className="section-head split" data-reveal>
-              <h2 className="display sm">You might also need</h2>
-              <Link href={`/products?cat=${p.category}`} className="btn btn-ghost btn-sm">View all <span className="btn-arrow">→</span></Link>
-            </div>
-            <div className="p-grid">
-              {related.map((r, i) => <ProductCard key={r.id} p={r} i={i} />)}
-            </div>
-          </section>
-        )}
       </div>
     </div>
   );

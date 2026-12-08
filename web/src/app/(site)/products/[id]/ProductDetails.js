@@ -5,6 +5,7 @@ import { useState } from 'react';
 import Mock from '@/components/Mock';
 import { COMPANY } from '@/data/site';
 import ProductOptions from './ProductOptions';
+import TypeShowcase from './TypeShowcase';
 
 const PERKS = [
   { title: 'High-quality print', text: 'Bright, durable prints that make your brand stand out.', path: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z' },
@@ -37,6 +38,7 @@ export default function ProductDetails({ p }) {
   const cur = views[Math.min(view, views.length - 1)];
 
   return (
+    <>
     <section className="pdp-main">
       <div className="pdp-gallery">
         <div className="pdp-stage" style={{ background: cur.url ? '#fff' : cur.bg }}>
@@ -66,7 +68,7 @@ export default function ProductDetails({ p }) {
         <h1 className="display lg">{p.name}</h1>
         <p className="pdp-desc">{p.desc}</p>
 
-        <ProductOptions p={p} vi={vi} onType={pickType} picks={picks} onPick={pick} />
+        <ProductOptions p={p} vi={vi} picks={picks} onPick={pick} />
 
         <ul className="pdp-perks">
           {PERKS.map((k) => (
@@ -95,5 +97,7 @@ export default function ProductDetails({ p }) {
         </div>
       </div>
     </section>
+    <TypeShowcase p={p} vi={vi} onChoose={pickType} />
+    </>
   );
 }

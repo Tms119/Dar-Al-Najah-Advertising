@@ -3,18 +3,16 @@
 import { useState } from 'react';
 import Photo from '@/components/Photo';
 import Mock from '@/components/Mock';
-import ScrollRow from '@/components/ScrollRow';
 import { WhatsAppIcon } from '@/components/icons';
 import { waAbout } from '@/data/site';
 
-/* The order panel on a product page: pick a type (velvet, foil, kraft…),
-   then its size, material and finish. The picks go into the WhatsApp
+/* The order panel on a product page: the picked type (chosen in the type
+   gallery below, TypeShowcase.js), then its size, material and finish. The picks go into the WhatsApp
    message so we can quote straight away. No quantity: we ask in the chat. */
 
 const QTY = /quantit|qty/i; // never shown: quantity is agreed on WhatsApp
 const INFO = /specification|details|usage|purpose|duration|artwork|moq|minimum|lifespan|resistance/i; // facts, not choices
 const MULTI = /add-?on|extra|accessor/i; // several can be picked at once
-const TYPES_SHOWN = 8;
 const VALUES_SHOWN = 10;
 
 /** Choices (2+ values) and fixed facts for the picked type, type specs first. */
@@ -83,14 +81,9 @@ function Choice({ spec, value, onPick }) {
   );
 }
 
-export default function ProductOptions({ p, vi, onType, picks, onPick }) {
-  const [group, setGroup] = useState('all');
-  const [allTypes, setAllTypes] = useState(false);
+export default function ProductOptions({ p, vi, picks, onPick }) {
   const v = p.variants[vi] ?? null;
   const { choices, facts } = optionsFor(p, v);
-  const groups = [...new Set(p.variants.map((x) => x.group).filter(Boolean))];
-  const inGroup = p.variants.map((x, i) => [x, i]).filter(([x]) => group === 'all' || x.group === group);
-  const types = allTypes ? inGroup : inGroup.slice(0, TYPES_SHOWN);
   const features = [...(v?.features ?? []), ...p.features.filter((f) => !v?.features.includes(f))];
 
   // what the customer picked, for the summary line and the WhatsApp message
@@ -103,36 +96,19 @@ export default function ProductOptions({ p, vi, onType, picks, onPick }) {
   ].join('\n');
 
   return (
-    <div className="po" style={{ '--c': p.color, '--t': p.tint }}>
+    <div className="po" id="order" style={{ '--c': p.color, '--t': p.tint }}>
       {v && (
         <div className="po-block">
-          <div className="po-head"><span>Type</span><b>{v.name}</b></div>
-          {groups.length > 1 && (
-            <ScrollRow className="po-tabs">
-              {['all', ...groups].map((g) => (
-                <button key={g} type="button" className={group === g ? 'is-on' : ''} onClick={() => { setGroup(g); setAllTypes(false); }}>
-                  {g === 'all' ? 'All' : g}
-                </button>
-              ))}
-            </ScrollRow>
-          )}
-          <div className="po-types">
-            {types.map(([x, i]) => (
-              <button key={x.name} type="button" className={`po-type ${i === vi ? 'is-on' : ''}`} aria-pressed={i === vi} onClick={() => onType(i)}>
-                <span className="po-type-img">
-                  {x.image
-                    ? <Photo src={x.image} alt="" fill sizes="120px" className="po-type-photo" />
-                    : <Mock shape={p.shape} color={p.color} />}
-                </span>
-                <span className="po-type-name">{x.name}</span>
-              </button>
-            ))}
-          </div>
-          {inGroup.length > TYPES_SHOWN && (
-            <button type="button" className="po-more" onClick={() => setAllTypes(!allTypes)}>
-              {allTypes ? 'Show fewer types' : `Show all ${inGroup.length} types`}
-            </button>
-          )}
+          <div className="po-head"><span>Type</span>{p.variants.length > 1 && <small>{p.variants.length} to choose from</small>}</div>
+          <a className="po-pick" href="#types">
+            <span className="po-type-img">
+              {v.image
+                ? <Photo src={v.image} alt="" fill sizes="64px" className="po-type-photo" />
+                : <Mock shape={p.shape} color={p.color} />}
+            </span>
+            <span className="po-pick-name"><b>{v.name}</b>{v.group && <small>{v.group}</small>}</span>
+            {p.variants.length > 1 && <span className="po-pick-go">See all types <span aria-hidden="true">↓</span></span>}
+          </a>
           {v.desc && <p className="po-desc">{v.desc}</p>}
         </div>
       )}
