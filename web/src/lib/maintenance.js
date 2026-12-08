@@ -1,12 +1,24 @@
 import { COMPANY, telHref, waLink } from '@/data/site';
 
 /* "We're working on the site" screen. While MAINTENANCE is true the proxy
-   (src/proxy.js) shows this to every visitor, signed in or not, with a 503
-   so search engines keep the old listing and check back later. The admin
-   still works. Only on the live site: local dev and
+   (src/proxy.js) shows this to every visitor, signed in or not, on every
+   page including the admin, with a 503 so search engines keep the old
+   listing and check back later. Only the tester link gets past it. Only on the live site: local dev and
    Vercel previews always show the real site. Set SHOW_ON_LIVE to false to go live. */
 const SHOW_ON_LIVE = false;
 export const MAINTENANCE = SHOW_ON_LIVE && process.env.VERCEL_ENV === 'production';
+
+/* Tester link: https://daralnajahadv.ae/?tester=<code> lets one browser see
+   the real site (and the admin) for 30 days while the screen is up.
+   ?tester=off signs it out. Only the code's SHA-256 is stored here; to
+   change the code, put the hash of a new one here and push (old links stop). */
+export const TESTER_HASH = '837c23158be57413638d82f2469e64ff5ad8139ea3aeda8006917ea433021746';
+export const TESTER_COOKIE = 'dan_tester';
+
+export async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 

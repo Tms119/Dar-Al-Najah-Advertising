@@ -1,6 +1,7 @@
 import { internalMutation, internalQuery } from "./_generated/server";
 import { v } from "convex/values";
 import { cleanCopy } from "./lib/copy";
+import { components } from "./_generated/api";
 
 /** One-time copy clean-up (no dashes / hyphenated marketing words) for data
  *  already in the database. Idempotent: safe to run again.
@@ -61,5 +62,25 @@ export const integrity = internalQuery({
         ...categories.filter((c) => dash.test(c.tagline)).map((c) => `category:${c.slug}`),
       ],
     };
+  },
+});
+
+/** Signs every account out on every device: revokes all sign-in sessions.
+ *  Revoked sessions stop working at once (each request checks its session).
+ *  npx convex run maintenance:signOutEveryone --prod */
+export const signOutEveryone = internalMutation({
+  args: {},
+  returns: v.object({ users: v.number(), sessions: v.number() }),
+  handler: async (ctx) => {
+    let users = 0;
+    let sessions = 0;
+    for (const u of await ctx.db.query("users").take(1000)) {
+      const list = await ctx.runQuery(components.auth.public.listSessions, { userId: u._id });
+      if (!list.length) continue;
+      const revoked = await ctx.runMutation(components.auth.public.revokeSessions, { sessionIds: list.map((s) => s.sessionId) });
+      users++;
+      sessions += revoked.length;
+    }
+    return { users, sessions };
   },
 });
