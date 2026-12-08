@@ -19,12 +19,13 @@ const PINNED = ['digital-offset-printing', 'woven-labels'];
 const MEGA_LIMIT = 8; // per group; the rest are behind "See all"
 
 export default function Header() {
-  const { categories: CATALOG } = useCatalog();
+  const { categories: CATALOG, products: ALL } = useCatalog();
   const [mega, setMega] = useState(null); // 'services' when the menu is open
   const [svc, setSvc] = useState(null); // service previewed in the menu
   const [peek, setPeek] = useState(null); // product hovered in the menu: its photo shows in the panel
   const [open, setOpen] = useState(false);
   const [mobileCat, setMobileCat] = useState(null);
+  const [mq, setMq] = useState(''); // phone menu search
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const currentCat = useSearchParams().get('cat');
@@ -37,7 +38,7 @@ export default function Header() {
 
   // close menus on navigation (reset during render, not in an effect: no extra paint)
   const [shownPath, setShownPath] = useState(pathname);
-  if (pathname !== shownPath) { setShownPath(pathname); setOpen(false); setMega(null); }
+  if (pathname !== shownPath) { setShownPath(pathname); setOpen(false); setMega(null); setMq(''); }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -53,6 +54,10 @@ export default function Header() {
   const hrefOf = (c) => c.href ?? categoryHref(c.id);
   // phone menu: the category shown in the right-hand pane (first one by default)
   const mCat = SERVICES.find((c) => !c.href && c.id === mobileCat) ?? SERVICES.find((c) => !c.href);
+  const words = mq.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const found = words.length
+    ? ALL.filter((x) => { const t = `${x.name} ${x.categoryName} ${x.group}`.toLowerCase(); return words.every((w) => t.includes(w)); })
+    : null;
 
   // Hover intent: wait a moment before closing, so moving the mouse from a
   // pill down into the dropdown (or a slightly wobbly path) doesn't close it.
@@ -207,6 +212,34 @@ export default function Header() {
           <Logo onClick={() => setOpen(false)} />
           <button className="pill" onClick={() => setOpen(false)}>Close ✕</button>
         </div>
+        <label className="m-search">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          <input type="search" value={mq} onChange={(e) => setMq(e.target.value)} placeholder="Search products…" aria-label="Search products" enterKeyHint="search" />
+          {mq && <button type="button" className="m-search-x" onClick={() => setMq('')} aria-label="Clear search">✕</button>}
+        </label>
+        {found ? (
+          <div className="m-results">
+            {found.length ? (
+              <>
+                <p className="m-results-n">{found.length} result{found.length === 1 ? '' : 's'}</p>
+                <div className="m-tiles">
+                  {found.map((it) => (
+                    <Link key={it.id} href={`/products/${it.id}`} className="m-tile" style={{ '--c': it.color }}>
+                      <span className="m-tile-img">
+                        {it.image
+                          ? <Photo src={it.image} alt="" fill sizes="110px" className="m-tile-photo" />
+                          : <Mock shape={it.shape} color={it.color} />}
+                      </span>
+                      <span className="m-tile-name">{it.name}</span>
+                    </Link>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="m-results-none">Nothing found for “{mq.trim()}”. <a href={waLink(`Hi Dar Al Najah! Do you make ${mq.trim()}?`)} target="_blank" rel="noopener noreferrer">Ask us on WhatsApp</a></p>
+            )}
+          </div>
+        ) : (
         <div className="m-split">
           <nav className="m-rail" aria-label="Services">
             {SERVICES.map((c) => c.href ? (
@@ -247,10 +280,7 @@ export default function Header() {
             </div>
           )}
         </div>
-        <div className="mobile-foot">
-          <a href={telHref}>{COMPANY.phone}</a>
-          <span>{COMPANY.hours}</span>
-        </div>
+        )}
       </div>
     </header>
   );
