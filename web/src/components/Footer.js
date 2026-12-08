@@ -57,6 +57,7 @@ export default function Footer() {
                 <a href={mapsLink} target="_blank" rel="noopener noreferrer">Directions ↗</a>
               </figcaption>
             </figure>
+            <p className="f-hours">{COMPANY.hours}</p>
             <div className="socials">
               <a href={waLink("Hi Dar Al Najah! I have a question.")} target="_blank" rel="noopener noreferrer" className="pill social-pill social-wa">
                 <WhatsAppIcon size={16} />WhatsApp

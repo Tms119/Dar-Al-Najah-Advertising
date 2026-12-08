@@ -1291,3 +1291,5 @@ a.c-card:hover .c-sub { color: inherit; opacity: 0.85; }
   .h-search-box { position: absolute; top: 0; right: 0; z-index: 5; }
   .h-search.is-open .h-search-box, .h-search-box:focus-within { width: 260px; }
 }
+/* opening hours under the footer map */
+.f-hours { margin: -6px 0 16px; font-size: 14px; color: rgba(255, 255, 255, 0.75); }
