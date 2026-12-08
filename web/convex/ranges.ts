@@ -79,3 +79,24 @@ export const splitTypes = internalMutation({
     return { ranges: families.length, created, shared, linkedExisting };
   },
 });
+
+/** Adds stored photos to products (matched by web address) as extra photos,
+    skipping ones a product already has. CLI only:
+    npx convex run ranges:addPhotos '{"items":[{"slug":"die-cut-stickers","storageId":"kg2…"}]}' */
+export const addPhotos = internalMutation({
+  args: { items: v.array(v.object({ slug: v.string(), storageId: v.id("_storage") })) },
+  returns: v.object({ added: v.number(), skipped: v.array(v.string()) }),
+  handler: async (ctx, { items }) => {
+    let added = 0;
+    const skipped: string[] = [];
+    for (const { slug, storageId } of items) {
+      const p = await ctx.db.query("products").withIndex("by_slug", (q) => q.eq("slug", slug)).unique();
+      if (!p || !(await ctx.db.system.get("_storage", storageId))) { skipped.push(`${slug}: not found`); continue; }
+      if (p.imageIds.includes(storageId)) { skipped.push(`${slug}: already has it`); continue; }
+      if (p.imageIds.length >= 12) { skipped.push(`${slug}: already 12 photos`); continue; }
+      await ctx.db.patch(p._id, { imageIds: [...p.imageIds, storageId] });
+      added++;
+    }
+    return { added, skipped };
+  },
+});
