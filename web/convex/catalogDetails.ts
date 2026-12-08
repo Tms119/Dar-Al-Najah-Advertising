@@ -4,6 +4,7 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { productSpec } from "./schema";
 import { runPhotoModel, sniffType, isQuotaError } from "./lib/imageModel";
+import { deleteIfUnused } from "./lib/files";
 
 /* Product details (specs, features, variants) and the Vehicle Branding
    category, loaded from the CLI. After loading, everything is edited like
@@ -44,8 +45,8 @@ export const importDetails = internalMutation({
       const old = new Map((p.variants ?? []).map((x) => [x.name, x.imageId]));
       const variants = details.variants.map((x) => ({ ...x, imageId: old.get(x.name) ?? null }));
       const kept = new Set(variants.map((x) => x.imageId));
-      for (const [, img] of old) if (img && !kept.has(img)) await ctx.storage.delete(img);
       await ctx.db.patch(p._id, { specs: details.specs, features: details.features, variants });
+      await deleteIfUnused(ctx, [...old.values()].filter((img) => img && !kept.has(img)));
       updated++;
     }
     return { updated, missing };
@@ -143,9 +144,9 @@ export const attachVariantImage = internalMutation({
     const i = p?.variants?.findIndex((x) => x.name === variant) ?? -1;
     if (!p?.variants || i < 0) { await ctx.storage.delete(storageId); return null; }
     const old = p.variants[i].imageId;
-    if (old) await ctx.storage.delete(old);
     const variants = p.variants.map((x, j) => (j === i ? { ...x, imageId: storageId } : x));
     await ctx.db.patch(productId, { variants });
+    await deleteIfUnused(ctx, [old]);
     return null;
   },
 });
@@ -291,8 +292,8 @@ export const replaceProductImages = internalMutation({
   handler: async (ctx, { productId, storageIds }) => {
     const p = await ctx.db.get(productId);
     if (!p) { await Promise.all(storageIds.map((id) => ctx.storage.delete(id))); return null; }
-    await Promise.all(p.imageIds.filter((id) => !storageIds.includes(id)).map((id) => ctx.storage.delete(id)));
     await ctx.db.patch(productId, { imageIds: storageIds });
+    await deleteIfUnused(ctx, p.imageIds.filter((id) => !storageIds.includes(id)));
     return null;
   },
 });

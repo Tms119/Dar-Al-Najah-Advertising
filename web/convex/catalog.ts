@@ -30,7 +30,7 @@ function toCard(
     badge: p.badge,
     featured: p.isFeatured,
     image,
-    variantCount: p.variants?.length ?? 0,
+    typeCount: p.rangeIds?.length ?? 0,
   };
 }
 
@@ -114,9 +114,23 @@ async function buildCatalog(ctx: QueryCtx) {
   }
 
   const images = await Promise.all(cardSources.map(({ p }) => photoOf(p)));
+
+  // the types inside each range (Velvet Business Cards…): not in the menu,
+  // but searchable and listed on their range page. A type can sit in several
+  // ranges; it's listed once, under its own.
+  const typeIds = [...new Set(cardSources.flatMap(({ p }) => p.rangeIds ?? []))];
+  const typeDocs = await Promise.all(typeIds.map((id) => ctx.db.get(id)));
+  const parents = new Map(cardSources.map(({ p }) => [p._id, p.slug]));
+  const types = [];
+  for (const t of typeDocs) {
+    if (!t?.isActive || !t.parentId || !parents.has(t.parentId)) continue;
+    types.push({ id: t.slug, name: t.name, image: await photoOf(t), range: parents.get(t.parentId)!, group: t.rangeGroup ?? "" });
+  }
+
   return {
     categories,
     products: cardSources.map(({ p, cat, group }, i) => ({ ...toCard(p, cat, group, images[i]), in: memberships.get(p._id) ?? [] })),
+    types,
   };
 }
 
@@ -137,15 +151,18 @@ export const getProduct = query({
       .unique();
     if (!p) return null;
 
+    // a type (Velvet Business Cards) takes its menu place and colour from its range
+    const parent = p.parentId ? await ctx.db.get(p.parentId) : null;
+    const home = parent ?? p;
     const links = await ctx.db
       .query("productGroups")
-      .withIndex("by_productId", (q) => q.eq("productId", p._id))
+      .withIndex("by_productId", (q) => q.eq("productId", home._id))
       .take(20);
     const primary = links.find((l) => l.isPrimary) ?? links[0];
     const group = primary ? await ctx.db.get(primary.groupId) : null;
     const cat = group ? await ctx.db.get(group.categoryId) : null;
 
-    if (!p.isActive || !group || !cat || !cat.isActive) {
+    if (!p.isActive || (parent && !parent.isActive) || !group || !cat || !cat.isActive) {
       return { status: "inactive" as const, categorySlug: cat?.isActive ? cat.slug : null };
     }
 
@@ -153,15 +170,43 @@ export const getProduct = query({
       await Promise.all(p.imageIds.map((id) => ctx.storage.getUrl(id)))
     ).filter((u): u is string => u !== null);
 
-    // related: other live products from the same group first, then category
-    const sameGroup = await ctx.db
-      .query("productGroups")
-      .withIndex("by_groupId_and_sortOrder", (q) => q.eq("groupId", group._id))
-      .take(MAX_ITEMS_PER_GROUP);
-    const candidates = (await Promise.all(
-      sameGroup.filter((l) => l.productId !== p._id).slice(0, 12).map((l) => ctx.db.get(l.productId)),
-    )).filter((r): r is Doc<"products"> => r?.isActive === true).slice(0, 4);
-    const related = await Promise.all(candidates.map(async (r) => toCard(r, cat, group.name, await firstImage(ctx, r))));
+    // the range this page belongs to (its own, or its parent's): every type
+    // in order, for the range grid and the "More Business Cards" row
+    const rangeOwner = parent ?? (p.rangeIds?.length ? p : null);
+    const range = rangeOwner ? {
+      slug: rangeOwner.slug,
+      name: rangeOwner.name,
+      items: (await Promise.all((rangeOwner.rangeIds ?? []).map(async (id) => {
+        const t = await ctx.db.get(id);
+        if (!t?.isActive) return null;
+        return { slug: t.slug, name: t.name, group: t.rangeGroup ?? "", badge: t.badge, image: await firstImage(ctx, t) };
+      }))).filter((x) => x !== null),
+    } : null;
+
+    // products without a range: others from the same group, then the category
+    let more: { slug: string; name: string; image: string | null }[] = [];
+    if (!range) {
+      const groups = await ctx.db
+        .query("groups")
+        .withIndex("by_categoryId_and_sortOrder", (q) => q.eq("categoryId", cat._id))
+        .take(MAX_GROUPS);
+      const ordered = [group, ...groups.filter((g) => g._id !== group._id)];
+      const seen = new Set<Id<"products">>([p._id]);
+      for (const g of ordered) {
+        if (more.length >= 12) break;
+        const gl = await ctx.db
+          .query("productGroups")
+          .withIndex("by_groupId_and_sortOrder", (q) => q.eq("groupId", g._id))
+          .take(40);
+        for (const l of gl) {
+          if (more.length >= 12 || seen.has(l.productId)) continue;
+          seen.add(l.productId);
+          const r = await ctx.db.get(l.productId);
+          if (r?.isActive) more.push({ slug: r.slug, name: r.name, image: await firstImage(ctx, r) });
+        }
+      }
+    }
+
     const variants = await Promise.all((p.variants ?? []).map(async (x) => ({
       name: x.name,
       group: x.group,
@@ -180,8 +225,11 @@ export const getProduct = query({
         specs: p.specs ?? [],
         features: p.features ?? [],
         variants,
+        parent: parent ? { slug: parent.slug, name: parent.name } : null,
+        rangeGroup: p.rangeGroup ?? "",
       },
-      related,
+      range,
+      more,
     };
   },
 });

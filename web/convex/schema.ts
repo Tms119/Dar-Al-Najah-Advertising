@@ -86,6 +86,13 @@ export default defineSchema({
     specs: v.optional(v.array(productSpec)),
     features: v.optional(v.array(v.string())),
     variants: v.optional(v.array(productVariant)),
+    // ranges: a product like Business Cards lists its types (each a product
+    // of its own) in rangeIds, in order. A type points back with parentId and
+    // has a rangeGroup ("Budget Business Cards") for the range page chips.
+    // Types are not in the menu (no productGroups); they live under their range.
+    rangeIds: v.optional(v.array(v.id("products"))),
+    parentId: v.optional(v.id("products")),
+    rangeGroup: v.optional(v.string()),
   })
     .index("by_slug", ["slug"])
     .index("by_isActive_and_isFeatured_and_sortOrder", ["isActive", "isFeatured", "sortOrder"]),

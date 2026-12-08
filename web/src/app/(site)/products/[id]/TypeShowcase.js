@@ -89,7 +89,7 @@ export default function TypeShowcase({ p, vi, onChoose }) {
   if (items.length < 2) return null;
 
   return (
-    <section className="ts" id="types" style={{ '--c': p.color, '--t': p.tint }}>
+    <section className="ts" id={pickable ? 'types' : 'examples'} style={{ '--c': p.color, '--t': p.tint }}>
       <div className="section-head" data-reveal>
         <span className="eyebrow">{pickable ? 'Our range' : 'Examples'}</span>
         <h2 className="display sm">{pickable ? `${items.length} types of ${p.name}` : `${p.name} we make`}</h2>

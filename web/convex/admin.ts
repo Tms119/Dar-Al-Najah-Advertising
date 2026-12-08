@@ -3,6 +3,7 @@ import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/s
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin } from "./lib/admin";
 import { requiredText, text } from "./lib/validate";
+import { deleteIfUnused } from "./lib/files";
 
 /* Admin dashboard API. Every function starts with requireAdmin(), which
    rejects anyone not signed in or not an admin. */
@@ -139,8 +140,8 @@ export const saveCategory = mutation({
     if (a.id) {
       const before = await ctx.db.get(a.id);
       if (!before) throw new ConvexError("Category not found");
-      if (before.imageId && before.imageId !== a.imageId) await ctx.storage.delete(before.imageId);
       await ctx.db.patch(a.id, fields);
+      if (before.imageId && before.imageId !== a.imageId) await deleteIfUnused(ctx, [before.imageId]);
       return a.id;
     }
     const all = await ctx.db.query("categories").take(50);
@@ -156,8 +157,8 @@ export const deleteCategory = mutation({
     await requireAdmin(ctx);
     if ((await groupsOf(ctx, id).take(1)).length) throw new ConvexError("Delete or move this category's groups first");
     const cat = await ctx.db.get(id);
-    if (cat?.imageId) await ctx.storage.delete(cat.imageId);
     await ctx.db.delete(id);
+    await deleteIfUnused(ctx, [cat?.imageId]);
     return null;
   },
 });
@@ -227,9 +228,11 @@ export const listProducts = query({
       return m.get(k)!;
     };
 
+    const byId = new Map(products.map((p) => [p._id, p]));
     return await Promise.all(products.map(async (p) => {
+      const parent = p.parentId ? byId.get(p.parentId) ?? null : null;
       const [links, image] = await Promise.all([
-        linksOfProduct(ctx, p._id),
+        linksOfProduct(ctx, parent?._id ?? p._id),
         p.imageIds.length ? ctx.storage.getUrl(p.imageIds[0]) : null,
       ]);
       const primary = links.find((l) => l.isPrimary) ?? links[0];
@@ -247,8 +250,10 @@ export const listProducts = query({
         categorySlug: cat?.slug ?? null,
         categoryName: cat?.name ?? "Unassigned",
         color: cat?.color ?? "#888888",
-        groupName: group?.name ?? "No group",
-        menuCount: links.length,
+        groupName: parent ? `Type of ${parent.name}` : group?.name ?? "No group",
+        menuCount: parent ? 0 : links.length,
+        parentName: parent?.name ?? null,
+        typeCount: p.rangeIds?.length ?? 0,
         updated: p._creationTime,
       };
     }));
@@ -274,6 +279,23 @@ export const getProduct = query({
   },
 });
 
+/** Products that are ranges (have types), for the editor's "Type of" picker. */
+export const ranges = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
+    const all = await ctx.db.query("products").take(1000);
+    return all
+      .filter((p) => !p.parentId && (p.rangeIds?.length ?? 0) > 0)
+      .map((p) => ({
+        _id: p._id,
+        name: p.name,
+        groups: [...new Set(all.filter((t) => t.parentId === p._id && t.rangeGroup).map((t) => t.rangeGroup!))],
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  },
+});
+
 export const generateUploadUrl = mutation({
   args: {},
   returns: v.string(),
@@ -295,7 +317,10 @@ export const saveProduct = mutation({
     isFeatured: v.boolean(),
     isActive: v.boolean(),
     groupIds: v.array(v.id("groups")),
-    primaryGroupId: v.id("groups"),
+    primaryGroupId: v.union(v.id("groups"), v.null()),
+    // a type of a range (Velvet → Business Cards): shown on the range page, not in the menu
+    parentId: v.optional(v.union(v.id("products"), v.null())),
+    rangeGroup: v.optional(v.string()),
   },
   returns: v.id("products"),
   handler: async (ctx, a) => {
@@ -308,9 +333,15 @@ export const saveProduct = mutation({
     if (a.imageIds.length > 12) throw new ConvexError("Up to 12 images per product");
     await Promise.all(a.imageIds.map((imgId) => checkImage(ctx, imgId)));
 
-    const groupIds = [...new Set(a.groupIds)];
-    if (!groupIds.length) throw new ConvexError("Choose at least one menu group");
-    if (!groupIds.includes(a.primaryGroupId)) throw new ConvexError("The primary group must be one of the selected groups");
+    const parentId = a.parentId ?? null;
+    if (parentId) {
+      const parent = await ctx.db.get(parentId);
+      if (!parent || parent.parentId) throw new ConvexError("Choose a range that is a product in the menu");
+      if (parentId === a.id) throw new ConvexError("A product can't be a type of itself");
+    }
+    const groupIds = parentId ? [] : [...new Set(a.groupIds)];
+    if (!parentId && !groupIds.length) throw new ConvexError("Choose at least one menu group, or a range this is a type of");
+    if (!parentId && (!a.primaryGroupId || !groupIds.includes(a.primaryGroupId))) throw new ConvexError("The primary group must be one of the selected groups");
     const groups = await Promise.all(groupIds.map((gid) => ctx.db.get(gid)));
     if (groups.some((g) => g === null)) throw new ConvexError("A selected group no longer exists");
 
@@ -323,22 +354,36 @@ export const saveProduct = mutation({
       imageIds: a.imageIds,
       isFeatured: a.isFeatured,
       isActive: a.isActive,
+      parentId: parentId ?? undefined,
+      rangeGroup: parentId ? (a.rangeGroup ?? "").trim().slice(0, 60) : undefined,
     };
 
     let id: Id<"products">;
+    let oldParent: Id<"products"> | null = null;
     if (a.id) {
       const before = await ctx.db.get(a.id);
       if (!before) throw new ConvexError("Product not found");
+      oldParent = before.parentId ?? null;
       // delete storage files that were removed from the product
-      await Promise.all(before.imageIds.filter((old) => !fields.imageIds.includes(old)).map((old) => ctx.storage.delete(old)));
       await ctx.db.patch(a.id, fields);
+      await deleteIfUnused(ctx, before.imageIds.filter((old) => !fields.imageIds.includes(old)));
       id = a.id;
     } else {
       const [last] = await ctx.db.query("products").order("desc").take(1);
       id = await ctx.db.insert("products", { ...fields, sortOrder: (last?.sortOrder ?? -1) + 1 });
     }
 
-    // sync menu placements
+    // keep range lists in step: added to its new range, taken out of the old one
+    if (oldParent && oldParent !== parentId) {
+      const old = await ctx.db.get(oldParent);
+      if (old) await ctx.db.patch(old._id, { rangeIds: (old.rangeIds ?? []).filter((x) => x !== id) });
+    }
+    if (parentId) {
+      const parent = (await ctx.db.get(parentId))!;
+      if (!(parent.rangeIds ?? []).includes(id)) await ctx.db.patch(parentId, { rangeIds: [...(parent.rangeIds ?? []), id] });
+    }
+
+    // sync menu placements (a type has none)
     const existing = await linksOfProduct(ctx, id);
     for (const l of existing) {
       const isPrimary = l.groupId === a.primaryGroupId;
@@ -386,13 +431,15 @@ export const deleteProduct = mutation({
     await requireAdmin(ctx);
     const p = await ctx.db.get(id);
     if (!p) return null;
+    if (p.rangeIds?.length) throw new ConvexError(`This range has ${p.rangeIds.length} types. Delete them or move them to another range first.`);
+    // take it out of every range that lists it
+    for await (const r of ctx.db.query("products")) {
+      if (r.rangeIds?.includes(id)) await ctx.db.patch(r._id, { rangeIds: r.rangeIds.filter((x) => x !== id) });
+    }
     const links = await linksOfProduct(ctx, id);
-    await Promise.all([
-      ...links.map((l) => ctx.db.delete(l._id)),
-      ...p.imageIds.map((img) => ctx.storage.delete(img)),
-      ...(p.variants ?? []).flatMap((x) => (x.imageId ? [ctx.storage.delete(x.imageId)] : [])),
-    ]);
+    await Promise.all(links.map((l) => ctx.db.delete(l._id)));
     await ctx.db.delete(id);
+    await deleteIfUnused(ctx, [...p.imageIds, ...(p.variants ?? []).map((x) => x.imageId)]);
     return null;
   },
 });

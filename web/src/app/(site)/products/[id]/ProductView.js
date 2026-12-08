@@ -2,9 +2,14 @@
 
 import Link from 'next/link';
 import ProductDetails from './ProductDetails';
+import RangeGrid from './RangeGrid';
+import SuggestRow from './SuggestRow';
+import { useCatalog } from '@/components/CatalogProvider';
 import { highlightsFor } from '@/data/categoryHighlights';
+import { pairsFor } from '@/data/pairings';
 
 export default function ProductView({ result }) {
+  const { products } = useCatalog();
 
   // the product was hidden or deleted while this page was open
   if (!result || result.status !== 'ok') {
@@ -19,17 +24,42 @@ export default function ProductView({ result }) {
     );
   }
 
-  const { product: p } = result;
+  const { product: p, range, more = [] } = result;
+  const isRange = !!range && !p.parent; // Business Cards itself
+  // "More Business Cards": the other types, the same kind (group) first
+  const siblings = range && p.parent
+    ? [...range.items.filter((x) => x.slug !== p.id && x.group === p.rangeGroup),
+       ...range.items.filter((x) => x.slug !== p.id && x.group !== p.rangeGroup)].slice(0, 10)
+    : [];
+  const pairs = pairsFor(p, products);
   return (
     <div className="pdp page-pad">
       <div className="container">
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link><span>/</span>
           <Link href={`/products?cat=${p.category}`}>{p.categoryName}</Link><span>/</span>
+          {p.parent && <><Link href={`/products/${p.parent.slug}`}>{p.parent.name}</Link><span>/</span></>}
           <span>{p.name}</span>
         </nav>
 
-        <ProductDetails p={p} key={p.id} />
+        <ProductDetails p={{ ...p, rangeCount: isRange ? range.items.length : 0 }} key={p.id} />
+
+        {isRange && <RangeGrid p={p} range={range} />}
+        {siblings.length > 0 && (
+          <SuggestRow
+            eyebrow="Compare"
+            title={`More ${range.name}`}
+            items={siblings}
+            color={p.color}
+            shape={p.shape}
+            more={{ href: `/products/${range.slug}#types`, label: `See all ${range.items.length} ${range.name}` }}
+          />
+        )}
+        {!range && (
+          <SuggestRow eyebrow="Similar" title={`More ${p.categoryName}`} items={more} color={p.color} shape={p.shape}
+            more={{ href: `/products?cat=${p.category}`, label: `All ${p.categoryName}` }} />
+        )}
+        <SuggestRow eyebrow="Goes well with" title="Often ordered together" items={pairs} color={p.color} shape={p.shape} />
 
         <section className="pdp-info" style={{ '--c': p.color, '--t': p.tint }}>
           {highlightsFor(p.category).map(([t, d, path], i) => (

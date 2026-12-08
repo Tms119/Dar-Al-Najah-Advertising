@@ -97,6 +97,16 @@ export default function ProductOptions({ p, vi, picks, onPick }) {
 
   return (
     <div className="po" id="order" style={{ '--c': p.color, '--t': p.tint }}>
+      {p.rangeCount > 0 && (
+        <div className="po-block">
+          <div className="po-head"><span>Type</span><small>{p.rangeCount} to choose from</small></div>
+          <a className="po-pick" href="#types">
+            <span className="po-pick-name"><b>Pick a type of {p.name}</b><small>Each has its own sizes, materials and finishes</small></span>
+            <span className="po-pick-go">See all types <span aria-hidden="true">↓</span></span>
+          </a>
+        </div>
+      )}
+
       {v && (
         <div className="po-block">
           <div className="po-head"><span>Type</span>{p.variants.length > 1 && <small>{p.variants.length} to choose from</small>}</div>

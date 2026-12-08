@@ -34,7 +34,7 @@ export default async function ProductPage({ params }) {
     <>
       <JsonLd data={[
         serviceSchema({ name: p.name, description: p.desc, path: `/products/${p.id}`, image: p.image, category: p.categoryName }),
-        breadcrumbSchema([['Home', '/'], [p.categoryName, categoryHref(p.category)], [p.name, `/products/${p.id}`]]),
+        breadcrumbSchema([['Home', '/'], [p.categoryName, categoryHref(p.category)], ...(p.parent ? [[p.parent.name, `/products/${p.parent.slug}`]] : []), [p.name, `/products/${p.id}`]]),
       ]} />
       <ProductView result={result} />
     </>

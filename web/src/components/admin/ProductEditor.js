@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useMutation } from 'convex/react';
+import { useMutation, useQuery } from 'convex/react';
 import { api } from '@convex/_generated/api';
 import Mock, { SHAPES } from '@/components/Mock';
 import Toggle from './Toggle';
@@ -15,6 +15,7 @@ export default function ProductEditor({ product, structure }) {
   const router = useRouter();
   const save = useMutation(api.admin.saveProduct);
   const genUploadUrl = useMutation(api.admin.generateUploadUrl);
+  const ranges = useQuery(api.admin.ranges) ?? [];
 
   const [f, setF] = useState(() => ({
     name: product?.name ?? '',
@@ -26,6 +27,8 @@ export default function ProductEditor({ product, structure }) {
     isFeatured: product?.isFeatured ?? false,
     groupIds: product?.groupIds ?? [],
     primaryGroupId: product?.primaryGroupId ?? null,
+    parentId: product?.parentId ?? '',
+    rangeGroup: product?.rangeGroup ?? '',
   }));
   const [images, setImages] = useState(() => product?.images ?? []); // [{id, url}]
   const [slugTouched, setSlugTouched] = useState(Boolean(product));
@@ -77,7 +80,7 @@ export default function ProductEditor({ product, structure }) {
   const onSave = async (e) => {
     e.preventDefault();
     setError(null);
-    if (!f.primaryGroupId) { setError('Choose at least one menu group so the product appears on the site.'); return; }
+    if (!f.parentId && !f.primaryGroupId) { setError('Choose at least one menu group, or the range this is a type of, so the product appears on the site.'); return; }
     setSaving(true);
     try {
       await save({
@@ -90,8 +93,10 @@ export default function ProductEditor({ product, structure }) {
         imageIds: images.map((im) => im.id),
         isFeatured: f.isFeatured,
         isActive: f.isActive,
-        groupIds: f.groupIds,
-        primaryGroupId: f.primaryGroupId,
+        groupIds: f.parentId ? [] : f.groupIds,
+        primaryGroupId: f.parentId ? null : f.primaryGroupId,
+        parentId: f.parentId || null,
+        rangeGroup: f.rangeGroup,
       });
       router.push('/admin/products');
     } catch (err) {
@@ -175,6 +180,22 @@ export default function ProductEditor({ product, structure }) {
           </section>
 
           <section className="a-card">
+            <h2>Type of a range</h2>
+            <p className="a-muted a-small">Pick a range (e.g. Business Cards) to make this one of its types. Types show on the range page, in search and in “More …” rows, not in the menu.</p>
+            <select className="a-input" value={f.parentId} onChange={(e) => set('parentId', e.target.value)}>
+              <option value="">Not a type: show it in the menu</option>
+              {ranges.filter((r) => r._id !== product?._id).map((r) => <option key={r._id} value={r._id}>{r.name}</option>)}
+            </select>
+            {f.parentId && (
+              <label className="a-field"><span>Kind (filter chip on the range page)</span>
+                <input className="a-input" list="range-kinds" maxLength={60} value={f.rangeGroup} onChange={(e) => set('rangeGroup', e.target.value)} placeholder="Premium Business Cards" />
+                <datalist id="range-kinds">{(ranges.find((r) => r._id === f.parentId)?.groups ?? []).map((g) => <option key={g} value={g} />)}</datalist>
+              </label>
+            )}
+          </section>
+
+          {!f.parentId && (
+          <section className="a-card">
             <h2>Show in menu</h2>
             <p className="a-muted a-small">Tick every menu group this product should appear in. ● marks the main one (sets breadcrumb and colour).</p>
             {structure.map((c) => (
@@ -196,6 +217,7 @@ export default function ProductEditor({ product, structure }) {
               </div>
             ))}
           </section>
+          )}
         </div>
       </div>
     </form>

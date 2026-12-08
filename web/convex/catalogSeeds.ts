@@ -9,6 +9,7 @@ import type { SeedItem } from "./lib/seeds/types";
 import { CATEGORY_PROMPTS, PHOTO_PROMPTS } from "./lib/seeds/photoPrompts";
 import { EXTRA_PRODUCTS } from "./lib/seeds/extraProducts";
 import { CATEGORY_ORDER, LINKED_CATEGORIES } from "./lib/seeds/linkedCategories";
+import { deleteIfUnused } from "./lib/files";
 
 /* Category setup from starter content (convex/lib/seeds). After setup,
    everything is edited in the admin like any other category. CLI only:
@@ -157,8 +158,8 @@ export const removeCategory = internalMutation({
       if (!p) continue;
       const others = await ctx.db.query("productGroups").withIndex("by_productId", (q) => q.eq("productId", pid)).take(20);
       if (others.length === 0) {
-        await Promise.all(p.imageIds.map((img) => ctx.storage.delete(img)));
         await ctx.db.delete(pid);
+        await deleteIfUnused(ctx, p.imageIds);
         productsDeleted++;
       } else {
         if (!others.some((l) => l.isPrimary)) await ctx.db.patch(others[0]._id, { isPrimary: true });
@@ -166,8 +167,8 @@ export const removeCategory = internalMutation({
       }
     }
 
-    if (cat.imageId) await ctx.storage.delete(cat.imageId);
     await ctx.db.delete(cat._id);
+    await deleteIfUnused(ctx, [cat.imageId]);
     return { removed: true, groups: groups.length, productsDeleted, productsKept };
   },
 });
@@ -205,14 +206,14 @@ export const attachImage = internalMutation({
       const p = await ctx.db.get(productId);
       if (!p) await ctx.storage.delete(storageId);
       else {
-        await Promise.all(p.imageIds.map((old) => ctx.storage.delete(old)));
         await ctx.db.patch(productId, { imageIds: [storageId] });
+        await deleteIfUnused(ctx, p.imageIds.filter((old) => old !== storageId));
       }
     }
     if (categoryId) {
       const cat = await ctx.db.get(categoryId);
-      if (cat?.imageId && cat.imageId !== storageId) await ctx.storage.delete(cat.imageId);
       await ctx.db.patch(categoryId, { imageId: storageId });
+      if (cat?.imageId && cat.imageId !== storageId) await deleteIfUnused(ctx, [cat.imageId]);
     }
     return null;
   },
@@ -363,8 +364,8 @@ export const clearPhotos = internalMutation({
     for (const name of names) {
       const p = await ctx.db.query("products").withIndex("by_slug", (q) => q.eq("slug", slugify(name))).unique();
       if (!p?.imageIds.length) continue;
-      await Promise.all(p.imageIds.map((id) => ctx.storage.delete(id)));
       await ctx.db.patch(p._id, { imageIds: [] });
+      await deleteIfUnused(ctx, p.imageIds);
       n++;
     }
     return n;
@@ -565,8 +566,8 @@ export const setProductPhoto = internalMutation({
   handler: async (ctx, { slug, storageId }) => {
     const p = await ctx.db.query("products").withIndex("by_slug", (q) => q.eq("slug", slug)).unique();
     if (!p) { await ctx.storage.delete(storageId); return false; }
-    await Promise.all(p.imageIds.map((id) => ctx.storage.delete(id)));
     await ctx.db.patch(p._id, { imageIds: [storageId] });
+    await deleteIfUnused(ctx, p.imageIds.filter((id) => id !== storageId));
     return true;
   },
 });

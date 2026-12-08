@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { api } from '@convex/_generated/api';
 import { categoryHref, waAbout, waLink } from '@/data/site';
@@ -19,7 +19,15 @@ const PINNED = ['digital-offset-printing', 'woven-labels'];
 const MEGA_LIMIT = 8; // per group; the rest are behind "See all"
 
 export default function Header() {
-  const { categories: CATALOG, products: ALL } = useCatalog();
+  const { categories: CATALOG, products, types = [] } = useCatalog();
+  // search covers products and the types inside each range (Velvet Business Cards…)
+  const ALL = useMemo(() => {
+    const byId = new Map(products.map((x) => [x.id, x]));
+    return [...products, ...types.map((t) => {
+      const r = byId.get(t.range);
+      return { ...t, categoryName: r?.name ?? '', color: r?.color, shape: r?.shape };
+    })];
+  }, [products, types]);
   const [mega, setMega] = useState(null); // 'services' when the menu is open
   const [svc, setSvc] = useState(null); // service previewed in the menu
   const [peek, setPeek] = useState(null); // product hovered in the menu: its photo shows in the panel
