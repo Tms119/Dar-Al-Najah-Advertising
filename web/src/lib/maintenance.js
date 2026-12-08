@@ -5,7 +5,7 @@ import { COMPANY, telHref, waLink } from '@/data/site';
    so search engines keep the old listing and check back later. The admin
    still works. Only on the live site: local dev and
    Vercel previews always show the real site. Set SHOW_ON_LIVE to false to go live. */
-const SHOW_ON_LIVE = false;
+const SHOW_ON_LIVE = true;
 export const MAINTENANCE = SHOW_ON_LIVE && process.env.VERCEL_ENV === 'production';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
