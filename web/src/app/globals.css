@@ -1275,3 +1275,15 @@ a.c-card:hover .c-sub { color: inherit; opacity: 0.85; }
 .h-results-more { margin: 8px 6px 2px; }
 @media (max-width: 1280px) { .h-search-box { width: 44px; padding: 0 13px; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); } .h-search-box input { width: 0; } .h-search.is-open .h-search-box, .h-search-box:focus-within { width: 240px; } .h-search.is-open .h-search-box input, .h-search-box:focus-within input { width: auto; } }
 @media (max-width: 980px) { .h-search { display: none; } }
+/* while searching, the WhatsApp button folds to its icon so the header never overflows */
+.header-right:has(.h-search.is-open, .h-search-box:focus-within) .btn-wa { width: 44px; padding: 0; justify-content: center; }
+.header-right:has(.h-search.is-open, .h-search-box:focus-within) .btn-wa-label { display: none; }
+.header-right { min-width: 0; }
+.h-search { min-width: 0; }
+@media (max-width: 1440px) { .h-search.is-open .h-search-box, .h-search-box:focus-within { width: 250px; } }
+/* smaller laptops: the search sits as an icon, and opens leftward over the menu pills */
+@media (max-width: 1280px) {
+  .h-search { width: 44px; height: 40px; flex: none; }
+  .h-search-box { position: absolute; top: 0; right: 0; z-index: 5; }
+  .h-search.is-open .h-search-box, .h-search-box:focus-within { width: 260px; }
+}
