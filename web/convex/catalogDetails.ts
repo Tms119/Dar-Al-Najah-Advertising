@@ -362,3 +362,83 @@ export const setCategoryCoverFromUrl = internalAction({
     return true;
   },
 });
+
+/** Every stored file with its size and what uses it, for photo clean-up and
+    re-encoding. CLI only: npx convex run catalogDetails:photoAudit */
+export const photoAudit = internalQuery({
+  args: {},
+  returns: v.object({
+    files: v.array(v.object({ id: v.id("_storage"), size: v.number(), type: v.string(), sha256: v.string(), url: v.union(v.string(), v.null()), usedBy: v.array(v.string()) })),
+    products: v.array(v.object({ slug: v.string(), images: v.number(), variants: v.number() })),
+  }),
+  handler: async (ctx) => {
+    const used = new Map<string, string[]>();
+    const mark = (id: Id<"_storage"> | null | undefined, by: string) => {
+      if (!id) return;
+      used.set(id, [...(used.get(id) ?? []), by]);
+    };
+    const products = [];
+    for await (const p of ctx.db.query("products")) {
+      p.imageIds.forEach((id, i) => mark(id, `product:${p.slug}:${i}`));
+      (p.variants ?? []).forEach((x) => mark(x.imageId, `variant:${p.slug}:${x.name}`));
+      if (p.isActive) products.push({ slug: p.slug, images: p.imageIds.length, variants: (p.variants ?? []).length });
+    }
+    for await (const c of ctx.db.query("categories")) mark(c.imageId, `category:${c.slug}`);
+    for await (const m of ctx.db.query("mockups")) mark(m.storageId, `mockup:${m._id}`);
+    const files = [];
+    for await (const f of ctx.db.system.query("_storage")) {
+      files.push({ id: f._id, size: f.size, type: f.contentType ?? "", sha256: f.sha256, url: await ctx.storage.getUrl(f._id), usedBy: used.get(f._id) ?? [] });
+    }
+    return { files, products };
+  },
+});
+
+/** Points every product, type and category photo that uses `from` at `to`
+    instead, then deletes `from`. Used to merge duplicate files and to swap in
+    smaller copies. CLI only: npx convex run catalogDetails:repointFiles '{"pairs":[…]}' */
+export const repointFiles = internalMutation({
+  args: { pairs: v.array(v.object({ from: v.id("_storage"), to: v.id("_storage") })) },
+  returns: v.object({ updated: v.number(), deleted: v.number() }),
+  handler: async (ctx, { pairs }) => {
+    const map = new Map<Id<"_storage">, Id<"_storage">>(pairs.map((x) => [x.from, x.to]));
+    const swap = <T extends Id<"_storage"> | null | undefined>(id: T) => (id && map.has(id) ? map.get(id)! : id);
+    let updated = 0;
+    for await (const p of ctx.db.query("products")) {
+      const imageIds = [...new Set(p.imageIds.map((id) => swap(id)!))];
+      const variants = p.variants?.map((x) => ({ ...x, imageId: swap(x.imageId) ?? null }));
+      const changed = imageIds.join() !== p.imageIds.join()
+        || (variants ?? []).some((x, i) => x.imageId !== p.variants![i].imageId);
+      if (changed) { await ctx.db.patch(p._id, { imageIds, variants }); updated++; }
+    }
+    for await (const c of ctx.db.query("categories")) {
+      if (c.imageId && map.has(c.imageId)) { await ctx.db.patch(c._id, { imageId: map.get(c.imageId)! }); updated++; }
+    }
+    let deleted = 0;
+    for (const from of map.keys()) {
+      if (await ctx.db.system.get("_storage", from)) { await ctx.storage.delete(from); deleted++; }
+    }
+    return { updated, deleted };
+  },
+});
+
+/** Deletes stored files that nothing uses (checked again here). CLI only. */
+export const deleteUnusedFiles = internalMutation({
+  args: { ids: v.array(v.id("_storage")) },
+  returns: v.number(),
+  handler: async (ctx, { ids }) => {
+    const used = new Set<string>();
+    for await (const p of ctx.db.query("products")) {
+      p.imageIds.forEach((id) => used.add(id));
+      (p.variants ?? []).forEach((x) => x.imageId && used.add(x.imageId));
+    }
+    for await (const c of ctx.db.query("categories")) if (c.imageId) used.add(c.imageId);
+    for await (const m of ctx.db.query("mockups")) used.add(m.storageId);
+    let n = 0;
+    for (const id of ids) {
+      if (used.has(id) || !(await ctx.db.system.get("_storage", id))) continue;
+      await ctx.storage.delete(id);
+      n++;
+    }
+    return n;
+  },
+});

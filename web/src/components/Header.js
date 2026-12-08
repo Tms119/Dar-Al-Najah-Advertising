@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { api } from '@convex/_generated/api';
-import { categoryHref, COMPANY, telHref, waAbout, waLink } from '@/data/site';
+import { categoryHref, waAbout, waLink } from '@/data/site';
 import { WhatsAppIcon } from './icons';
 import { useCatalog } from './CatalogProvider';
 import Logo from './Logo';
@@ -26,6 +26,9 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [mobileCat, setMobileCat] = useState(null);
   const [mq, setMq] = useState(''); // phone menu search
+  const [dq, setDq] = useState(''); // laptop header search
+  const [dOpen, setDOpen] = useState(false);
+  const dRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const currentCat = useSearchParams().get('cat');
@@ -38,7 +41,7 @@ export default function Header() {
 
   // close menus on navigation (reset during render, not in an effect: no extra paint)
   const [shownPath, setShownPath] = useState(pathname);
-  if (pathname !== shownPath) { setShownPath(pathname); setOpen(false); setMega(null); setMq(''); }
+  if (pathname !== shownPath) { setShownPath(pathname); setOpen(false); setMega(null); setMq(''); setDq(''); setDOpen(false); }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -47,6 +50,14 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; }, [open]);
+  useEffect(() => {
+    if (!dOpen) return;
+    const onDown = (e) => { if (!dRef.current?.contains(e.target)) setDOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setDOpen(false); };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [dOpen]);
 
   const SERVICES = withExhibitions(CATALOG);
   const active = mega ? (SERVICES.find((c) => c.id === svc) ?? SERVICES[0]) : null;
@@ -54,10 +65,14 @@ export default function Header() {
   const hrefOf = (c) => c.href ?? categoryHref(c.id);
   // phone menu: the category shown in the right-hand pane (first one by default)
   const mCat = SERVICES.find((c) => !c.href && c.id === mobileCat) ?? SERVICES.find((c) => !c.href);
-  const words = mq.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const found = words.length
-    ? ALL.filter((x) => { const t = `${x.name} ${x.categoryName} ${x.group}`.toLowerCase(); return words.every((w) => t.includes(w)); })
-    : null;
+  const search = (q) => {
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return words.length
+      ? ALL.filter((x) => { const t = `${x.name} ${x.categoryName} ${x.group}`.toLowerCase(); return words.every((w) => t.includes(w)); })
+      : null;
+  };
+  const found = search(mq);
+  const dFound = search(dq);
 
   // Hover intent: wait a moment before closing, so moving the mouse from a
   // pill down into the dropdown (or a slightly wobbly path) doesn't close it.
@@ -109,9 +124,35 @@ export default function Header() {
         </nav>
 
         <div className={`header-right ${isStaff ? 'has-dash' : ''}`}>
-          <div className="header-hours">
-            <span>{COMPANY.hours}</span>
-            <a href={telHref}>{COMPANY.phone}</a>
+          <div className={`h-search ${dOpen ? 'is-open' : ''}`} ref={dRef}>
+            <label className="h-search-box">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+              <input type="search" value={dq} onChange={(e) => { setDq(e.target.value); setDOpen(true); }} onFocus={() => setDOpen(true)} placeholder="Search products…" aria-label="Search products" />
+            </label>
+            {dOpen && dFound && (
+              <div className="h-results" onClick={onMenuLinkClick}>
+                {dFound.length ? (
+                  <>
+                    <p className="h-results-n">{dFound.length} result{dFound.length === 1 ? '' : 's'}</p>
+                    <ul>
+                      {dFound.slice(0, 12).map((it) => (
+                        <li key={it.id}>
+                          <Link href={`/products/${it.id}`} onClick={() => { setDOpen(false); setDq(''); }}>
+                            <span className="h-res-img">
+                              {it.image ? <Photo src={it.image} alt="" fill sizes="96px" className="m-tile-photo" /> : <Mock shape={it.shape} color={it.color} />}
+                            </span>
+                            <span className="h-res-txt"><b>{it.name}</b><small>{it.categoryName}</small></span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {dFound.length > 12 && <p className="h-results-more">Keep typing to narrow down ({dFound.length - 12} more)</p>}
+                  </>
+                ) : (
+                  <p className="m-results-none">Nothing found for “{dq.trim()}”. <a href={waLink(`Hi Dar Al Najah! Do you make ${dq.trim()}?`)} target="_blank" rel="noopener noreferrer">Ask us on WhatsApp</a></p>
+                )}
+              </div>
+            )}
           </div>
           {isStaff && (
             <Link href="/admin" className="btn btn-ghost btn-sm btn-dash" aria-label="Dashboard" title="Dashboard">
