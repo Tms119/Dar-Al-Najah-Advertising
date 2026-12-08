@@ -59,8 +59,8 @@ export default function Footer() {
             </figure>
             <p className="f-hours">{COMPANY.hours}</p>
             <div className="socials">
-              <a href={waLink("Hi Dar Al Najah! I have a question.")} target="_blank" rel="noopener noreferrer" className="pill social-pill social-wa">
-                <WhatsAppIcon size={16} />WhatsApp
+              <a href={waLink("Hi Dar Al Najah! I have a question.")} target="_blank" rel="noopener noreferrer" className="pill social-pill social-wa" aria-label={`WhatsApp ${COMPANY.phone}`}>
+                <WhatsAppIcon size={16} />{COMPANY.phone}
               </a>
               {SOCIALS.map((s) => {
                 const Icon = SOCIAL_ICONS[s.name];
