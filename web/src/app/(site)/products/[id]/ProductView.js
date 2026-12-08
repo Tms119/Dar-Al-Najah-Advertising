@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import ProductDetails from './ProductDetails';
-import RangeGrid from './RangeGrid';
+import RangeListing from './RangeListing';
 import SuggestRow from './SuggestRow';
 import { useCatalog } from '@/components/CatalogProvider';
 import { highlightsFor } from '@/data/categoryHighlights';
@@ -42,9 +42,8 @@ export default function ProductView({ result }) {
           <span>{p.name}</span>
         </nav>
 
-        <ProductDetails p={{ ...p, rangeCount: isRange ? range.items.length : 0 }} key={p.id} />
-
-        {isRange && <RangeGrid p={p} range={range} />}
+        {isRange ? <RangeListing p={p} range={range} pairs={pairs} key={p.id} /> : (<>
+        <ProductDetails p={p} key={p.id} />
         {siblings.length > 0 && (
           <SuggestRow
             eyebrow="Compare"
@@ -52,7 +51,7 @@ export default function ProductView({ result }) {
             items={siblings}
             color={p.color}
             shape={p.shape}
-            more={{ href: `/products/${range.slug}#types`, label: `See all ${range.items.length} ${range.name}` }}
+            more={{ href: `/products/${range.slug}`, label: `See all ${range.items.length} ${range.name}` }}
           />
         )}
         {!range && (
@@ -75,6 +74,7 @@ export default function ProductView({ result }) {
             </div>
           ))}
         </section>
+        </>)}
       </div>
     </div>
   );

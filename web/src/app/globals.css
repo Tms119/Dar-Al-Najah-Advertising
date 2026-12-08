@@ -1317,3 +1317,11 @@ a.c-card:hover .c-sub { color: inherit; opacity: 0.85; }
 @media (max-width: 640px) { .sg-card { width: 62vw; } }
 /* a range's "pick a type" row in the order panel has no photo */
 .po-pick .po-pick-name:first-child { padding-left: 8px; }
+
+/* ---------- range listing (Business Cards → its types) ---------- */
+.range .cat-head { padding: 18px 0 4px; }
+.range-help { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin: clamp(36px, 5vw, 56px) 0 8px; padding: clamp(20px, 3vw, 30px); border-radius: 22px; background: color-mix(in srgb, var(--t, #eee) 70%, #fff); }
+.range-help h2 { margin: 0 0 6px; font-size: 22px; }
+.range-help p { margin: 0; max-width: 560px; color: var(--muted); }
+.range-back { margin: 28px 0 0; font-size: 15px; }
+.range-back a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
