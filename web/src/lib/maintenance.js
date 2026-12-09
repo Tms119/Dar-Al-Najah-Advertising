@@ -5,7 +5,7 @@ import { COMPANY, telHref, waLink } from '@/data/site';
    page including the admin, with a 503 so search engines keep the old
    listing and check back later. Only the tester link gets past it. Only on the live site: local dev and
    Vercel previews always show the real site. Set SHOW_ON_LIVE to false to go live. */
-const SHOW_ON_LIVE = true;
+const SHOW_ON_LIVE = false;
 export const MAINTENANCE = SHOW_ON_LIVE && process.env.VERCEL_ENV === 'production';
 
 /* Tester link: https://daralnajahadv.ae/?tester=<code> lets one browser see
