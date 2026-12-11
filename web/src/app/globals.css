@@ -709,6 +709,8 @@ input, select, textarea { font: inherit; color: inherit; }
 .pdp-main { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(24px, 4vw, 64px); align-items: start; }
 .pdp-gallery { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 12px; }
 .pdp-stage { position: relative; aspect-ratio: 1; border-radius: var(--r-lg); display: grid; place-items: center; transition: background 0.5s var(--ease); overflow: hidden; }
+.pdp-stage.has-photo { aspect-ratio: auto; display: block; }
+.pdp-stage .pdp-photo { display: block; width: 100%; height: auto; max-height: min(68vh, 640px); object-fit: cover; object-position: center; }
 .pdp-stage .p-badge { top: 18px; left: 18px; }
 .pdp-mock { width: 64%; animation: pdpIn 0.7s var(--ease-back); filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.18)); }
 @keyframes pdpIn { from { opacity: 0; transform: scale(0.8) rotate(-8deg); } }
@@ -842,7 +844,6 @@ a.c-card > span { position: absolute; top: 16px; right: 18px; opacity: 1; font-s
    ========================================================= */
 .p-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease); }
 .p-card:hover .p-photo { transform: scale(1.06); }
-.pdp-photo { width: 100%; height: 100%; object-fit: contain; }
 .thumb-photo { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .mega-more { color: var(--blue) !important; font-weight: 700 !important; }
 .empty .btn { margin-top: 18px; }
@@ -891,7 +892,6 @@ a.c-card > span { position: absolute; top: 16px; right: 18px; opacity: 1; font-s
 [data-lite] .ht-outline { animation: rise 1.1s var(--ease) calc(var(--intro) + 0.16s) both !important; }
 [data-lite] .p-card-media::before { display: none; }
 [data-lite] .marquee-track { animation-duration: 45s; }
-.pdp-stage .pdp-photo { object-fit: contain; }
 .mega-photo { position: relative; width: 100%; aspect-ratio: 4 / 3; margin: 6px 0 4px; border-radius: 16px; overflow: hidden; }
 .mega-photo img { object-fit: cover; }
 .stack-art-photo { position: relative; border-radius: calc(var(--r-lg) - 10px); overflow: hidden; min-height: 360px; }
@@ -976,6 +976,11 @@ a.c-card > span { position: absolute; top: 16px; right: 18px; opacity: 1; font-s
   .pdp-main { grid-template-columns: 1fr 1fr; gap: 28px; }
   .pdp-gallery { position: sticky; top: 100px; }
   .pdp-panel .display.lg { font-size: clamp(32px, 5vw, 48px); }
+}
+@media (max-width: 700px) {
+  .pdp-stage .pdp-photo { max-height: 56vh; }
+  .pdp-stage .p-badge { top: 12px; left: 12px; }
+  .pdp-thumbs { gap: 8px; }
 }
 
 /* official logo in the footer (on white, so its dark text stays visible) */

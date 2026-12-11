@@ -41,10 +41,10 @@ export default function ProductDetails({ p }) {
     <>
     <section className="pdp-main">
       <div className="pdp-gallery">
-        <div className="pdp-stage" style={{ background: cur.url ? '#fff' : cur.bg }}>
+        <div className={`pdp-stage${cur.url ? ' has-photo' : ''}`} style={{ background: cur.url ? 'transparent' : cur.bg }}>
           {p.badge && <span className="p-badge">{p.badge}</span>}
           {cur.url ? (
-            <Photo src={cur.url} alt={v && view === 0 && v.image ? `${p.name}: ${v.name}` : p.name} fill eager sizes="(max-width: 980px) 100vw, 50vw" className="pdp-photo" key={cur.url} />
+            <Photo src={cur.url} alt={v && view === 0 && v.image ? `${p.name}: ${v.name}` : p.name} width={1200} height={900} eager sizes="(max-width: 700px) 100vw, 50vw" className="pdp-photo" key={cur.url} />
           ) : (
             <>
               <Mock shape={p.shape} color={p.color} className="pdp-mock" title={p.name} key={view} />
