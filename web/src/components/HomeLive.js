@@ -3,6 +3,7 @@
 import Photo from './Photo';
 import Link from 'next/link';
 import Mock from './Mock';
+import ScrollRow from './ScrollRow';
 import { categoryHref } from '@/data/site';
 import ProductCard from './ProductCard';
 import { useCatalog } from './CatalogProvider';
@@ -93,22 +94,23 @@ function ExhibitionCard({ i }) {
 
 export function Bestsellers() {
   const { products } = useCatalog();
-  const featured = products.filter((p) => p.featured).slice(0, 8);
-  const list = featured.length ? featured : products.slice(0, 8);
+  const featured = products.filter((p) => p.featured);
+  const rest = products.filter((p) => !p.featured);
+  const list = [...featured, ...rest].slice(0, 12);
   if (!list.length) return null;
   return (
     <section className="section bestsellers">
       <div className="container">
         <div className="section-head split" data-reveal>
           <div>
-            <span className="eyebrow">Bestsellers</span>
-            <h2 className="display">Customers&apos; <span className="hl">favourites</span></h2>
+            <span className="eyebrow">Featured range</span>
+            <h2 className="display">Explore our <span className="hl">products</span></h2>
           </div>
           <Link href="/products" className="btn btn-ghost">See all {products.length} products <span className="btn-arrow">→</span></Link>
         </div>
-        <div className="p-grid">
-          {list.map((p, i) => <ProductCard key={p.id} p={p} i={i} />)}
-        </div>
+        <ScrollRow className="p-slider" aria-label="Featured products">
+          {list.map((p, i) => <ProductCard key={p.id} p={p} i={i} eager={i < 4} />)}
+        </ScrollRow>
       </div>
     </section>
   );
