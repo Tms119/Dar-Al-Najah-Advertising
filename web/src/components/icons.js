@@ -34,3 +34,27 @@ export const TikTokIcon = ({ size = 16 }) => (
 
 /** Icon for a social profile by name (see SOCIALS in data/site.js). */
 export const SOCIAL_ICONS = { Instagram: InstagramIcon, Facebook: FacebookIcon, TikTok: TikTokIcon };
+
+export const VisaLogo = () => (
+  <svg viewBox="0 0 48 30" width="48" height="30" aria-hidden="true">
+    <rect width="48" height="30" rx="5" fill="#fff" />
+    <text x="24" y="19.5" textAnchor="middle" fill="#1A1F71" fontFamily="ui-sans-serif, system-ui, -apple-system, sans-serif" fontWeight="900" fontStyle="italic" fontSize="13" letterSpacing="0.5">VISA</text>
+  </svg>
+);
+
+export const MastercardLogo = () => (
+  <svg viewBox="0 0 48 30" width="48" height="30" aria-hidden="true">
+    <rect x="0.5" y="0.5" width="47" height="29" rx="4.5" fill="#1C1D22" stroke="rgba(255,255,255,0.2)" />
+    <circle cx="19" cy="15" r="7.5" fill="#EB001B" />
+    <circle cx="29" cy="15" r="7.5" fill="#F79E1B" />
+    <path fill="#FF5F00" d="M24 9.3a7.5 7.5 0 0 0 0 11.4 7.5 7.5 0 0 0 0-11.4z" />
+  </svg>
+);
+
+export const AmexLogo = () => (
+  <svg viewBox="0 0 48 30" width="48" height="30" aria-hidden="true">
+    <rect width="48" height="30" rx="5" fill="#006FCF" />
+    <rect x="2.5" y="2.5" width="43" height="25" rx="3" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="0.9" />
+    <text x="24" y="18.5" textAnchor="middle" fill="#fff" fontFamily="ui-sans-serif, system-ui, -apple-system, sans-serif" fontWeight="900" fontSize="9.5" letterSpacing="0.6">AMEX</text>
+  </svg>
+);

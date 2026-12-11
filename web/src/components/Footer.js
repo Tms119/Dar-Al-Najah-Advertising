@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { COMPANY, MAP_EMBED, SOCIALS, categoryHref, mapsLink, telHref, waLink } from '@/data/site';
 import { useCatalog } from './CatalogProvider';
-import { SOCIAL_ICONS } from './icons';
+import { AmexLogo, MastercardLogo, SOCIAL_ICONS, VisaLogo } from './icons';
 
 
 export default function Footer() {
@@ -92,6 +92,19 @@ export default function Footer() {
                 <li><Link href="/contact">Contact</Link></li>
                 <li><a href={waLink('Hi! I have a question.')} target="_blank" rel="noopener noreferrer">WhatsApp support</a></li>
               </ul>
+            </div>
+            <div className="footer-col f-payments">
+              <h3>Accepted Payments</h3>
+              <ul className="f-pay-list">
+                <li>Online Payment</li>
+                <li>Bank Transfer</li>
+                <li>Bank Cheques</li>
+              </ul>
+              <div className="f-pay-logos" role="img" aria-label="Visa, Mastercard, and American Express">
+                <VisaLogo />
+                <MastercardLogo />
+                <AmexLogo />
+              </div>
             </div>
           </nav>
         </div>

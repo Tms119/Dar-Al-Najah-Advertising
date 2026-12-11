@@ -556,6 +556,9 @@ input, select, textarea { font: inherit; color: inherit; }
 .footer-col a { color: rgba(255, 255, 255, 0.86); transition: color 0.2s; }
 .footer-col a:hover { color: var(--yellow); }
 .footer-col .more { color: var(--yellow); font-weight: 600; }
+.f-pay-list { color: rgba(255, 255, 255, 0.86); }
+.f-pay-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+.f-pay-logos svg { display: block; width: 44px; height: auto; border-radius: 5px; }
 
 /* giant wordmark */
 .f-mark {
@@ -916,6 +919,7 @@ a.c-card > span { position: absolute; top: 16px; right: 18px; opacity: 1; font-s
 
 /* WhatsApp buttons and the build credit */
 .btn-wa svg { flex: none; }
+.btn-ink.btn-wa::before { background: #25D366; }
 .pdp-ask { margin-top: 26px; padding: 20px; border-radius: var(--r); background: #fff; box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 14px; }
 .pdp-ask p { margin: 0; color: var(--ink-2); }
 /* product page: selling points and the three steps under the WhatsApp box */
