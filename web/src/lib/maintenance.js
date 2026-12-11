@@ -5,14 +5,14 @@ import { COMPANY, telHref, waLink } from '@/data/site';
    page including the admin, with a 503 so search engines keep the old
    listing and check back later. Only the tester link gets past it. Only on the live site: local dev and
    Vercel previews always show the real site. Set SHOW_ON_LIVE to false to go live. */
-const SHOW_ON_LIVE = false;
+const SHOW_ON_LIVE = true;
 export const MAINTENANCE = SHOW_ON_LIVE && process.env.VERCEL_ENV === 'production';
 
 /* Tester link: https://daralnajahadv.ae/?tester=<code> lets one browser see
    the real site (and the admin) for 30 days while the screen is up.
    ?tester=off signs it out. Only the code's SHA-256 is stored here; to
    change the code, put the hash of a new one here and push (old links stop). */
-export const TESTER_HASH = '837c23158be57413638d82f2469e64ff5ad8139ea3aeda8006917ea433021746';
+export const TESTER_HASH = '477e62e534dcd0699a47a7e5fb99a971ba8728a2454dc5fabf3c0196d010ad44';
 export const TESTER_COOKIE = 'dan_tester';
 
 export async function sha256Hex(text) {
