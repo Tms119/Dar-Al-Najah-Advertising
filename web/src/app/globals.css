@@ -314,8 +314,8 @@ input, select, textarea { font: inherit; color: inherit; }
 
 .floater {
   position: absolute; z-index: 1; width: clamp(90px, 12vw, 180px);
-  transform: translate3d(calc(var(--mx) * var(--depth) * 1.6px), calc(var(--my) * var(--depth) * 1.6px), 0);
-  transition: transform 0.6s var(--ease);
+  transform: translate3d(calc(var(--mx) * var(--depth) * 1.4px), calc(var(--my) * var(--depth) * 1.4px), 0);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   animation: floaterIn 1.2s var(--ease-back) both;
   will-change: transform;
 }
@@ -590,16 +590,16 @@ input, select, textarea { font: inherit; color: inherit; }
 
 /* giant wordmark */
 .f-mark {
-  position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 0.6vw; padding: 0 var(--gutter);
+  position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 0.5vw; padding: 0 var(--gutter);
   font-family: var(--f-display); font-weight: 800; text-transform: uppercase; white-space: nowrap; line-height: 0.78;
-  font-size: clamp(56px, 15.5vw, 280px); font-variation-settings: 'wdth' 75; letter-spacing: -0.03em;
+  font-size: clamp(45px, 12.4vw, 224px); font-variation-settings: 'wdth' 75; letter-spacing: -0.03em;
   user-select: none; margin-bottom: 18px;
 }
 .f-mark i { width: 0.12em; height: 0.12em; border-radius: 50%; flex: none; margin-bottom: 0.06em; }
 .f-mark-svg {
-  height: clamp(44px, 11.2vw, 180px);
+  height: clamp(28px, 8.25vw, 144px);
   width: auto;
-  max-width: calc(100vw - 80px);
+  max-width: calc((100vw - 80px) * 0.8);
   fill: rgba(255, 255, 255, 0.12);
   transition: fill 0.6s var(--ease);
 }

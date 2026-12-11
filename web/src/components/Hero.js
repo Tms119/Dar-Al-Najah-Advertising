@@ -27,20 +27,40 @@ export default function Hero() {
     if (!el || window.matchMedia('(pointer: coarse)').matches || document.documentElement.hasAttribute('data-lite')) return;
     let raf = 0;
     let visible = true;
+    let lastX = 0;
+    let lastY = 0;
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     io.observe(el);
+    const update = () => {
+      raf = 0;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const x = Math.max(-1, Math.min(1, (lastX - cx) / (rect.width * 0.35)));
+      const y = Math.max(-1, Math.min(1, (lastY - cy) / (rect.height * 0.35)));
+      el.style.setProperty('--mx', x.toFixed(3));
+      el.style.setProperty('--my', y.toFixed(3));
+    };
     const onMove = (e) => {
-      if (!visible || raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const x = e.clientX / window.innerWidth - 0.5;
-        const y = e.clientY / window.innerHeight - 0.5;
-        el.style.setProperty('--mx', x.toFixed(3));
-        el.style.setProperty('--my', y.toFixed(3));
-      });
+      if (!visible) return;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    const onLeave = () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      el.style.setProperty('--mx', '0');
+      el.style.setProperty('--my', '0');
     };
     window.addEventListener('mousemove', onMove, { passive: true });
-    return () => { window.removeEventListener('mousemove', onMove); cancelAnimationFrame(raf); io.disconnect(); };
+    el.addEventListener('mouseleave', onLeave, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      el.removeEventListener('mouseleave', onLeave);
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
   }, []);
 
   return (
