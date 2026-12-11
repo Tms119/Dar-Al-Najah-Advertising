@@ -122,7 +122,10 @@ export default function Footer() {
 
       {/* Giant wordmark */}
       <div className="f-mark" aria-hidden="true">
-        <DarAlNajahWordmark className="f-mark-svg" />
+        <span className="f-mark-word">
+          <DarAlNajahWordmark className="f-mark-svg f-mark-base" />
+          <DarAlNajahWordmark className="f-mark-svg f-mark-fill" />
+        </span>
         <i style={{ background: 'var(--cyan)' }} /><i style={{ background: 'var(--pink)' }} /><i style={{ background: 'var(--yellow)' }} />
       </div>
 
