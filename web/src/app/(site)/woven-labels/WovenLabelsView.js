@@ -6,7 +6,8 @@ import { useMemo, useState } from 'react';
 import Mock from '@/components/Mock';
 import { useCatalog } from '@/components/CatalogProvider';
 import { WhatsAppIcon } from '@/components/icons';
-import { categoryHref, waAbout } from '@/data/site';
+import { categoryHref, waAbout, waLink } from '@/data/site';
+import { findSimilarItems, searchItems } from '@/lib/productSearch';
 import { useTabsRow } from '@/lib/useTabsRow';
 
 /* Woven Labels: same layout as the other category pages (header, category
@@ -44,12 +45,25 @@ export default function WovenLabelsView({ page }) {
 
   const sections = useMemo(() => {
     if (!page) return [];
-    const needle = q.trim().toLowerCase();
+    const hasQ = !!q.trim();
     return page.sections
       .filter((s) => group === 'all' || s.name === group)
-      .map((s) => ({ ...s, items: s.items.filter((p) => !needle || `${p.name} ${p.desc} ${s.name}`.toLowerCase().includes(needle)) }))
+      .map((s) => {
+        if (!hasQ) return s;
+        const withGroup = s.items.map((p) => ({ ...p, group: s.name }));
+        return { ...s, items: searchItems(withGroup, q) ?? [] };
+      })
       .filter((s) => s.items.length);
   }, [page, group, q]);
+
+  const allLabels = useMemo(
+    () => (page ? page.sections.flatMap((s) => s.items.map((p) => ({ ...p, group: s.name }))) : []),
+    [page],
+  );
+  const similar = useMemo(
+    () => (q.trim() && !sections.length ? findSimilarItems(allLabels, q, 6) : []),
+    [allLabels, q, sections.length],
+  );
 
   if (!page) return null;
   const shown = sections.reduce((a, s) => a + s.items.length, 0);
@@ -75,10 +89,12 @@ export default function WovenLabelsView({ page }) {
             ))}
           </nav>
           <div className="cat-tools wl-tools">
-            <label className="search">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search labels…" aria-label="Search labels" />
-            </label>
+            <form role="search" onSubmit={(e) => { e.preventDefault(); e.currentTarget.querySelector('input')?.blur(); }}>
+              <label className="search">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search labels…" aria-label="Search labels" enterKeyHint="search" />
+              </label>
+            </form>
           </div>
         </div>
 
@@ -99,10 +115,30 @@ export default function WovenLabelsView({ page }) {
             </div>
           </section>
         )) : (
-          <div className="empty">
-            <h3>Nothing matches “{q}”</h3>
-            <p className="muted">We probably still make it. Ask us on WhatsApp.</p>
-          </div>
+          <>
+            <div className="empty">
+              <h3>No items found{q.trim() ? ` for “${q.trim()}”` : ''}</h3>
+              <p className="muted">We probably still make it. Ask us on WhatsApp{similar.length ? ' or browse similar labels below.' : '.'}</p>
+              <div className="empty-actions">
+                <a href={waLink(q.trim() ? `Hi Dar Al Najah! Do you make ${q.trim()}?` : 'Hi Dar Al Najah! I am looking for woven labels.')} target="_blank" rel="noopener noreferrer" className="btn btn-ink">
+                  <WhatsAppIcon size={16} /> Ask on WhatsApp
+                </a>
+                {q.trim() && (
+                  <button type="button" className="btn btn-ghost" onClick={() => setQ('')}>
+                    Clear search
+                  </button>
+                )}
+              </div>
+            </div>
+            {similar.length > 0 && (
+              <section className="similar-wrap">
+                <h2 className="wl-section-title">Similar labels<span>{similar.length}</span></h2>
+                <div className="p-grid wl-grid">
+                  {similar.map((p, i) => <LabelCard key={p.slug} p={p} i={i} color={page.color} tint={page.tint} eager={i < 3} />)}
+                </div>
+              </section>
+            )}
+          </>
         )}
       </div>
     </div>

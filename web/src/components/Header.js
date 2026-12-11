@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { api } from '@convex/_generated/api';
 import { categoryHref, waAbout, waLink } from '@/data/site';
+import { findSimilarItems, hydrateSearchItems, searchItems } from '@/lib/productSearch';
 import { WhatsAppIcon } from './icons';
 import { useCatalog } from './CatalogProvider';
 import Logo from './Logo';
@@ -18,16 +19,44 @@ const PINNED = ['digital-offset-printing', 'woven-labels'];
 
 const MEGA_LIMIT = 8; // per group; the rest are behind "See all"
 
+function DesktopResultList({ items, onPick }) {
+  return (
+    <ul>
+      {items.map((it) => (
+        <li key={it.id}>
+          <Link href={`/products/${it.id}`} onClick={onPick}>
+            <span className="h-res-img">
+              {it.image ? <Photo src={it.image} alt="" fill sizes="96px" className="m-tile-photo" /> : <Mock shape={it.shape} color={it.color} />}
+            </span>
+            <span className="h-res-txt"><b>{it.name}</b><small>{it.categoryName}</small></span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function MobileTileGrid({ items }) {
+  return (
+    <div className="m-tiles">
+      {items.map((it) => (
+        <Link key={it.id} href={`/products/${it.id}`} className="m-tile" style={{ '--c': it.color }}>
+          <span className="m-tile-img">
+            {it.image
+              ? <Photo src={it.image} alt="" fill sizes="110px" className="m-tile-photo" />
+              : <Mock shape={it.shape} color={it.color} />}
+          </span>
+          <span className="m-tile-name">{it.name}</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export default function Header() {
   const { categories: CATALOG, products, types = [] } = useCatalog();
   // search covers products and the types inside each range (Velvet Business Cards…)
-  const ALL = useMemo(() => {
-    const byId = new Map(products.map((x) => [x.id, x]));
-    return [...products, ...types.map((t) => {
-      const r = byId.get(t.range);
-      return { ...t, categoryName: r?.name ?? '', color: r?.color, shape: r?.shape };
-    })];
-  }, [products, types]);
+  const ALL = useMemo(() => hydrateSearchItems(products, types), [products, types]);
   const [mega, setMega] = useState(null); // 'services' when the menu is open
   const [svc, setSvc] = useState(null); // service previewed in the menu
   const [peek, setPeek] = useState(null); // product hovered in the menu: its photo shows in the panel
@@ -39,7 +68,10 @@ export default function Header() {
   const dRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const currentCat = useSearchParams().get('cat');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentCat = searchParams.get('cat');
+  const routeKey = `${pathname}?${searchParams.toString()}`;
 
   // Signed-in staff get a Dashboard button. Visitors who aren't signed in
   // never trigger the check, so this costs customers nothing.
@@ -48,8 +80,8 @@ export default function Header() {
   const isStaff = me?.isAdmin === true;
 
   // close menus on navigation (reset during render, not in an effect: no extra paint)
-  const [shownPath, setShownPath] = useState(pathname);
-  if (pathname !== shownPath) { setShownPath(pathname); setOpen(false); setMega(null); setMq(''); setDq(''); setDOpen(false); }
+  const [shownRoute, setShownRoute] = useState(routeKey);
+  if (routeKey !== shownRoute) { setShownRoute(routeKey); setOpen(false); setMega(null); setMq(''); setDq(''); setDOpen(false); }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -73,14 +105,22 @@ export default function Header() {
   const hrefOf = (c) => c.href ?? categoryHref(c.id);
   // phone menu: the category shown in the right-hand pane (first one by default)
   const mCat = SERVICES.find((c) => !c.href && c.id === mobileCat) ?? SERVICES.find((c) => !c.href);
-  const search = (q) => {
-    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return words.length
-      ? ALL.filter((x) => { const t = `${x.name} ${x.categoryName} ${x.group}`.toLowerCase(); return words.every((w) => t.includes(w)); })
-      : null;
+  const found = useMemo(() => searchItems(ALL, mq), [ALL, mq]);
+  const dFound = useMemo(() => searchItems(ALL, dq), [ALL, dq]);
+  const mSimilar = useMemo(() => (found && !found.length ? findSimilarItems(ALL, mq, 6) : []), [ALL, found, mq]);
+  const dSimilar = useMemo(() => (dFound && !dFound.length ? findSimilarItems(ALL, dq, 5) : []), [ALL, dFound, dq]);
+
+  const submitSearch = (e, raw, closeFn) => {
+    e.preventDefault();
+    const term = raw.trim();
+    if (!term) return;
+    closeFn();
+    setDq('');
+    setMq('');
+    e.currentTarget.querySelector('input')?.blur();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    router.push(`/products?q=${encodeURIComponent(term)}`);
   };
-  const found = search(mq);
-  const dFound = search(dq);
 
   // Hover intent: wait a moment before closing, so moving the mouse from a
   // pill down into the dropdown (or a slightly wobbly path) doesn't close it.
@@ -133,31 +173,34 @@ export default function Header() {
 
         <div className={`header-right ${isStaff ? 'has-dash' : ''}`}>
           <div className={`h-search ${dOpen ? 'is-open' : ''}`} ref={dRef}>
-            <label className="h-search-box">
-              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-              <input type="search" value={dq} onChange={(e) => { setDq(e.target.value); setDOpen(true); }} onFocus={() => setDOpen(true)} placeholder="Search products…" aria-label="Search products" />
-            </label>
+            <form role="search" onSubmit={(e) => submitSearch(e, dq, () => setDOpen(false))}>
+              <label className="h-search-box">
+                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                <input type="search" value={dq} onChange={(e) => { setDq(e.target.value); setDOpen(true); }} onFocus={() => setDOpen(true)} placeholder="Search products…" aria-label="Search products" enterKeyHint="search" />
+              </label>
+            </form>
             {dOpen && dFound && (
               <div className="h-results" onClick={onMenuLinkClick}>
                 {dFound.length ? (
                   <>
                     <p className="h-results-n">{dFound.length} result{dFound.length === 1 ? '' : 's'}</p>
-                    <ul>
-                      {dFound.slice(0, 12).map((it) => (
-                        <li key={it.id}>
-                          <Link href={`/products/${it.id}`} onClick={() => { setDOpen(false); setDq(''); }}>
-                            <span className="h-res-img">
-                              {it.image ? <Photo src={it.image} alt="" fill sizes="96px" className="m-tile-photo" /> : <Mock shape={it.shape} color={it.color} />}
-                            </span>
-                            <span className="h-res-txt"><b>{it.name}</b><small>{it.categoryName}</small></span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    {dFound.length > 12 && <p className="h-results-more">Keep typing to narrow down ({dFound.length - 12} more)</p>}
+                    <DesktopResultList items={dFound.slice(0, 12)} onPick={() => { setDOpen(false); setDq(''); }} />
+                    {dFound.length > 12 && (
+                      <Link href={`/products?q=${encodeURIComponent(dq.trim())}`} onClick={() => { setDOpen(false); setDq(''); }} className="h-results-more">
+                        See all {dFound.length} results →
+                      </Link>
+                    )}
                   </>
                 ) : (
-                  <p className="m-results-none">Nothing found for “{dq.trim()}”. <a href={waLink(`Hi Dar Al Najah! Do you make ${dq.trim()}?`)} target="_blank" rel="noopener noreferrer">Ask us on WhatsApp</a></p>
+                  <>
+                    <p className="m-results-none h-results-none">No items found for “{dq.trim()}”. <a href={waLink(`Hi Dar Al Najah! Do you make ${dq.trim()}?`)} target="_blank" rel="noopener noreferrer">Ask us on WhatsApp</a></p>
+                    {dSimilar.length > 0 && (
+                      <>
+                        <p className="h-results-n h-results-sim">Similar products</p>
+                        <DesktopResultList items={dSimilar} onPick={() => { setDOpen(false); setDq(''); }} />
+                      </>
+                    )}
+                  </>
                 )}
               </div>
             )}
@@ -261,31 +304,30 @@ export default function Header() {
           <Logo onClick={() => setOpen(false)} />
           <button className="pill" onClick={() => setOpen(false)}>Close ✕</button>
         </div>
-        <label className="m-search">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-          <input type="search" value={mq} onChange={(e) => setMq(e.target.value)} placeholder="Search products…" aria-label="Search products" enterKeyHint="search" />
-          {mq && <button type="button" className="m-search-x" onClick={() => setMq('')} aria-label="Clear search">✕</button>}
-        </label>
+        <form role="search" onSubmit={(e) => submitSearch(e, mq, () => setOpen(false))}>
+          <label className="m-search">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            <input type="search" value={mq} onChange={(e) => setMq(e.target.value)} placeholder="Search products…" aria-label="Search products" enterKeyHint="search" />
+            {mq && <button type="button" className="m-search-x" onClick={() => setMq('')} aria-label="Clear search">✕</button>}
+          </label>
+        </form>
         {found ? (
           <div className="m-results">
             {found.length ? (
               <>
                 <p className="m-results-n">{found.length} result{found.length === 1 ? '' : 's'}</p>
-                <div className="m-tiles">
-                  {found.map((it) => (
-                    <Link key={it.id} href={`/products/${it.id}`} className="m-tile" style={{ '--c': it.color }}>
-                      <span className="m-tile-img">
-                        {it.image
-                          ? <Photo src={it.image} alt="" fill sizes="110px" className="m-tile-photo" />
-                          : <Mock shape={it.shape} color={it.color} />}
-                      </span>
-                      <span className="m-tile-name">{it.name}</span>
-                    </Link>
-                  ))}
-                </div>
+                <MobileTileGrid items={found} />
               </>
             ) : (
-              <p className="m-results-none">Nothing found for “{mq.trim()}”. <a href={waLink(`Hi Dar Al Najah! Do you make ${mq.trim()}?`)} target="_blank" rel="noopener noreferrer">Ask us on WhatsApp</a></p>
+              <>
+                <p className="m-results-none">No items found for “{mq.trim()}”. <a href={waLink(`Hi Dar Al Najah! Do you make ${mq.trim()}?`)} target="_blank" rel="noopener noreferrer">Ask us on WhatsApp</a></p>
+                {mSimilar.length > 0 && (
+                  <>
+                    <p className="m-results-n">Similar products</p>
+                    <MobileTileGrid items={mSimilar} />
+                  </>
+                )}
+              </>
             )}
           </div>
         ) : (

@@ -22,6 +22,6 @@ export async function generateMetadata({ searchParams }) {
 }
 
 export default async function ProductsPage({ searchParams }) {
-  const { cat } = await searchParams;
-  return <Catalog key={cat || 'all'} initialCat={cat || 'all'} />;
+  const { cat, q } = await searchParams;
+  return <Catalog key={cat || 'all'} initialCat={cat || 'all'} initialQ={q || ''} />;
 }
