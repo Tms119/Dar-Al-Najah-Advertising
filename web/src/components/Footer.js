@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { COMPANY, MAP_EMBED, SOCIALS, categoryHref, mapsLink, telHref, waLink } from '@/data/site';
 import { useCatalog } from './CatalogProvider';
-import { AmexLogo, MastercardLogo, SOCIAL_ICONS, VisaLogo } from './icons';
+import { AmexLogo, DarAlNajahWordmark, DeliveryVanIcon, MastercardLogo, SOCIAL_ICONS, VisaLogo } from './icons';
 
 
 export default function Footer() {
@@ -105,6 +105,16 @@ export default function Footer() {
                 <MastercardLogo />
                 <AmexLogo />
               </div>
+              <div className="f-delivery" role="note" aria-label="Delivery Available Across UAE. Conditions apply.">
+                <div className="f-delivery-top">
+                  <DeliveryVanIcon className="f-delivery-icon" />
+                  <div className="f-delivery-copy">
+                    <b>Delivery Available</b>
+                    <span>Across <em>UAE</em></span>
+                  </div>
+                </div>
+                <small>*Conditions apply</small>
+              </div>
             </div>
           </nav>
         </div>
@@ -112,7 +122,7 @@ export default function Footer() {
 
       {/* Giant wordmark */}
       <div className="f-mark" aria-hidden="true">
-        <span>Dar Al Najah</span>
+        <DarAlNajahWordmark className="f-mark-svg" />
         <i style={{ background: 'var(--cyan)' }} /><i style={{ background: 'var(--pink)' }} /><i style={{ background: 'var(--yellow)' }} />
       </div>
 

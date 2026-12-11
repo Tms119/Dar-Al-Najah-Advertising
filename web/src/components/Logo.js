@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { DarAlNajahWordmark } from './icons';
 
 /* Brand lockup for small sizes: the "dh" monogram from the official logo
    (design/brand/daralnajah.svg) + the name set in type, with "Advertising · Printing"
@@ -37,7 +38,10 @@ export default function Logo({ onClick }) {
     <Link href="/" className="logo" onClick={onClick}>
       <Image src="/brand/mark-144.webp" alt="" width={46} height={43} className="logo-mark" preload />
       <span className="logo-text">
-        <b>Dar Al Najah</b>{' '}
+        <b className="logo-name">
+          <span className="sr-only">Dar Al Najah</span>
+          <DarAlNajahWordmark className="logo-name-svg" />
+        </b>{' '}
         <small className="logo-sub">
           <span className="sr-only">Advertising · Printing</span>
           <svg viewBox="0 1045 1682 200" className="logo-sub-svg" aria-hidden="true">
