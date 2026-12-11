@@ -348,7 +348,7 @@ export default function Header() {
               <Link href="/contact" className="m-rail-link">Contact</Link>
             </div>
           </nav>
-          {mCat && (
+          {open && mCat && (
             <div className="m-pane" key={mCat.id} style={{ '--c': mCat.color }}>
               <Link href={categoryHref(mCat.id)} className="m-pane-title">{mCat.name} <b aria-hidden="true">▸</b></Link>
               {mCat.groups.map((g) => (
