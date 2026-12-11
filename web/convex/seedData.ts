@@ -22,7 +22,7 @@ export const CATALOG: SeedCategory[] = [
     hero: 'card',
     groups: [
       { name: 'Commercial Printing', items: [
-        ['Business Cards', 'card'], ['Flyers', 'flyer'], ['Leaflet', 'flyer'], ['Poster', 'poster'],
+        ['Business Cards', 'card'], ['Flyers', 'flyer'], ['Poster', 'poster'],
         ['Wedding Card', 'card'], ['Greeting Card', 'card'], ['Booklet', 'booklet'], ['Raised Printing', 'card'],
         ['Catalog', 'booklet'], ['Presentation Folders', 'folder'], ['Calendar', 'calendar'],
         ['Letterhead', 'flyer'], ['Envelope', 'envelope']] },

@@ -71,12 +71,15 @@ const nextConfig = {
       'daralnajah-daralnajahadvofficial-2373\\.vercel\\.app',
       'daralnajah-git-main-daralnajahadvofficial-2373\\.vercel\\.app',
     ];
-    return [{
-      source: '/:path*',
-      has: [{ type: 'host', value: `(${hosts.join('|')})` }],
-      destination: 'https://daralnajahadv.ae/:path*',
-      permanent: true,
-    }];
+    return [
+      { source: '/products/leaflet', destination: '/products/flyers', permanent: true },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: `(${hosts.join('|')})` }],
+        destination: 'https://daralnajahadv.ae/:path*',
+        permanent: true,
+      },
+    ];
   },
   // The Mockup Studio is its own site: point a subdomain such as
   // studio.daralnajahadv.ae at this project and its home page is the studio.

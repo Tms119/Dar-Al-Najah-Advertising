@@ -16,7 +16,7 @@ export const LINKED_CATEGORIES: LinkedCategory[] = [
     heroShape: "booklet",
     groups: [
       { name: "Print runs", products: ["offset-printing", "digital-printing"] },
-      { name: "Marketing print", products: ["flyers", "leaflet", "brochures", "booklet", "catalog", "magazine", "manual"] },
+      { name: "Marketing print", products: ["flyers", "brochures", "booklet", "catalog", "magazine", "manual"] },
       { name: "Office stationery", products: ["letterhead", "envelope", "invoice-book", "calendar", "diary"] },
     ],
   },

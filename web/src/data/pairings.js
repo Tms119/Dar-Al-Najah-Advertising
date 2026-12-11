@@ -6,7 +6,6 @@
 export const PAIRS_BY_PRODUCT = {
   'business-cards': ['letterhead', 'envelope', 'presentation-folders', 'name-badge', 'pen-printing'],
   flyers: ['poster', 'roll-up-stands', 'brochures', 'sticker'],
-  leaflet: ['flyers', 'brochures', 'poster', 'roll-up-stands'],
   brochures: ['flyers', 'catalog', 'presentation-folders', 'roll-up-stands'],
   poster: ['flyers', 'roll-up-stands', 'banner', 'x-stands'],
   letterhead: ['business-cards', 'envelope', 'invoice-book', 'presentation-folders'],
