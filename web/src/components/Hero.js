@@ -3,11 +3,9 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import Mock from './Mock';
-import ScrollRow from './ScrollRow';
 import { useCatalog } from './CatalogProvider';
 import { WhatsAppIcon } from './icons';
 import { waLink } from '@/data/site';
-import { SERVICES } from '@/data/services';
 
 const FLOATERS = [
   { shape: 'card', color: '#2B3BFF', cls: 'f1', depth: 30 },
@@ -83,13 +81,6 @@ export default function Hero() {
           <Link href="/products" className="btn btn-ink">Browse products <span className="btn-arrow">→</span></Link>
           <a href={waLink('Hi Dar Al Najah! I would like to discuss a print job.')} target="_blank" rel="noopener noreferrer" className="btn btn-ghost"><WhatsAppIcon size={18} /> Chat on WhatsApp</a>
         </div>
-
-        <ScrollRow as="nav" className="hero-quick" aria-label="Our services">
-          <span>Our services:</span>
-          {SERVICES.map((sv) => (
-            <Link key={sv.label} href={sv.href} className="chip">{sv.label}</Link>
-          ))}
-        </ScrollRow>
       </div>
     </section>
   );

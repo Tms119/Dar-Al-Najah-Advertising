@@ -44,6 +44,8 @@ export default function Home() {
         <Marquee tilt={-2} items={SERVICES} />
       </div>
 
+      <Bestsellers />
+
       {/* About */}
       <section className="section about">
         <div className="container">
@@ -69,8 +71,6 @@ export default function Home() {
           <ServicesStack />
         </div>
       </section>
-
-      <Bestsellers />
 
       {/* Process */}
       <section className="section process">

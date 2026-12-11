@@ -32,6 +32,9 @@ export default function ProductView({ result }) {
        ...range.items.filter((x) => x.slug !== p.id && x.group !== p.rangeGroup)].slice(0, 10)
     : [];
   const pairs = pairsFor(p, products);
+  // Never show the same product in both Similar and Often ordered together
+  const pairSlugs = new Set(pairs.map((x) => x.slug));
+  const similar = more.filter((x) => !pairSlugs.has(x.slug));
   return (
     <div className="pdp page-pad">
       <div className="container">
@@ -55,7 +58,7 @@ export default function ProductView({ result }) {
           />
         )}
         {!range && (
-          <SuggestRow eyebrow="Similar" title={`More ${p.categoryName}`} items={more} color={p.color} shape={p.shape}
+          <SuggestRow eyebrow="Similar" title={`More ${p.categoryName}`} items={similar} color={p.color} shape={p.shape}
             more={{ href: `/products?cat=${p.category}`, label: `All ${p.categoryName}` }} />
         )}
         <SuggestRow eyebrow="Goes well with" title="Often ordered together" items={pairs} color={p.color} shape={p.shape} />
