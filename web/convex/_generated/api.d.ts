@@ -19,6 +19,7 @@ import type * as lib_admin from "../lib/admin.js";
 import type * as lib_copy from "../lib/copy.js";
 import type * as lib_files from "../lib/files.js";
 import type * as lib_imageModel from "../lib/imageModel.js";
+import type * as lib_seeds_envelopes from "../lib/seeds/envelopes.js";
 import type * as lib_seeds_extraProducts from "../lib/seeds/extraProducts.js";
 import type * as lib_seeds_index from "../lib/seeds/index.js";
 import type * as lib_seeds_linkedCategories from "../lib/seeds/linkedCategories.js";
@@ -54,6 +55,7 @@ declare const fullApi: ApiFromModules<{
   "lib/copy": typeof lib_copy;
   "lib/files": typeof lib_files;
   "lib/imageModel": typeof lib_imageModel;
+  "lib/seeds/envelopes": typeof lib_seeds_envelopes;
   "lib/seeds/extraProducts": typeof lib_seeds_extraProducts;
   "lib/seeds/index": typeof lib_seeds_index;
   "lib/seeds/linkedCategories": typeof lib_seeds_linkedCategories;

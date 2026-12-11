@@ -13,18 +13,18 @@ const opts = { revalidate: REFRESH, tags: ['catalog'] };
 
 export const getCatalog = unstable_cache(
   async () => fetchQuery(api.catalog.getCatalog, {}),
-  ['catalog'],
+  ['catalog-v2'],
   opts,
 );
 
 export const getProduct = unstable_cache(
   async (slug) => fetchQuery(api.catalog.getProduct, { slug }),
-  ['product'],
+  ['product-v2'],
   opts,
 );
 
 export const getCategoryPage = unstable_cache(
   async (slug) => fetchQuery(api.catalog.getCategoryPage, { slug }),
-  ['category-page'],
+  ['category-page-v2'],
   opts,
 );

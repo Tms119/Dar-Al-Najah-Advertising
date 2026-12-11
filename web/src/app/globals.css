@@ -155,6 +155,8 @@ input, select, textarea { font: inherit; color: inherit; }
 .logo-text { display: flex; flex-direction: column; line-height: 1; }
 .logo-text b { font-family: var(--f-display); font-weight: 800; font-size: 19px; letter-spacing: -0.01em; text-transform: uppercase; font-variation-settings: 'wdth' 85; }
 .logo-text small { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.logo-sub { display: block; line-height: 0; margin-top: 3px; color: var(--ink-2); }
+.logo-sub-svg { display: block; height: 14px; width: auto; }
 
 .nav-pills { display: flex; gap: 6px; }
 .header-right { display: flex; align-items: center; gap: 14px; }

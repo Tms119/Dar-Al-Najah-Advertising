@@ -1,8 +1,9 @@
-import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
+import { internalAction, internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { cleanCopy } from "./lib/copy";
 import { deleteIfUnused } from "./lib/files";
-import { components } from "./_generated/api";
+import { ENVELOPE_PARENT_DESC, ENVELOPE_TYPES, envelopeSpecs } from "./lib/seeds/envelopes";
+import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 
 /** One-time copy clean-up (no dashes / hyphenated marketing words) for data
@@ -189,5 +190,141 @@ export const cleanupFlyersAndOrder = internalMutation({
     }
 
     return { leafletRemoved, reorderedRanges, reorderedSpecs };
+  },
+});
+
+export const envelopePhotoStatus = internalQuery({
+  args: {},
+  returns: v.array(v.object({ slug: v.string(), hasImage: v.boolean() })),
+  handler: async (ctx) => {
+    const out: { slug: string; hasImage: boolean }[] = [];
+    for (const item of ENVELOPE_TYPES) {
+      const p = await ctx.db.query("products").withIndex("by_slug", (q) => q.eq("slug", item.slug)).unique();
+      out.push({ slug: item.slug, hasImage: (p?.imageIds.length ?? 0) > 0 });
+    }
+    return out;
+  },
+});
+
+export const applyEnvelopeRange = internalMutation({
+  args: { photos: v.record(v.string(), v.id("_storage")) },
+  returns: v.object({ created: v.number(), updated: v.number(), total: v.number() }),
+  handler: async (ctx, { photos }) => {
+    const parent = await bySlug(ctx, "envelope");
+    if (!parent) throw new Error("Envelope product not found");
+
+    let created = 0;
+    let updated = 0;
+    const rangeIds: Id<"products">[] = [];
+
+    for (const item of ENVELOPE_TYPES) {
+      const existing = await bySlug(ctx, item.slug);
+      const storageId = photos[item.slug];
+      const specs = envelopeSpecs(item);
+
+      if (existing) {
+        const imageIds = existing.imageIds.length ? existing.imageIds : (storageId ? [storageId] : []);
+        await ctx.db.patch(existing._id, {
+          name: item.name,
+          description: cleanCopy(item.desc),
+          mockupShape: "envelope",
+          imageIds,
+          isActive: true,
+          specs,
+          features: item.features,
+          variants: [],
+          parentId: parent._id,
+          rangeGroup: item.group,
+        });
+        rangeIds.push(existing._id);
+        updated++;
+      } else {
+        const id = await ctx.db.insert("products", {
+          slug: item.slug,
+          name: item.name,
+          description: cleanCopy(item.desc),
+          badge: null,
+          mockupShape: "envelope",
+          imageIds: storageId ? [storageId] : [],
+          isFeatured: false,
+          isActive: true,
+          sortOrder: parent.sortOrder,
+          specs,
+          features: item.features,
+          variants: [],
+          parentId: parent._id,
+          rangeGroup: item.group,
+        });
+        rangeIds.push(id);
+        created++;
+      }
+    }
+
+    await ctx.db.patch(parent._id, {
+      description: cleanCopy(ENVELOPE_PARENT_DESC),
+      variants: [],
+      rangeIds,
+    });
+
+    return { created, updated, total: rangeIds.length };
+  },
+});
+
+/** Populate Envelope as a full range of 14 envelope types (dlxprint.com) with stored photos.
+ *  npx convex run maintenance:setupEnvelopeRange --prod */
+export const setupEnvelopeRange = internalAction({
+  args: {},
+  returns: v.object({
+    created: v.number(),
+    updated: v.number(),
+    total: v.number(),
+    storedFiles: v.number(),
+    failedPhotos: v.array(v.string()),
+  }),
+  handler: async (ctx): Promise<{
+    created: number;
+    updated: number;
+    total: number;
+    storedFiles: number;
+    failedPhotos: string[];
+  }> => {
+    const status: { slug: string; hasImage: boolean }[] = await ctx.runQuery(
+      internal.maintenance.envelopePhotoStatus,
+      {},
+    );
+    const hasImg = new Map(status.map((s) => [s.slug, s.hasImage]));
+
+    const uploadedByUrl = new Map<string, Id<"_storage">>();
+    const photos: Record<string, Id<"_storage">> = {};
+    const failedPhotos: string[] = [];
+
+    for (const item of ENVELOPE_TYPES) {
+      if (hasImg.get(item.slug)) continue;
+      let sid = uploadedByUrl.get(item.imageUrl);
+      if (!sid) {
+        try {
+          const res = await fetch(item.imageUrl, {
+            headers: { "User-Agent": "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130 Safari/537.36" },
+          });
+          const blob = await res.blob();
+          if (!res.ok || !blob.type.startsWith("image/")) {
+            throw new Error(`HTTP ${res.status} ${blob.type}`);
+          }
+          sid = await ctx.storage.store(blob);
+          uploadedByUrl.set(item.imageUrl, sid);
+        } catch (e) {
+          failedPhotos.push(`${item.slug}: ${e instanceof Error ? e.message : String(e)}`);
+          continue;
+        }
+      }
+      photos[item.slug] = sid;
+    }
+
+    const res: { created: number; updated: number; total: number } = await ctx.runMutation(
+      internal.maintenance.applyEnvelopeRange,
+      { photos },
+    );
+
+    return { ...res, storedFiles: uploadedByUrl.size, failedPhotos };
   },
 });
