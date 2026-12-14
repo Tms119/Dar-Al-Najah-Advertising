@@ -79,6 +79,7 @@ export default function AdminProducts() {
                   <td><Toggle checked={p.isActive} onChange={(v) => setActive({ id: p._id, isActive: v })} label={`Show ${p.name} on website`} /></td>
                   <td><Toggle checked={p.isFeatured} onChange={(v) => setFeatured({ id: p._id, isFeatured: v })} label={`Feature ${p.name} on home page`} /></td>
                   <td className="a-actions">
+                    <Link href={`/admin/specifications?product=${p._id}`} className="a-btn a-btn-sm">Specs</Link>
                     <Link href={`/admin/products/${p._id}`} className="a-btn a-btn-sm">Edit</Link>
                     {p.isActive && p.categorySlug && <a href={`/products/${p.slug}`} target="_blank" rel="noreferrer" className="a-btn a-btn-sm a-btn-ghost" title="View on website">↗</a>}
                     <button className="a-btn a-btn-sm a-btn-danger" onClick={() => onDelete(p)} title="Delete">✕</button>

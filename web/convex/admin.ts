@@ -27,10 +27,13 @@ function checkSlug(slug: string) {
   return slug;
 }
 
-function cleanSpecs(raw: { label: string; values: string[] }[]) {
+type SpecInput = { label: string; values: string[]; hidden?: boolean };
+type VariantSpecPatch = { index: number; specs: SpecInput[]; features?: string[] };
+
+function cleanSpecs(raw: SpecInput[]) {
   if (raw.length > 30) throw new ConvexError("Up to 30 specification rows per product");
   const seenLabels = new Set<string>();
-  const out: { label: string; values: string[] }[] = [];
+  const out: SpecInput[] = [];
   for (const row of raw) {
     const label = text(row.label, 60, "Specification label");
     const values: string[] = [];
@@ -48,9 +51,23 @@ function cleanSpecs(raw: { label: string; values: string[] }[]) {
     const key = label.toLowerCase();
     if (seenLabels.has(key)) throw new ConvexError(`Duplicate specification "${label}"`);
     seenLabels.add(key);
-    out.push({ label, values });
+    out.push(row.hidden ? { label, values, hidden: true } : { label, values });
   }
   return out;
+}
+
+function mergeVariantSpecs(variants: Doc<"products">["variants"], patches?: VariantSpecPatch[]) {
+  if (!variants?.length || !patches?.length) return variants;
+  const byIdx = new Map(patches.map((x) => [x.index, x]));
+  return variants.map((v, i) => {
+    const p = byIdx.get(i);
+    if (!p) return v;
+    return {
+      ...v,
+      specs: cleanSpecs(p.specs),
+      ...(p.features !== undefined ? { features: cleanFeatures(p.features) } : {}),
+    };
+  });
 }
 
 function cleanFeatures(raw: string[]) {
@@ -294,6 +311,10 @@ export const listProducts = query({
         menuCount: parent ? 0 : links.length,
         parentName: parent?.name ?? null,
         typeCount: p.rangeIds?.length ?? 0,
+        specCount: (p.specs?.length ?? 0) + (p.variants ?? []).reduce((n, v) => n + v.specs.length, 0),
+        hiddenSpecCount: (p.specs ?? []).filter((s) => s.hidden).length + (p.variants ?? []).reduce((n, v) => n + v.specs.filter((s) => s.hidden).length, 0),
+        featureCount: p.features?.length ?? 0,
+        variantCount: p.variants?.length ?? 0,
         updated: p._creationTime,
       };
     }));
@@ -363,6 +384,11 @@ export const saveProduct = mutation({
     rangeGroup: v.optional(v.string()),
     specs: v.optional(v.array(productSpec)),
     features: v.optional(v.array(v.string())),
+    variantSpecs: v.optional(v.array(v.object({
+      index: v.number(),
+      specs: v.array(productSpec),
+      features: v.optional(v.array(v.string())),
+    }))),
   },
   returns: v.id("products"),
   handler: async (ctx, a) => {
@@ -408,8 +434,9 @@ export const saveProduct = mutation({
       const before = await ctx.db.get(a.id);
       if (!before) throw new ConvexError("Product not found");
       oldParent = before.parentId ?? null;
+      const variants = mergeVariantSpecs(before.variants, a.variantSpecs);
       // delete storage files that were removed from the product
-      await ctx.db.patch(a.id, fields);
+      await ctx.db.patch(a.id, { ...fields, ...(variants !== before.variants ? { variants } : {}) });
       await deleteIfUnused(ctx, before.imageIds.filter((old) => !fields.imageIds.includes(old)));
       id = a.id;
     } else {
@@ -445,6 +472,32 @@ export const saveProduct = mutation({
       });
     }
     return id;
+  },
+});
+
+export const saveProductSpecs = mutation({
+  args: {
+    id: v.id("products"),
+    specs: v.array(productSpec),
+    features: v.array(v.string()),
+    variantSpecs: v.optional(v.array(v.object({
+      index: v.number(),
+      specs: v.array(productSpec),
+      features: v.optional(v.array(v.string())),
+    }))),
+  },
+  returns: v.null(),
+  handler: async (ctx, a) => {
+    await requireAdmin(ctx);
+    const p = await ctx.db.get(a.id);
+    if (!p) throw new ConvexError("Product not found");
+    const variants = mergeVariantSpecs(p.variants, a.variantSpecs);
+    await ctx.db.patch(a.id, {
+      specs: cleanSpecs(a.specs),
+      features: cleanFeatures(a.features),
+      ...(variants !== p.variants ? { variants } : {}),
+    });
+    return null;
   },
 });
 

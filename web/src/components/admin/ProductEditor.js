@@ -34,6 +34,7 @@ export default function ProductEditor({ product, structure }) {
   const [images, setImages] = useState(() => product?.images ?? []); // [{id, url}]
   const [specs, setSpecs] = useState(() => product?.specs ?? []);
   const [features, setFeatures] = useState(() => product?.features ?? []);
+  const [variants, setVariants] = useState(() => product?.variants ?? []);
   const [slugTouched, setSlugTouched] = useState(Boolean(product));
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -102,6 +103,9 @@ export default function ProductEditor({ product, structure }) {
         rangeGroup: f.rangeGroup,
         specs,
         features,
+        ...(variants.length
+          ? { variantSpecs: variants.map((v, index) => ({ index, specs: v.specs, features: v.features })) }
+          : {}),
       });
       router.push('/admin/products');
     } catch (err) {
@@ -143,7 +147,14 @@ export default function ProductEditor({ product, structure }) {
             </div>
           </section>
 
-          <SpecEditor specs={specs} onSpecsChange={setSpecs} features={features} onFeaturesChange={setFeatures} />
+          <SpecEditor
+            specs={specs}
+            onSpecsChange={setSpecs}
+            features={features}
+            onFeaturesChange={setFeatures}
+            variants={variants}
+            onVariantChange={(idx, patch) => setVariants((cur) => cur.map((v, i) => (i === idx ? { ...v, ...patch } : v)))}
+          />
 
         </div>
 

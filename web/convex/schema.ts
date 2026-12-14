@@ -32,7 +32,11 @@ export const invoiceItem = v.object({
 });
 
 /** One product detail row, e.g. { label: "Material", values: ["400gsm art card"] }. */
-export const productSpec = v.object({ label: v.string(), values: v.array(v.string()) });
+export const productSpec = v.object({
+  label: v.string(),
+  values: v.array(v.string()),
+  hidden: v.optional(v.boolean()),
+});
 
 /** A version of a product (e.g. "Velvet" business cards), shown in the
     product page gallery with its own photo, description and specs. */

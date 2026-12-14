@@ -18,8 +18,10 @@ export function optionsFor(p, v) {
   const seen = new Set();
   const all = [];
   for (const s of [...(v?.specs ?? []), ...p.specs]) {
-    if (seen.has(s.label) || classifySpec(s) === 'hidden') continue;
-    seen.add(s.label);
+    const key = s.label.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    if (classifySpec(s) === 'hidden') continue;
     all.push(s);
   }
   const choices = all.filter((s) => {

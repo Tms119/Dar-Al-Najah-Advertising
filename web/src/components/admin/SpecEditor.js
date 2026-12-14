@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { classifySpec } from '@/lib/specs';
+import Toggle from './Toggle';
 
 const PRESETS = [
   { label: 'Sides', suggestions: ['Single side', 'Both sides'] },
@@ -34,8 +35,11 @@ function SpecRow({ spec, index, total, onChange, onMove, onRemove }) {
   const [editingIdx, setEditingIdx] = useState(null);
   const [editDraft, setEditDraft] = useState('');
 
-  const mode = classifySpec(spec);
-  const meta = MODE_META[mode];
+  const isOff = Boolean(spec.hidden);
+  const mode = classifySpec(spec, { ignoreHidden: true });
+  const meta = isOff
+    ? { text: 'Off (hidden on site)', cls: 'is-off' }
+    : MODE_META[mode];
   const preset = PRESETS.find((p) => p.label.toLowerCase() === spec.label.trim().toLowerCase());
   const suggestions = (preset?.suggestions ?? []).filter((s) => !spec.values.includes(s));
 
@@ -61,8 +65,13 @@ function SpecRow({ spec, index, total, onChange, onMove, onRemove }) {
   };
 
   return (
-    <div className="a-spec-row">
+    <div className={`a-spec-row ${isOff ? 'is-off' : ''}`}>
       <div className="a-spec-top">
+        <Toggle
+          checked={!isOff}
+          onChange={(on) => onChange({ ...spec, hidden: !on })}
+          label={`Show ${spec.label || `specification ${index + 1}`} on website`}
+        />
         <input
           className="a-input a-spec-label"
           maxLength={60}
@@ -101,7 +110,7 @@ function SpecRow({ spec, index, total, onChange, onMove, onRemove }) {
                 <button
                   type="button"
                   className="a-spec-tag-txt"
-                  title="Click to edit"
+                  title="Click to edit text"
                   onClick={() => { setEditingIdx(i); setEditDraft(val); }}
                 >
                   {val}
@@ -146,36 +155,110 @@ function SpecRow({ spec, index, total, onChange, onMove, onRemove }) {
   );
 }
 
-export default function SpecEditor({ specs, onSpecsChange, features, onFeaturesChange }) {
+export default function SpecEditor({
+  specs,
+  onSpecsChange,
+  features,
+  onFeaturesChange,
+  variants = [],
+  onVariantChange,
+}) {
+  const [scope, setScope] = useState(-1); // -1 = product-wide, >=0 = variant index
   const [featureDraft, setFeatureDraft] = useState('');
 
+  const activeVariant = scope >= 0 && variants[scope] ? variants[scope] : null;
+  const activeSpecs = activeVariant ? activeVariant.specs : specs;
+  const activeFeatures = activeVariant ? activeVariant.features : features;
+
+  const setActiveSpecs = (next) => {
+    if (activeVariant && onVariantChange) {
+      onVariantChange(scope, { specs: next, features: activeFeatures });
+    } else {
+      onSpecsChange(next);
+    }
+  };
+
+  const setActiveFeatures = (next) => {
+    if (activeVariant && onVariantChange) {
+      onVariantChange(scope, { specs: activeSpecs, features: next });
+    } else {
+      onFeaturesChange(next);
+    }
+  };
+
   const addSpecRow = (label = '') => {
-    const existing = label && specs.some((s) => s.label.trim().toLowerCase() === label.toLowerCase());
+    const existing = label && activeSpecs.some((s) => s.label.trim().toLowerCase() === label.toLowerCase());
     if (existing) return;
-    onSpecsChange([...specs, { label, values: [] }]);
+    setActiveSpecs([...activeSpecs, { label, values: [] }]);
+  };
+
+  const setAllVisible = (visible) => {
+    setActiveSpecs(activeSpecs.map((s) => ({ ...s, hidden: !visible })));
   };
 
   const addFeature = (raw) => {
     const val = raw.trim();
-    if (!val || features.includes(val)) {
+    if (!val || activeFeatures.includes(val)) {
       setFeatureDraft('');
       return;
     }
-    onFeaturesChange([...features, val]);
+    setActiveFeatures([...activeFeatures, val]);
     setFeatureDraft('');
   };
 
+  const allHidden = activeSpecs.length > 0 && activeSpecs.every((s) => s.hidden);
+
   return (
     <section className="a-card">
-      <h2>Specifications &amp; Options</h2>
+      <div className="a-card-head">
+        <h2>Specifications &amp; Options</h2>
+        {activeSpecs.length > 0 && (
+          <div className="a-spec-bulk">
+            <button
+              type="button"
+              className="a-btn a-btn-xs"
+              onClick={() => setAllVisible(allHidden)}
+            >
+              {allHidden ? 'Turn all on' : 'Turn all off'}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {variants.length > 0 && onVariantChange && (
+        <div className="a-tabs a-spec-tabs" role="tablist" aria-label="Specification scope">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={scope === -1}
+            className={`a-tab ${scope === -1 ? 'is-active' : ''}`}
+            onClick={() => setScope(-1)}
+          >
+            Product-wide ({specs.length})
+          </button>
+          {variants.map((v, i) => (
+            <button
+              key={`${v.name}-${i}`}
+              type="button"
+              role="tab"
+              aria-selected={scope === i}
+              className={`a-tab ${scope === i ? 'is-active' : ''}`}
+              onClick={() => setScope(i)}
+            >
+              {v.name} ({v.specs.length})
+            </button>
+          ))}
+        </div>
+      )}
+
       <p className="a-muted a-small">
-        Add text specifications (1 value or labels like <b>Details</b> / <b>MOQ</b>) or selectable customer options
-        (2+ values for single-select chips like <b>Sides</b>, <b>Material</b>, <b>Corners</b>, or <b>Add-ons</b> for multi-pick).
+        Switch any row on or off, click any tag to edit its text, or add 1 value for plain <b>Specifications</b> text
+        vs. 2+ values for customer option chips (<b>Sides</b>, <b>Material</b>, <b>Corners</b>, <b>Add-ons</b>).
       </p>
 
       <div className="a-spec-presets" aria-label="Quick add presets">
         {PRESETS.map((p) => {
-          const used = specs.some((s) => s.label.trim().toLowerCase() === p.label.toLowerCase());
+          const used = activeSpecs.some((s) => s.label.trim().toLowerCase() === p.label.toLowerCase());
           return (
             <button
               key={p.label}
@@ -192,33 +275,33 @@ export default function SpecEditor({ specs, onSpecsChange, features, onFeaturesC
       </div>
 
       <div className="a-spec-list">
-        {specs.length === 0 && (
-          <p className="a-muted a-small">No specifications yet. Click a preset above or &ldquo;+ Custom row&rdquo; to add one.</p>
+        {activeSpecs.length === 0 && (
+          <p className="a-muted a-small">No specifications in this view yet. Click a preset above or &ldquo;+ Custom row&rdquo; to add one.</p>
         )}
-        {specs.map((spec, i) => (
+        {activeSpecs.map((spec, i) => (
           <SpecRow
-            key={i}
+            key={`${scope}-${i}`}
             spec={spec}
             index={i}
-            total={specs.length}
-            onChange={(next) => onSpecsChange(specs.map((s, k) => (k === i ? next : s)))}
-            onMove={(delta) => onSpecsChange(moveItem(specs, i, delta))}
-            onRemove={() => onSpecsChange(specs.filter((_, k) => k !== i))}
+            total={activeSpecs.length}
+            onChange={(next) => setActiveSpecs(activeSpecs.map((s, k) => (k === i ? next : s)))}
+            onMove={(delta) => setActiveSpecs(moveItem(activeSpecs, i, delta))}
+            onRemove={() => setActiveSpecs(activeSpecs.filter((_, k) => k !== i))}
           />
         ))}
       </div>
 
       <div className="a-features-box">
         <span className="a-field-label">Highlights / Features (optional)</span>
-        {features.length > 0 && (
+        {activeFeatures.length > 0 && (
           <div className="a-spec-tags">
-            {features.map((feat, i) => (
+            {activeFeatures.map((feat, i) => (
               <span key={`${feat}-${i}`} className="a-spec-tag">
                 <span>{feat}</span>
                 <button
                   type="button"
                   className="a-spec-tag-x"
-                  onClick={() => onFeaturesChange(features.filter((_, k) => k !== i))}
+                  onClick={() => setActiveFeatures(activeFeatures.filter((_, k) => k !== i))}
                   aria-label={`Remove ${feat}`}
                 >
                   ✕
