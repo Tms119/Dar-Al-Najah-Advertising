@@ -4,6 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin } from "./lib/admin";
 import { requiredText, text } from "./lib/validate";
 import { deleteIfUnused } from "./lib/files";
+import { productSpec } from "./schema";
 
 /* Admin dashboard API. Every function starts with requireAdmin(), which
    rejects anyone not signed in or not an admin. */
@@ -24,6 +25,45 @@ function checkSlug(slug: string) {
   if (!SLUG_RE.test(slug) || slug.length > 80)
     throw new ConvexError("Slug may only contain lowercase letters, numbers and single dashes");
   return slug;
+}
+
+function cleanSpecs(raw: { label: string; values: string[] }[]) {
+  if (raw.length > 30) throw new ConvexError("Up to 30 specification rows per product");
+  const seenLabels = new Set<string>();
+  const out: { label: string; values: string[] }[] = [];
+  for (const row of raw) {
+    const label = text(row.label, 60, "Specification label");
+    const values: string[] = [];
+    const seenVals = new Set<string>();
+    for (const v of row.values) {
+      const cleaned = text(v, 120, `${label || "Specification"} value`);
+      if (!cleaned || seenVals.has(cleaned)) continue;
+      seenVals.add(cleaned);
+      values.push(cleaned);
+    }
+    if (!label && !values.length) continue;
+    if (!label) throw new ConvexError("Every specification row needs a label");
+    if (!values.length) throw new ConvexError(`Add at least one value for "${label}" or remove the row`);
+    if (values.length > 50) throw new ConvexError(`Up to 50 values for "${label}"`);
+    const key = label.toLowerCase();
+    if (seenLabels.has(key)) throw new ConvexError(`Duplicate specification "${label}"`);
+    seenLabels.add(key);
+    out.push({ label, values });
+  }
+  return out;
+}
+
+function cleanFeatures(raw: string[]) {
+  if (raw.length > 20) throw new ConvexError("Up to 20 highlights per product");
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw) {
+    const cleaned = text(item, 120, "Highlight");
+    if (!cleaned || seen.has(cleaned)) continue;
+    seen.add(cleaned);
+    out.push(cleaned);
+  }
+  return out;
 }
 
 const groupsOf = (ctx: QueryCtx, categoryId: Id<"categories">) =>
@@ -321,6 +361,8 @@ export const saveProduct = mutation({
     // a type of a range (Velvet → Business Cards): shown on the range page, not in the menu
     parentId: v.optional(v.union(v.id("products"), v.null())),
     rangeGroup: v.optional(v.string()),
+    specs: v.optional(v.array(productSpec)),
+    features: v.optional(v.array(v.string())),
   },
   returns: v.id("products"),
   handler: async (ctx, a) => {
@@ -356,6 +398,8 @@ export const saveProduct = mutation({
       isActive: a.isActive,
       parentId: parentId ?? undefined,
       rangeGroup: parentId ? (a.rangeGroup ?? "").trim().slice(0, 60) : undefined,
+      ...(a.specs !== undefined ? { specs: cleanSpecs(a.specs) } : {}),
+      ...(a.features !== undefined ? { features: cleanFeatures(a.features) } : {}),
     };
 
     let id: Id<"products">;

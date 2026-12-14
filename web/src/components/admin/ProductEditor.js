@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@convex/_generated/api';
 import Mock, { SHAPES } from '@/components/Mock';
+import SpecEditor from './SpecEditor';
 import Toggle from './Toggle';
 import { errorMessage } from '@/lib/errors';
 import { slugify } from '@/lib/slugify';
@@ -31,6 +32,8 @@ export default function ProductEditor({ product, structure }) {
     rangeGroup: product?.rangeGroup ?? '',
   }));
   const [images, setImages] = useState(() => product?.images ?? []); // [{id, url}]
+  const [specs, setSpecs] = useState(() => product?.specs ?? []);
+  const [features, setFeatures] = useState(() => product?.features ?? []);
   const [slugTouched, setSlugTouched] = useState(Boolean(product));
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -97,6 +100,8 @@ export default function ProductEditor({ product, structure }) {
         primaryGroupId: f.parentId ? null : f.primaryGroupId,
         parentId: f.parentId || null,
         rangeGroup: f.rangeGroup,
+        specs,
+        features,
       });
       router.push('/admin/products');
     } catch (err) {
@@ -137,6 +142,8 @@ export default function ProductEditor({ product, structure }) {
               <label className="a-field a-inline-field"><span>Featured on home page</span><Toggle checked={f.isFeatured} onChange={(v) => set('isFeatured', v)} label="Featured" /></label>
             </div>
           </section>
+
+          <SpecEditor specs={specs} onSpecsChange={setSpecs} features={features} onFeaturesChange={setFeatures} />
 
         </div>
 

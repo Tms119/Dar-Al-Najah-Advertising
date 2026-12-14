@@ -5,14 +5,12 @@ import Photo from '@/components/Photo';
 import Mock from '@/components/Mock';
 import { WhatsAppIcon } from '@/components/icons';
 import { waAbout } from '@/data/site';
+import { classifySpec } from '@/lib/specs';
 
 /* The order panel on a product page: the picked type (chosen in the type
    gallery below, TypeShowcase.js), then its size, material and finish. The picks go into the WhatsApp
    message so we can quote straight away. No quantity: we ask in the chat. */
 
-const QTY = /quantit|qty/i; // never shown: quantity is agreed on WhatsApp
-const INFO = /specification|details|usage|purpose|duration|artwork|moq|minimum|lifespan|resistance/i; // facts, not choices
-const MULTI = /add-?on|extra|accessor/i; // several can be picked at once
 const VALUES_SHOWN = 10;
 
 /** Choices (2+ values) and fixed facts for the picked type, type specs first. */
@@ -20,12 +18,15 @@ export function optionsFor(p, v) {
   const seen = new Set();
   const all = [];
   for (const s of [...(v?.specs ?? []), ...p.specs]) {
-    if (seen.has(s.label) || QTY.test(s.label) || !s.values.length) continue;
+    if (seen.has(s.label) || classifySpec(s) === 'hidden') continue;
     seen.add(s.label);
     all.push(s);
   }
-  const choices = all.filter((s) => s.values.length > 1 && !INFO.test(s.label));
-  return { choices, facts: all.filter((s) => !choices.includes(s)) };
+  const choices = all.filter((s) => {
+    const mode = classifySpec(s);
+    return mode === 'choice' || mode === 'multi';
+  });
+  return { choices, facts: all.filter((s) => classifySpec(s) === 'info') };
 }
 
 export function SpecList({ specs }) {
@@ -48,7 +49,7 @@ export function SpecList({ specs }) {
 
 function Choice({ spec, value, onPick }) {
   const [all, setAll] = useState(false);
-  const multi = MULTI.test(spec.label);
+  const multi = classifySpec(spec) === 'multi';
   const on = (x) => (multi ? (value ?? []).includes(x) : value === x);
   const toggle = (x) => {
     if (multi) {
