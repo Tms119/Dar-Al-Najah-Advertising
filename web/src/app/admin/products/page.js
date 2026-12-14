@@ -1,20 +1,38 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useConvex, useMutation } from 'convex/react';
 import { api } from '@convex/_generated/api';
 import Mock from '@/components/Mock';
 import Toggle from '@/components/admin/Toggle';
+import { thumbUrl } from '@/lib/imageLoader';
 
 export default function AdminProducts() {
-  const products = useQuery(api.admin.listProducts);
+  const convex = useConvex();
+  const [products, setProducts] = useState(undefined);
+  const [refreshing, setRefreshing] = useState(false);
   const setActive = useMutation(api.admin.setProductActive);
   const setFeatured = useMutation(api.admin.setProductFeatured);
   const remove = useMutation(api.admin.deleteProduct);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('all');
   const [status, setStatus] = useState('all');
+
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      setProducts(await convex.query(api.admin.listProducts, {}));
+    } finally {
+      setRefreshing(false);
+    }
+  }, [convex]);
+
+  useEffect(() => {
+    let alive = true;
+    convex.query(api.admin.listProducts, {}).then((rows) => { if (alive) setProducts(rows); }).catch(() => {});
+    return () => { alive = false; };
+  }, [convex]);
 
   const cats = useMemo(() => {
     const m = new Map();
@@ -28,9 +46,28 @@ export default function AdminProducts() {
     .filter((p) => !q || `${p.name} ${p.slug} ${p.groupName}`.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => a.categoryName.localeCompare(b.categoryName) || a.name.localeCompare(b.name)), [products, q, cat, status]);
 
+  const onToggleActive = async (p, next) => {
+    setProducts((cur) => cur?.map((x) => (x._id === p._id ? { ...x, isActive: next } : x)));
+    try {
+      await setActive({ id: p._id, isActive: next });
+    } catch {
+      setProducts((cur) => cur?.map((x) => (x._id === p._id ? { ...x, isActive: p.isActive } : x)));
+    }
+  };
+
+  const onToggleFeatured = async (p, next) => {
+    setProducts((cur) => cur?.map((x) => (x._id === p._id ? { ...x, isFeatured: next } : x)));
+    try {
+      await setFeatured({ id: p._id, isFeatured: next });
+    } catch {
+      setProducts((cur) => cur?.map((x) => (x._id === p._id ? { ...x, isFeatured: p.isFeatured } : x)));
+    }
+  };
+
   const onDelete = async (p) => {
     if (!window.confirm(`Permanently delete "${p.name}"? This removes it from every menu and deletes its photos. This can't be undone.\n\nTip: switch it off instead if you might want it back.`)) return;
     await remove({ id: p._id });
+    setProducts((cur) => cur?.filter((x) => x._id !== p._id));
   };
 
   return (
@@ -40,7 +77,10 @@ export default function AdminProducts() {
           <h1>Products</h1>
           <p className="a-muted">Switch a product off to hide it from the menu and catalogue instantly.</p>
         </div>
-        <Link href="/admin/products/new" className="a-btn a-btn-primary">+ New product</Link>
+        <div className="a-head-actions">
+          <button type="button" className="a-btn" onClick={refresh} disabled={refreshing}>{refreshing ? 'Refreshing…' : '↻ Refresh'}</button>
+          <Link href="/admin/products/new" className="a-btn a-btn-primary">+ New product</Link>
+        </div>
       </header>
 
       <div className="a-toolbar">
@@ -70,14 +110,14 @@ export default function AdminProducts() {
                     <Link href={`/admin/products/${p._id}`} className="a-prod">
                       <span className="a-thumb">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        {p.image ? <img src={p.image} alt="" /> : <Mock shape={p.mockupShape} color={p.color} />}
+                        {p.image ? <img src={thumbUrl(p.image, 96)} alt="" loading="lazy" /> : <Mock shape={p.mockupShape} color={p.color} />}
                       </span>
                       <span><b>{p.name}</b><small className="a-muted">/{p.slug}</small></span>
                     </Link>
                   </td>
                   <td><span className="a-tag" style={{ '--c': p.color }}>{p.categoryName}</span><div className="a-muted a-small">{p.groupName}{p.menuCount > 1 ? ` +${p.menuCount - 1}` : ''}</div></td>
-                  <td><Toggle checked={p.isActive} onChange={(v) => setActive({ id: p._id, isActive: v })} label={`Show ${p.name} on website`} /></td>
-                  <td><Toggle checked={p.isFeatured} onChange={(v) => setFeatured({ id: p._id, isFeatured: v })} label={`Feature ${p.name} on home page`} /></td>
+                  <td><Toggle checked={p.isActive} onChange={(v) => onToggleActive(p, v)} label={`Show ${p.name} on website`} /></td>
+                  <td><Toggle checked={p.isFeatured} onChange={(v) => onToggleFeatured(p, v)} label={`Feature ${p.name} on home page`} /></td>
                   <td className="a-actions">
                     <Link href={`/admin/specifications?product=${p._id}`} className="a-btn a-btn-sm">Specs</Link>
                     <Link href={`/admin/products/${p._id}`} className="a-btn a-btn-sm">Edit</Link>

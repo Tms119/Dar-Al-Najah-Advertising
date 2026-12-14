@@ -7,6 +7,7 @@ import Toggle from '@/components/admin/Toggle';
 import { DownloadIcon } from '@/components/icons';
 import { saveFile } from '@/lib/download';
 import { errorMessage } from '@/lib/errors';
+import { thumbUrl } from '@/lib/imageLoader';
 
 /* Admin side of the Mockup Studio: issue access passes (3 generations each)
    and see everything customers have generated. The studio itself is the
@@ -127,7 +128,7 @@ export default function StudioAccess() {
             {gallery.map((m) => (
               <figure key={m._id} className="mk-tile">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {m.url && <img src={m.url} alt={`Mockup: ${m.objectLabel}`} loading="lazy" />}
+                {m.url && <img src={thumbUrl(m.url, 480)} alt={`Mockup: ${m.objectLabel}`} loading="lazy" />}
                 <figcaption>
                   <span>{m.passLabel}<small>{m.text || (m.hadLogo ? 'Logo' : '')} · {m.objectLabel}</small></span>
                   <span className="mk-tile-actions">

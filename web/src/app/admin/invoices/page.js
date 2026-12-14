@@ -142,7 +142,7 @@ export default function AdminInvoices() {
         </div>
       </header>
 
-      {showSettings && <SettingsForm onDone={() => setShowSettings(false)} />}
+      {showSettings && <SettingsForm settings={settings} onDone={() => setShowSettings(false)} />}
 
       {customer ? (
         <div className="a-card inv-cust">
@@ -272,8 +272,7 @@ export default function AdminInvoices() {
   );
 }
 
-function SettingsForm({ onDone }) {
-  const settings = useQuery(api.invoices.getSettings);
+function SettingsForm({ settings, onDone }) {
   const save = useMutation(api.invoices.saveSettings);
   const [f, setF] = useState(null);
   const [err, setErr] = useState(null);

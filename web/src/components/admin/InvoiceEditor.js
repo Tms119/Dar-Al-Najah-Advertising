@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useRef, useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useConvex, useMutation } from 'convex/react';
 import { api } from '@convex/_generated/api';
 import InvoicePreview from './InvoicePreview';
 import { buildInvoicePdf, waLinkFor } from './downloadInvoice';
@@ -19,10 +19,11 @@ const blankLine = () => ({ key: k(), productId: null, description: '', details: 
 
 export default function InvoiceEditor({ invoice, settings }) {
   const router = useRouter();
+  const convex = useConvex();
   const save = useMutation(api.invoices.save);
   const setStatus = useMutation(api.invoices.setStatus);
   const remove = useMutation(api.invoices.remove);
-  const products = useQuery(api.invoices.productPicker);
+  const [products, setProducts] = useState(undefined);
 
   const [f, setF] = useState(() => {
     if (invoice) return { ...invoice, items: invoice.items.map((i) => ({ ...i, key: k() })) };
@@ -48,6 +49,13 @@ export default function InvoiceEditor({ invoice, settings }) {
   const [q, setQ] = useState('');
   const pickerRef = useRef(null);
   const [saved, setSaved] = useState(invoice ? { id: invoice._id, number: invoice.number } : null);
+
+  useEffect(() => {
+    if (!picker || products !== undefined) return;
+    let alive = true;
+    convex.query(api.invoices.productPicker, {}).then((rows) => { if (alive) setProducts(rows); }).catch(() => {});
+    return () => { alive = false; };
+  }, [convex, picker, products]);
 
   const locked = f.status === 'void';
   const set = (patch) => { setF((x) => ({ ...x, ...patch })); setDirty(true); setNotice(null); };

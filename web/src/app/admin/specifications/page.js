@@ -2,14 +2,25 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useMemo, useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { useConvex, useMutation } from 'convex/react';
 import { api } from '@convex/_generated/api';
 import Mock from '@/components/Mock';
 import SpecEditor from '@/components/admin/SpecEditor';
 import { errorMessage } from '@/lib/errors';
+import { thumbUrl } from '@/lib/imageLoader';
 
-function ProductSpecPanel({ product }) {
+function summarizeProduct(specs, features, variants) {
+  const cleanCount = (rows) => rows.filter((r) => r.label.trim() && r.values.some((v) => v.trim())).length;
+  const hiddenCount = (rows) => rows.filter((r) => r.label.trim() && r.values.some((v) => v.trim()) && r.hidden).length;
+  return {
+    specCount: cleanCount(specs) + variants.reduce((n, v) => n + cleanCount(v.specs), 0),
+    hiddenSpecCount: hiddenCount(specs) + variants.reduce((n, v) => n + hiddenCount(v.specs), 0),
+    featureCount: features.filter((f) => f.trim()).length,
+  };
+}
+
+function ProductSpecPanel({ product, onSaved }) {
   const saveSpecs = useMutation(api.admin.saveProductSpecs);
   const [specs, setSpecs] = useState(() => product.specs ?? []);
   const [features, setFeatures] = useState(() => product.features ?? []);
@@ -29,18 +40,20 @@ function ProductSpecPanel({ product }) {
     setError(null);
     setSaving(true);
     try {
+      const variantSpecs = variants.map((v, index) => ({
+        index,
+        specs: v.specs,
+        features: v.features,
+      }));
       await saveSpecs({
         id: product._id,
         specs,
         features,
-        variantSpecs: variants.map((v, index) => ({
-          index,
-          specs: v.specs,
-          features: v.features,
-        })),
+        variantSpecs,
       });
       setDirty(false);
       setSavedAt(Date.now());
+      onSaved(product._id, { ...product, specs, features, variants }, summarizeProduct(specs, features, variants));
     } catch (err) {
       setError(errorMessage(err, 'Could not save specifications. Check the fields and try again.'));
     } finally {
@@ -85,14 +98,34 @@ function ProductSpecPanel({ product }) {
 }
 
 function AdminSpecificationsInner() {
+  const convex = useConvex();
   const searchParams = useSearchParams();
   const initialSlugOrId = searchParams.get('product') ?? '';
-  const products = useQuery(api.admin.listProducts);
+  const [products, setProducts] = useState(undefined);
+  const [refreshing, setRefreshing] = useState(false);
 
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('all');
-  const [filter, setFilter] = useState('all'); // all | withSpecs | hiddenSpecs | noSpecs
+  const [filter, setFilter] = useState('all');
   const [pickedId, setPickedId] = useState(null);
+
+  const [productCache, setProductCache] = useState({});
+
+  const refreshList = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      setProductCache({});
+      setProducts(await convex.query(api.admin.listProducts, {}));
+    } finally {
+      setRefreshing(false);
+    }
+  }, [convex]);
+
+  useEffect(() => {
+    let alive = true;
+    convex.query(api.admin.listProducts, {}).then((rows) => { if (alive) setProducts(rows); }).catch(() => {});
+    return () => { alive = false; };
+  }, [convex]);
 
   const cats = useMemo(() => {
     const m = new Map();
@@ -120,7 +153,21 @@ function AdminSpecificationsInner() {
     return list[0]?._id ?? null;
   }, [pickedId, initialSlugOrId, products, list]);
 
-  const selected = useQuery(api.admin.getProduct, activeId ? { id: activeId } : 'skip');
+  useEffect(() => {
+    if (!activeId || activeId in productCache) return;
+    let alive = true;
+    convex.query(api.admin.getProduct, { id: activeId }).then((doc) => {
+      if (alive) setProductCache((c) => ({ ...c, [activeId]: doc }));
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [convex, activeId, productCache]);
+
+  const selected = !activeId ? null : productCache[activeId];
+
+  const onSaved = (id, updatedDoc, summary) => {
+    setProductCache((c) => ({ ...c, [id]: updatedDoc }));
+    setProducts((cur) => cur?.map((p) => (p._id === id ? { ...p, ...summary } : p)));
+  };
 
   return (
     <>
@@ -129,6 +176,9 @@ function AdminSpecificationsInner() {
           <h1>Product Specifications</h1>
           <p className="a-muted">Turn specifications on/off or edit specification text, options, and add-ons for any product.</p>
         </div>
+        <button type="button" className="a-btn" onClick={refreshList} disabled={refreshing}>
+          {refreshing ? 'Refreshing…' : '↻ Refresh'}
+        </button>
       </header>
 
       <div className="a-toolbar">
@@ -166,7 +216,7 @@ function AdminSpecificationsInner() {
                       >
                         <span className="a-thumb">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          {p.image ? <img src={p.image} alt="" /> : <Mock shape={p.mockupShape} color={p.color} />}
+                          {p.image ? <img src={thumbUrl(p.image, 96)} alt="" loading="lazy" /> : <Mock shape={p.mockupShape} color={p.color} />}
                         </span>
                         <span className="a-spec-pick-body">
                           <b>{p.name}</b>
@@ -187,12 +237,12 @@ function AdminSpecificationsInner() {
           <div className="a-spec-main">
             {!activeId ? (
               <div className="a-card"><p className="a-muted">Select a product on the left to manage its specifications.</p></div>
-            ) : selected === undefined ? (
-              <div className="a-card"><p className="a-muted">Loading product specifications…</p></div>
             ) : selected === null ? (
               <div className="a-card"><p className="a-muted">Product not found.</p></div>
+            ) : selected === undefined || selected._id !== activeId ? (
+              <div className="a-card"><p className="a-muted">Loading product specifications…</p></div>
             ) : (
-              <ProductSpecPanel key={selected._id} product={selected} />
+              <ProductSpecPanel key={selected._id} product={selected} onSaved={onSaved} />
             )}
           </div>
         </div>

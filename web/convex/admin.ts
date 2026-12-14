@@ -142,22 +142,45 @@ export const badgeCounts = query({
 /* ---------------- structure (categories + groups) ---------------- */
 
 export const structure = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { withCounts: v.optional(v.boolean()) },
+  handler: async (ctx, { withCounts = true }) => {
     await requireAdmin(ctx);
-    const cats = (await ctx.db.query("categories").take(50)).sort((a, b) => a.sortOrder - b.sortOrder);
-    return await Promise.all(cats.map(async (c) => {
-      const groups = await groupsOf(ctx, c._id).take(50);
-      const [imageUrl, withCounts] = await Promise.all([
-        c.imageId ? ctx.storage.getUrl(c.imageId) : null,
-        Promise.all(groups.map(async (g) => ({
+    const [cats, allGroups, allLinks] = await Promise.all([
+      ctx.db.query("categories").take(50),
+      ctx.db.query("groups").take(200),
+      withCounts ? ctx.db.query("productGroups").take(2000) : Promise.resolve(null),
+    ]);
+
+    const counts = new Map<Id<"groups">, number>();
+    if (allLinks) {
+      for (const l of allLinks) counts.set(l.groupId, (counts.get(l.groupId) ?? 0) + 1);
+    }
+    const byCat = new Map<Id<"categories">, typeof allGroups>();
+    for (const g of allGroups) {
+      const list = byCat.get(g.categoryId);
+      if (list) list.push(g);
+      else byCat.set(g.categoryId, [g]);
+    }
+
+    const urlCache = new Map<Id<"_storage">, Promise<string | null>>();
+    const urlOf = (id: Id<"_storage">) => {
+      if (!urlCache.has(id)) urlCache.set(id, ctx.storage.getUrl(id));
+      return urlCache.get(id)!;
+    };
+
+    const sortedCats = [...cats].sort((a, b) => a.sortOrder - b.sortOrder);
+    return await Promise.all(sortedCats.map(async (c) => {
+      const groups = [...(byCat.get(c._id) ?? [])].sort((a, b) => a.sortOrder - b.sortOrder);
+      return {
+        ...c,
+        imageUrl: c.imageId ? await urlOf(c.imageId) : null,
+        groups: groups.map((g) => ({
           _id: g._id,
           name: g.name,
           sortOrder: g.sortOrder,
-          productCount: (await linksOfGroup(ctx, g._id).take(500)).length,
-        }))),
-      ]);
-      return { ...c, imageUrl, groups: withCounts };
+          productCount: counts.get(g._id) ?? 0,
+        })),
+      };
     }));
   },
 });
@@ -276,25 +299,36 @@ export const listProducts = query({
   args: {},
   handler: async (ctx) => {
     await requireAdmin(ctx);
-    const products = await ctx.db.query("products").take(1000);
-    // groups and categories are shared by many products: fetch each once
-    const groupCache = new Map<Id<"groups">, Promise<Doc<"groups"> | null>>();
-    const catCache = new Map<Id<"categories">, Promise<Doc<"categories"> | null>>();
-    const cached = <K, T>(m: Map<K, Promise<T>>, k: K, load: () => Promise<T>) => {
-      if (!m.has(k)) m.set(k, load());
-      return m.get(k)!;
-    };
+    const [products, cats, groups, allLinks] = await Promise.all([
+      ctx.db.query("products").take(1000),
+      ctx.db.query("categories").take(50),
+      ctx.db.query("groups").take(200),
+      ctx.db.query("productGroups").take(2000),
+    ]);
 
     const byId = new Map(products.map((p) => [p._id, p]));
+    const catById = new Map(cats.map((c) => [c._id, c]));
+    const groupById = new Map(groups.map((g) => [g._id, g]));
+    const linksByProduct = new Map<Id<"products">, typeof allLinks>();
+    for (const l of allLinks) {
+      const list = linksByProduct.get(l.productId);
+      if (list) list.push(l);
+      else linksByProduct.set(l.productId, [l]);
+    }
+
+    const urlCache = new Map<Id<"_storage">, Promise<string | null>>();
+    const urlOf = (id: Id<"_storage">) => {
+      if (!urlCache.has(id)) urlCache.set(id, ctx.storage.getUrl(id));
+      return urlCache.get(id)!;
+    };
+
     return await Promise.all(products.map(async (p) => {
       const parent = p.parentId ? byId.get(p.parentId) ?? null : null;
-      const [links, image] = await Promise.all([
-        linksOfProduct(ctx, parent?._id ?? p._id),
-        p.imageIds.length ? ctx.storage.getUrl(p.imageIds[0]) : null,
-      ]);
+      const links = linksByProduct.get(parent?._id ?? p._id) ?? [];
       const primary = links.find((l) => l.isPrimary) ?? links[0];
-      const group = primary ? await cached(groupCache, primary.groupId, () => ctx.db.get(primary.groupId)) : null;
-      const cat = group ? await cached(catCache, group.categoryId, () => ctx.db.get(group.categoryId)) : null;
+      const group = primary ? groupById.get(primary.groupId) ?? null : null;
+      const cat = group ? catById.get(group.categoryId) ?? null : null;
+      const image = p.imageIds.length ? await urlOf(p.imageIds[0]) : null;
       return {
         _id: p._id,
         slug: p.slug,

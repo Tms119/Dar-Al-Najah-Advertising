@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { useQuery } from 'convex/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useConvex, useQuery } from 'convex/react';
 import { useAuthActions } from '@convex-dev/auth/react';
 import { api } from '@convex/_generated/api';
 import Logo from '@/components/Logo';
@@ -52,10 +52,24 @@ export default function AdminShell({ children }) {
 
 function Guarded({ pathname, children }) {
   const me = useQuery(api.users.me);
-  const counts = useQuery(api.admin.badgeCounts, me?.isAdmin ? {} : 'skip');
+  const convex = useConvex();
+  const [counts, setCounts] = useState(null);
+  const prevPath = useRef(pathname);
   const { signOut } = useAuthActions();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+
+  const loadCounts = useCallback(() => {
+    convex.query(api.admin.badgeCounts, {}).then(setCounts).catch(() => {});
+  }, [convex]);
+
+  useEffect(() => {
+    if (!me?.isAdmin) return;
+    const wasInvoices = prevPath.current.startsWith('/admin/invoices');
+    const nowInvoices = pathname.startsWith('/admin/invoices');
+    if (counts === null || (wasInvoices && !nowInvoices)) loadCounts();
+    prevPath.current = pathname;
+  }, [me?.isAdmin, pathname, counts, loadCounts]);
 
   // close the drawer on navigation (reset during render, not in an effect)
   const [shownPath, setShownPath] = useState(pathname);

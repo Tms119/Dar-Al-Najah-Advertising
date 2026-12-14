@@ -2,21 +2,29 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
+import { useEffect, useState } from 'react';
+import { useConvex, useMutation } from 'convex/react';
 import { api } from '@convex/_generated/api';
 import Mock, { SHAPES } from '@/components/Mock';
 import SpecEditor from './SpecEditor';
 import Toggle from './Toggle';
 import { errorMessage } from '@/lib/errors';
+import { thumbUrl } from '@/lib/imageLoader';
 import { slugify } from '@/lib/slugify';
 import { MAX_UPLOAD_MB as MAX_MB, checkImageFile, uploadToStorage } from '@/lib/upload';
 
 export default function ProductEditor({ product, structure }) {
   const router = useRouter();
+  const convex = useConvex();
   const save = useMutation(api.admin.saveProduct);
   const genUploadUrl = useMutation(api.admin.generateUploadUrl);
-  const ranges = useQuery(api.admin.ranges) ?? [];
+  const [ranges, setRanges] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+    convex.query(api.admin.ranges, {}).then((r) => { if (alive) setRanges(r); }).catch(() => {});
+    return () => { alive = false; };
+  }, [convex]);
 
   const [f, setF] = useState(() => ({
     name: product?.name ?? '',
@@ -169,7 +177,7 @@ export default function ProductEditor({ product, structure }) {
               {images.map((im, i) => (
                 <div key={im.id} className="a-image">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={im.url} alt="" />
+                  <img src={thumbUrl(im.url, 256)} alt="" />
                   <div className="a-image-bar">
                     <button type="button" onClick={() => moveImage(i, -1)} disabled={i === 0} aria-label="Move left">←</button>
                     <button type="button" onClick={() => moveImage(i, 1)} disabled={i === images.length - 1} aria-label="Move right">→</button>

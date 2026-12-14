@@ -6,6 +6,7 @@ import { api } from '@convex/_generated/api';
 import Mock, { SHAPES } from '@/components/Mock';
 import Toggle from '@/components/admin/Toggle';
 import { errorMessage as errText } from '@/lib/errors';
+import { thumbUrl } from '@/lib/imageLoader';
 import { slugify } from '@/lib/slugify';
 import { checkImageFile, uploadToStorage } from '@/lib/upload';
 
@@ -54,7 +55,7 @@ export default function AdminMenu() {
           <div className="a-cat-head">
             <span className="a-cat-swatch" style={{ background: c.tint }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {c.imageUrl ? <img src={c.imageUrl} alt="" /> : <Mock shape={c.heroShape} color={c.color} />}
+              {c.imageUrl ? <img src={thumbUrl(c.imageUrl, 96)} alt="" /> : <Mock shape={c.heroShape} color={c.color} />}
             </span>
             <div className="a-cat-title">
               <h2>{c.name}</h2>

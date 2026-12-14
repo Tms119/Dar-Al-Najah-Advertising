@@ -10,3 +10,6 @@ export default function imageLoader({ src, width }) {
   if (m) return `/api/img/${m[1]}?w=${pickWidth(width)}`;
   return src;
 }
+
+/** Rewrites Convex storage URLs to cached sized WebP thumbnails via /api/img. */
+export const thumbUrl = (src, width = 96) => (src ? imageLoader({ src, width }) : src);
