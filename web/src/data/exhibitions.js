@@ -72,7 +72,15 @@ export const EXHIBITION_MENU = {
   tint: EXHIBITION.tint,
   image: EXHIBITION_PHOTOS[0].src,
   href: '/exhibitions',
-  groups: [{ name: 'Examples', items: EXHIBITION_GROUPS.map((g) => ({ name: g.name, slug: g.id, href: '/exhibitions' })) }],
+  groups: [{
+    name: 'Examples',
+    items: EXHIBITION_GROUPS.map((g) => ({
+      name: g.name,
+      slug: g.id,
+      href: '/exhibitions',
+      image: EXHIBITION_PHOTOS.find((p) => p.group === g.id)?.src ?? null,
+    })),
+  }],
 };
 
 /** Categories with Exhibitions slotted in, in the site's service order. */
