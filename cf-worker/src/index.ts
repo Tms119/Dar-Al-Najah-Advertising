@@ -54,13 +54,27 @@ import {
 } from "./studio";
 import { HttpError, json } from "./utils";
 
+const EXACT_ORIGINS = new Set([
+  "https://daralnajahadv.ae",
+  "https://www.daralnajahadv.ae",
+  "https://daralnajah.vercel.app",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+]);
+
+function isAllowedOrigin(origin: string): boolean {
+  if (EXACT_ORIGINS.has(origin)) return true;
+  return /^https:\/\/daralnajah(?:-[a-z0-9-]+)?\.vercel\.app$/.test(origin);
+}
+
 function corsHeaders(request: Request): Record<string, string> {
   const origin = request.headers.get("origin");
-  if (!origin) return {};
+  if (!origin || !isAllowedOrigin(origin)) return {};
   return {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Api-Secret, X-Studio-Token",
+    Vary: "Origin",
   };
 }
 
@@ -128,9 +142,18 @@ export default {
     try {
       let res: Response | null = null;
 
+      if (path !== "/admin/upload" && !path.startsWith("/internal/media/")) {
+        const len = Number(request.headers.get("content-length") ?? 0);
+        if (len > 4_000_000) return json({ error: "Payload too large" }, 413, corsHeaders(request));
+      }
+
+      if (path.startsWith("/auth/") || path.startsWith("/studio/") || path.startsWith("/admin/")) {
+        requireApiSecret(request, env);
+      }
+
       if (path === "/health") {
         res = json({ ok: true });
-      } else if (request.method === "GET" && path.startsWith("/media/")) {
+      } else if ((request.method === "GET" || request.method === "HEAD") && path.startsWith("/media/")) {
         return await serveMedia(request, env, path.slice("/media/".length), ctx);
       } else if (request.method === "GET" && path === "/public/catalog") {
         res = await getCatalog(env, origin);

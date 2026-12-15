@@ -93,7 +93,8 @@ function ExhibitionCard({ i }) {
 }
 
 export function Bestsellers() {
-  const { products } = useCatalog();
+  const { products, types = [] } = useCatalog();
+  const totalCount = products.length + types.length;
   const featured = products.filter((p) => p.featured);
   const rest = products.filter((p) => !p.featured);
   const list = [...featured, ...rest].slice(0, 12);
@@ -106,7 +107,7 @@ export function Bestsellers() {
             <span className="eyebrow">Featured range</span>
             <h2 className="display">Explore our <span className="hl">products</span></h2>
           </div>
-          <Link href="/products" prefetch={false} className="btn btn-ghost">See all {products.length} products <span className="btn-arrow">→</span></Link>
+          <Link href="/products" prefetch={false} className="btn btn-ghost">See all {totalCount} products <span className="btn-arrow">→</span></Link>
         </div>
         <ScrollRow className="p-slider" aria-label="Featured products">
           {list.map((p, i) => <ProductCard key={p.id} p={p} i={i} eager={i < 4} />)}
@@ -117,8 +118,8 @@ export function Bestsellers() {
 }
 
 export function ProductCount() {
-  const { products } = useCatalog();
-  return <>{products.length}+</>;
+  const { products, types = [] } = useCatalog();
+  return <>{products.length + types.length}+</>;
 }
 
 export function CategoryCount() {

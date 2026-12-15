@@ -1,4 +1,4 @@
-import { createSession, hashPassword, requireAdmin, sha256Hex, verifyPassword } from "./crypto";
+import { checkRateLimit, createSession, hashPassword, requireAdmin, sha256Hex, verifyPassword } from "./crypto";
 import { HttpError, json, requiredText } from "./utils";
 
 const FREE_TRIES = 3;
@@ -28,6 +28,15 @@ export async function handleSignIn(request: Request, env: Env) {
   const password = typeof body.password === "string" ? body.password : "";
   const key = rawUsername.trim().toLowerCase().slice(0, 100);
   if (!key || !password) throw new HttpError(400, "Enter your username and password");
+
+  const ip = (request.headers.get("x-client-ip") || request.headers.get("cf-connecting-ip") || "unknown")
+    .trim()
+    .slice(0, 64);
+  const ipLimit = await checkRateLimit(env.DB, `signin-ip:${ip}`, 15, 15 * 60_000);
+  if (!ipLimit.ok) {
+    const mins = Math.max(1, Math.ceil(ipLimit.retryAfterMs / 60_000));
+    throw new HttpError(429, `Too many sign-in attempts from this network. Try again in ${mins} minute${mins === 1 ? "" : "s"}.`);
+  }
 
   const now = Date.now();
   const guard = await env.DB.prepare("SELECT * FROM sign_in_guards WHERE key = ?").bind(key).first<DbGuard>();
@@ -66,6 +75,10 @@ export async function handleSignIn(request: Request, env: Env) {
   if (guard) {
     await env.DB.prepare("DELETE FROM sign_in_guards WHERE key = ?").bind(key).run();
   }
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now),
+    env.DB.prepare("DELETE FROM rate_limits WHERE window_start < ?").bind(now - 2 * 86_400_000),
+  ]).catch(() => {});
   const token = await createSession(env.DB, user.id);
   return json({ token, user: { username: user.username, isAdmin: user.is_admin === 1 } });
 }

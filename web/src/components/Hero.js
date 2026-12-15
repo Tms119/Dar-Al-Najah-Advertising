@@ -19,7 +19,8 @@ const FLOATERS = [
 
 export default function Hero() {
   const ref = useRef(null);
-  const { products } = useCatalog();
+  const { products, types = [] } = useCatalog();
+  const totalCount = products.length + types.length;
 
   useEffect(() => {
     const el = ref.current;
@@ -88,7 +89,7 @@ export default function Hero() {
           </span>
           <span className="ht-line">
             <span className="ht-outline">noticed.</span>
-            <span className="tag tag-pink">{products.length}+ products</span>
+            <span className="tag tag-pink">{totalCount}+ products</span>
           </span>
         </h1>
 

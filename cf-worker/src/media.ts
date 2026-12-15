@@ -35,7 +35,20 @@ export async function serveMedia(request: Request, env: Env, key: string, ctx: E
   const cache = (caches as unknown as { default: Cache }).default;
   const cacheKey = new Request(request.url, { method: "GET" });
   const hit = await cache.match(cacheKey);
-  if (hit) return hit;
+  if (hit) {
+    return request.method === "HEAD" ? new Response(null, { status: hit.status, headers: hit.headers }) : hit;
+  }
+
+  if (request.method === "HEAD") {
+    const meta = await env.MEDIA.head(cleanKey);
+    if (!meta) return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+    const h = new Headers();
+    h.set("Content-Type", meta.httpMetadata?.contentType ?? "image/webp");
+    h.set("Content-Length", String(meta.size));
+    h.set("Cache-Control", "public, max-age=31536000, immutable");
+    h.set("Access-Control-Allow-Origin", "*");
+    return new Response(null, { status: 200, headers: h });
+  }
 
   const obj = await env.MEDIA.get(cleanKey);
   if (!obj) return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });

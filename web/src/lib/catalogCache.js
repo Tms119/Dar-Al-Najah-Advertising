@@ -9,7 +9,8 @@ const opts = { revalidate: REFRESH, tags: ['catalog'] };
 async function fetchPublic(path) {
   const base = (process.env.CF_API_URL || '').replace(/\/$/, '');
   if (!base) throw new Error('CF_API_URL is not configured');
-  const res = await fetch(`${base}${path}`, { cache: 'no-store' });
+  const headers = process.env.CF_API_SECRET ? { 'x-api-secret': process.env.CF_API_SECRET } : undefined;
+  const res = await fetch(`${base}${path}`, { cache: 'no-store', headers });
   if (!res.ok) throw new Error(`Catalog API ${res.status} on ${path}`);
   return res.json();
 }
