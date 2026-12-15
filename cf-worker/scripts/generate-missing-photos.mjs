@@ -30,151 +30,176 @@ if (!ACCOUNT_ID || !AI_TOKEN || !API_URL || !API_SECRET) {
 }
 
 const STYLE =
-  "Professional photorealistic commercial product photography, clean composition, soft natural studio lighting, sharp focus, high detail, no people's faces. Absolutely no readable text, no letters, no numbers, no words, no watermarks anywhere.";
+  "Professional photorealistic commercial product photography, clean composition, soft natural studio lighting, sharp focus, high detail, no people's faces. Absolutely no readable text, no letters, no numbers, no words, no brand logos, no watermarks anywhere.";
 
 const CUSTOM_SCENES = {
-  "wedding-card": "an elegant luxury wedding invitation suite in cream cotton card with a gold foil botanical border and a burgundy wax seal, dried pampas grass and silk ribbon beside it on warm linen",
-  "offset-printing": "large stacks of freshly printed glossy brochures and booklets on an offset printing press delivery tray in a clean bright print shop, vibrant abstract colour blocks",
-  "digital-printing": "a sleek modern digital production printer in a bright print shop with crisp stacked colour postcards featuring abstract geometric patterns in the output tray",
-  "brochures": "three folded A4 brochures standing neatly on a white studio desk, printed with modern architecture photography and teal geometric panels, ceramic coffee cup beside them",
-  "nfc-card": "a matte black smart NFC business card lightly tapped against a modern smartphone edge held in hand, subtle soft blue glow, clean out-of-focus office background",
-  "bookmark": "three slim printed cardstock bookmarks with botanical leaf illustrations in sage, olive and cream topped with silk tassels, resting across an open hardcover book",
-  "magazine": "a glossy editorial magazine lying open on an oak coffee table showing full-bleed architectural pool photography and clean layout blocks",
-  "manual": "a neat wire-o spiral bound technical product manual lying open showing clean minimalist line diagrams on a tidy workshop bench",
-  "diary": "an executive dark green leatherette hardcover diary with an embossed geometric gold emblem and satin ribbon bookmark, resting on warm walnut next to a brass pen",
-  "hoodie-printing": "a heavyweight black oversized cotton hoodie neatly flat-laid on light concrete showing a bold minimal white screen-printed desert camel line-art emblem",
-  "engraving-greeting-cards": "an intricate laser-cut walnut wood folded greeting card with delicate filigree cutouts standing upright on an oak tabletop with soft warm bokeh lights",
-  "engraving-business-cards": "brushed anodized black and silver metal business cards with a precision laser-engraved geometric emblem, fanned cleanly across dark slate stone",
-  "3d-cube-engraving": "a crystal-clear optical glass cube trophy with a glowing 3D laser-etched geometric falcon silhouette inside, sitting on a lit pedestal against a dark studio backdrop",
-  "photo-album": "an open lay-flat linen hardcover photo album displaying vibrant coastal travel photography pages on a soft neutral linen surface",
-  "safety-helmet": "a crisp white industrial construction hard hat with a clean small blue geometric emblem on the front, resting on rolled architectural blueprints",
-  "safety-coverall": "a clean navy blue heavy-duty cotton workwear coverall with bright silver reflective safety strips neatly folded on a tidy workshop table",
-  "cutlery-engraving": "a brushed stainless steel fork, knife and spoon arranged on a linen napkin with delicate laser-engraved floral flourishes along the handles",
-  "knife-engraving": "a stainless chef knife with fine laser-etched geometric pattern detail along the steel blade resting on an oiled walnut cutting board",
-  "wooden-engraving": "an acacia wooden serving board featuring crisp laser-engraved olive branch artwork on a bright kitchen marble countertop",
-  "key-duplication": "a ring of freshly milled brass and steel house keys resting cleanly beside a precision key cutting vise in warm workshop studio light",
-  "gift-wrapping": "a curated stack of luxury gift boxes wrapped in sage green matte paper with gold satin ribbons and neat wax seals, warm studio lighting",
-  "puzzles-printing": "a glossy custom printed cardboard jigsaw puzzle partially assembled on a clean wooden tabletop showing vibrant coastal art illustration",
-  "pen-printing": "five sleek matte metal promotional ballpoint pens in navy, white, emerald, burgundy and black lined diagonally on white marble with minimal emblem accents",
-  "epoxy-stickers": "close-up macro studio shot of glossy raised 3D clear domed epoxy resin stickers in circular and shield shapes with vibrant cobalt and gold emblems on crisp white",
-  "stencil-stickers": "precision-cut matte gold vinyl stencil decal film partially lifted onto clear transfer tape beside a felt squeegee on frosted cafe glass",
-  "glow-in-the-dark-floor-signs": "a photoluminescent pale-green glowing directional arrow safety floor sticker applied neatly onto a dark grey concrete walkway in dim ambient light",
-  "reflective-floor-stickers": "high-visibility yellow and black diagonal chevron reflective vinyl floor safety strips cleanly applied on a polished warehouse concrete aisle",
-  "sign-board": "a sleek modern boutique storefront facade with a matte navy aluminium fascia sign board displaying a raised clean white geometric emblem in bright daylight",
-  "3d-letter-signs": "raised brushed gold 3D acrylic and stainless geometric shapes mounted with warm LED halo backlighting on a crisp white marble office reception wall",
-  "flex-banner-printing": "a large taut outdoor vinyl flex banner with vibrant coral and cobalt geometric wave graphics and brass grommet eyelets mounted outdoors in bright sun",
-  "embroidery-shirts": "a crisp folded white cotton pique polo shirt showing close-up multi-thread navy and gold embroidered geometric crest on the chest",
-  "embroidery-hoodie": "a heavyweight heather grey cotton hoodie on a wooden hanger showcasing thick raised satin-stitch orange and charcoal embroidery on the chest",
-  "fashion-embroidery": "close-up macro textile shot of rich multi-colored botanical rose embroidery stitched directly onto indigo denim fabric, soft daylight",
-  "bathrobe": "a plush white waffle-weave hotel bathrobe hanging neatly on a brass hook in a sunlit spa suite with a subtle gold embroidered emblem on the pocket",
-  "screen-printing": "a wooden silkscreen printing frame and rubber squeegee laying bright coral ink across a folded white cotton tee on a crisp print studio platen",
-  "tracksuit-jacket": "a tailored navy and red athletic zip tracksuit jacket with white sleeve piping neatly laid flat on a clean grey studio surface",
-  "long-sleeve": "a breathable teal athletic long-sleeve performance jersey with subtle silver reflective seam strips folded neatly beside running shoes",
-  "sports-shorts": "lightweight black and orange sublimated athletic shorts with mesh side panels folded crisply on a clean studio bench",
-  "crop-top": "a minimal lilac stretch athletic crop top neatly folded on a clean neutral studio surface with soft diffused window light",
-  "food-truck-branding": "a custom mint-green and cream street food truck wrapped in playful illustrated coffee and wave vinyl wrap graphics parked in sunny Dubai daylight",
-  "fleet-lettering-and-decals": "a crisp white commercial cargo van parked cleanly in a bright modern courtyard featuring bold orange and navy abstract geometric stripe vinyl decals along the side panel",
-  "reflective-vehicle-graphics": "rear angle of a white utility van at twilight showing bright prismatic reflective orange and yellow safety chevron vinyl graphics catching ambient light",
-  "executive-business-cards": "a neat stack of ultra-thick 700gsm matte black executive business cards with copper painted edges and subtle gold foil geometric mark on dark walnut",
-  "table-calendars": "a triangular tented wire-o desktop table calendar standing on a light oak office desk showing minimalist desert dune photography above clean grid squares",
-  "wall-calendars": "a spiral wire-o vertical wall calendar hanging neatly on a clean matte off-white wall displaying serene coastal architecture photography above minimal grid blocks",
-  "poster-calendars": "a large glossy single-sheet wall poster calendar laid flat on an architect desk featuring bold cobalt and terracotta geometric headers above clean grid blocks",
-  "silicone-fridge-magnets": "colorful thick 3D molded soft PVC silicone magnets shaped like a coffee cup, palm frond and geometric emblem arranged on a brushed steel fridge door",
-  "scribble-books-paper-cover": "three slim kraft brown and cream soft-cover stitched scribble notebooks with rounded corners stacked neatly on a white studio desk",
-  "silicone-labels": "macro studio photograph of raised 3D molded matte black and white rubberized silicone garment patches stitched onto technical athletic jersey fabric",
-  "damask-woven-labels": "macro studio shot of high-density woven damask fabric clothing labels with crisp burgundy and cream thread weave and clean geometric emblem, piled neatly",
-  "satin-woven-labels": "soft lustrous pearl-white and black woven satin garment neck labels rolled gently on a light linen surface, subtle sheen catching soft studio light",
-  "polyester-woven-labels": "crisp durable woven polyester clothing tags in navy and burnt orange threads stacked neatly on raw denim fabric, tight macro thread texture",
-  "cotton-woven-labels": "natural unbleached organic beige woven cotton garment labels with delicate charcoal stitched geometric icons resting on textured linen cloth",
-  "center-fold-woven-labels": "neatly creased center-fold woven fabric clothing neck labels tucked cleanly inside a crisp white cotton shirt collar seam, macro studio shot",
-  "end-fold-woven-labels": "flat woven garment labels with neatly folded left and right end tabs laid side-by-side over neutral wool tailoring fabric",
-  "straight-cut-woven-labels": "precision laser-sealed flat straight-cut rectangular woven clothing patches arranged in a fan over dark charcoal canvas fabric",
-  "soft-edge-woven-labels": "ultrasonic soft-sealed cream woven satin garment ribbon labels with smooth feather-soft edges curled gently on natural cotton",
-  "woven-labels-for-garments": "assorted custom woven neck and hem clothing labels in navy, cream and terracotta draped neatly across folded apparel garments",
-  "woven-labels-for-t-shirts": "folded stack of heather grey and white cotton crew-neck t-shirts with a crisp custom woven neck tag visible inside the top collar",
-  "woven-labels-for-caps": "close-up inside view of an olive canvas baseball cap showing a crisp custom woven brand label stitched cleanly along the interior cotton sweatband",
-  "woven-labels-for-bags": "heavy natural canvas tote bag corner featuring a contrast black and gold woven textile patch label stitched cleanly onto the seam",
-  "woven-labels-for-uniforms": "folded crisp corporate khaki and navy hospitality uniform jackets with durable woven sizing and emblem tags sewn at the inside neckline",
-  "woven-label-manufacturer": "industrial jacquard weaving threads in vibrant spools beside finished crisp woven fabric label strips on a clean inspection light table",
-  "woven-label-factory": "rows of neatly cut and sorted woven garment label rolls stacked in tidy transparent trays on a bright textile production workbench",
-  "clothing-label-supplier": "a curated sample board displaying satin, damask, cotton and folded woven clothing labels pinned cleanly on warm grey felt",
-  "bulk-woven-labels": "clean bundles of hundreds of rolled and stacked custom woven clothing labels tied neatly with cotton twine ready for dispatch",
-  "wholesale-woven-labels": "organized multi-color stacks of folded and straight-cut woven textile tags arranged in grid compartments in a bright garment trim studio",
-  "private-label-woven-labels": "luxury minimalist off-white knitwear sweater folded cleanly with a matte charcoal gold-threaded private woven label stitched inside the neckline",
-  "oem-woven-labels": "clean garment trim kit showing matching woven neck label, woven care tag ribbon and woven hem flag tab arranged symmetrically on white cotton",
+  "business-cards": "a neat fan of thick matte navy business cards with a small gold foil geometric emblem on a dark walnut desk beside a brass pen and coffee cup",
+  "flyers": "a neat fan of glossy A5 flyers printed edge to edge with bright sliced orange and lime citrus illustration on pale yellow background on a clean white counter",
+  "poster": "a large framed poster featuring a bold mid-century geometric desert sunset illustration in terracotta, mustard and cobalt blue hanging on a white gallery wall",
+  "greeting-card": "a folded cotton greeting card with a watercolor peony bouquet standing on light oak next to a kraft envelope and sprig of eucalyptus",
+  "booklet": "a saddle-stitched A5 booklet lying open showing clean architectural photography pages beside a closed matching booklet on pale grey linen, studio overhead view",
+  "raised-printing": "macro close-up of a matte black business card with raised glossy spot UV geometric line pattern catching soft studio light",
+  "catalog": "a thick perfect-bound furniture catalog lying open beside a closed dark slate cover catalog on a light oak studio table",
+  "presentation-folders": "a matte emerald green pocket presentation folder slightly opened on a frosted glass table holding crisp white documents and small gold foil emblem",
+  "calendar": "a vertical spiral-bound wall calendar hanging on a clean matte off-white brick wall showing golden hour desert dunes above clean geometric squares",
+  "letterhead": "a crisp corporate stationery suite on white marble: cream cotton letterhead sheet with burgundy top band, matching envelope, compliment slip and brass fountain pen",
+  "envelope": "a neatly fanned stack of matte dusty-pink and kraft DL envelopes sealed cleanly with deep crimson wax seals on a cream linen tabletop",
+  "invoice-book": "a neat carbonless NCR duplicate receipt pad lying open showing crisp ruled columns in white and pale yellow sheets beside a sleek metal pen on a clean counter",
+  "pvc-id-card": "two white glossy PVC employee badge cards featuring clean cobalt wave pattern and minimal silhouette icon clipped to woven navy lanyards on a white desk",
+  "banner": "a taut outdoor vinyl display banner printed with vibrant coral and cobalt sunburst abstract graphics suspended outdoors with clean metal grommets",
+  "roll-up-stands": "two sleek brushed-aluminium retractable roll-up banner stands in a bright modern exhibition hall printed with clean turquoise and white geometric ocean wave art",
+  "pop-up-stands": "a large curved tension-fabric exhibition pop-up backdrop wall printed with seamless purple to blue abstract gradient and clean geometric emblem under gallery spotlights",
+  "x-stands": "a slim black tripod x-banner display stand standing in a bright sunlit shopping gallery printed with vibrant botanical lemon artwork",
+  "sticker": "a colorful assortment of glossy die-cut vinyl stickers shaped as stylized cacti, palms, stars and geometric gems scattered cleanly on a sleek silver laptop lid",
+  "postcard": "four matte heavy cardstock postcards illustrated with vintage Arabian dhow boats and wind towers arranged cleanly on woven rattan next to a glass cup of tea",
+  "gift-voucher": "an elegant charcoal matte luxury gift card with gold foil border tucked inside a black satin-lined presentation sleeve on neutral stone",
+  "coupon": "three crisp rectangular perforated paper voucher slips in mint, warm peach and lemon yellow with minimalist coffee cup icon on pastel stone background",
+  "magnet": "several bright colorful rounded fridge magnets featuring fruit, coffee cup and geometric house icons arranged neatly on a white refrigerator door",
+  "box": "a rigid luxury matte black magnetic-closure packaging box opened slightly showing crisp black tissue paper and subtle gold geometric emblem on the lid",
+  "paper-bag": "two upright crisp matte white and kraft paper shopping bags with twisted cord handles and minimalist green botanical emblem standing on a bright boutique counter",
+  "product-label": "three amber glass honey and oil jars wrapped with crisp matte cream custom labels featuring minimalist gold bee and leaf illustrations on warm wood",
+  "hang-tag": "thick kraft and matte white apparel hang tags with clean black geometric emblem tied with natural cotton string onto folded indigo denim",
+  "journal": "a linen-bound hardcover notebook in terracotta with debossed geometric sun motif and elastic band on a clean desk beside a ceramic coffee cup",
+  "cap-printing": "three structured cotton twill baseball caps in khaki, navy and off-white featuring colorful printed geometric crest patches on the front panels, studio shelf",
+  "engraving-notebook": "a cognac leather-bound journal with precision laser-engraved mountain ridge line-art on the cover next to a walnut wooden pen on oak",
+  "pillow-cover": "two soft square linen throw cushions printed with abstract terracotta and teal terrazzo patterns resting on a light grey studio sofa",
+  "safety-jacket": "a clean hi-vis neon yellow work vest with silver reflective chest stripes hanging neatly on a wooden coat stand in a bright studio",
+  "uv-printing-bottle": "a matte black insulated stainless steel water bottle with vibrant full-wrap UV-printed tropical monstera leaf graphics resting on pale stone",
+  "print-on-ceramics": "glossy white ceramic dinner plates and mugs printed with crisp cobalt Moroccan geometric tile patterns arranged on a natural oak counter",
+  "engraving-plates": "a polished black acrylic diamond-cut award plaque on a clear glass base featuring fine white laser-etched laurel wreath border in dramatic studio light",
+  "pen-engraving": "two luxury brushed navy and chrome metal rollerball pens in an open velvet presentation box with fine silver laser-etched geometric barrel detail",
+  "name-plate": "a brushed satin brass architectural door nameplate with clean etched border lines mounted on a warm walnut wood office door",
+  "key-chain": "assorted precision-cut leather, brushed metal and clear acrylic keychains engraved with crisp geometric emblems arranged neatly on light slate stone",
+  "custom-flag": "two crisp teardrop feather flags in vibrant cobalt and coral abstract wave fabric flying outdoors cleanly against a clear bright sky",
+  "custom-ribbon": "spools of satin ribbon in burgundy, champagne gold and navy featuring repeated tiny metallic geometric emblem print curled gracefully on white linen",
+  "lanyard": "colorful woven satin and polyester neck lanyards with matte metal lobster clasps arranged in a neat fan on white studio stone",
+  "usb": "a minimalist maple wood and brushed metal USB flash drive engraved with a tiny leaf mark resting cleanly beside an aluminum laptop corner",
+  "corporate-kit": "an open matte black corporate onboarding gift box containing a coordinated navy hardcover notebook, steel bottle, ceramic mug and matte metal pen",
+  "name-badge": "two brushed gold and frosted acrylic magnetic lapel name badges with dark enamel top stripes pinned cleanly on a tailored charcoal blazer lapel",
+  "mug-printing": "two crisp glossy white ceramic coffee mugs with right-side handles printed with colorful hot-air balloon and abstract geometric illustrations on light wood",
+  "notebook-printing": "three A5 custom spiral and hardbound notebooks stacked cleanly featuring vibrant terrazzo, cobalt wave and sage leaf printed covers",
+  "led-sign-board": "an illuminated circular acrylic LED light-box shop sign glowing softly with warm backlit white geometric emblem mounted outside a minimalist dark facade at dusk",
+  "custom-patch": "assorted vibrant merrowed-edge embroidered fabric patches shaped like mountains, waves and geometric shields arranged neatly on dark indigo denim",
+  "abaya-embroidery": "a draped black crepe abaya on a boutique mannequin showing delicate metallic gold botanical thread embroidery along the cuffs and front trim",
+  "embroidery-cap": "a structured navy twill baseball cap with raised 3D white embroidered geometric wave crest resting cleanly on a pale wood block",
+  "embroidery-towel": "a neatly rolled stack of plush white Turkish cotton bath towels displaying crisp navy embroidered geometric border detailing on warm stone",
+  "custom-apron": "a heavy charcoal cotton canvas barista apron with tan leather cross-straps and subtle embroidered coffee emblem hanging cleanly in natural light",
+  "table-cloths": "a fitted royal blue exhibition table cover draped neatly over a rectangular display table with centered crisp white geometric medallion graphic",
+  "table-runner": "a woven natural linen banquet table runner printed with teal and gold geometric mosaic borders across a minimalist oak table",
+  "sports-jersey": "a breathable sublimated football team jersey in vibrant cobalt and yellow geometric diagonal pattern arranged neatly flat on light studio stone",
+  "half-sleeve": "two crisp athletic half-sleeve team polo shirts in forest green and white arranged folded side by side on a clean studio bench",
+  "t-shirt-printing": "a neat folded stack of heavy cotton crew-neck t-shirts in cream, charcoal and mustard topped by one featuring vibrant retro sunset graphic",
+  "wedding-card": "an elegant luxury wedding invitation suite in cream cotton card with gold foil botanical border and burgundy wax seal beside silk ribbon",
+  "offset-printing": "large stacks of freshly printed glossy brochures and booklets on an offset press delivery tray in a clean bright print shop",
+  "digital-printing": "modern digital production printer in a bright print shop with crisp stacked colour postcards featuring abstract geometric covers",
+  "brochures": "three folded A4 brochures standing neatly on a white studio desk printed with architecture photos and teal blocks",
+  "nfc-card": "matte black smart NFC business card tapped against a smartphone edge with subtle blue glow",
+  "bookmark": "three slim cardstock bookmarks with botanical illustrations and silk tassels resting on an open book",
+  "magazine": "glossy editorial magazine lying open on oak coffee table showing vibrant architecture photography",
+  "manual": "wire-o spiral bound product manual lying open showing minimalist technical diagrams on tidy workbench",
+  "diary": "executive dark green leatherette hardcover diary with embossed gold emblem and satin bookmark on walnut",
+  "hoodie-printing": "heavyweight black cotton hoodie laid flat with bold white screen-printed camel line-art emblem",
+  "engraving-greeting-cards": "laser-cut walnut folded greeting card with delicate filigree cutouts upright on oak",
+  "engraving-business-cards": "brushed black and silver metal business cards laser-engraved with geometric emblems on dark slate",
+  "3d-cube-engraving": "crystal optical glass cube trophy with 3D laser-etched geometric falcon inside on lit dark stand",
+  "photo-album": "open lay-flat linen hardcover photo album showing coastal travel photos",
+  "safety-helmet": "clean white industrial hard hat with tiny blue geometric emblem resting on architectural blueprints",
+  "safety-coverall": "navy cotton work coverall with bright silver reflective strips folded neatly on workbench",
+  "cutlery-engraving": "stainless steel fork, knife and spoon on linen napkin with delicate engraved floral handles",
+  "knife-engraving": "stainless chef knife with fine laser-etched geometric pattern on blade on walnut board",
+  "wooden-engraving": "acacia wooden serving board with crisp laser-engraved olive branch artwork on marble",
+  "key-duplication": "freshly milled brass and steel keys on a ring beside a precision key cutting vise",
+  "gift-wrapping": "curated gift boxes wrapped in sage green paper with gold satin ribbons and neat wax seals",
+  "puzzles-printing": "glossy custom printed jigsaw puzzle partially assembled on wood showing coastal illustration",
+  "pen-printing": "five sleek metal click pens in navy, white, emerald, burgundy and black diagonally on white marble",
+  "epoxy-stickers": "macro studio shot of glossy raised 3D clear domed epoxy resin stickers on crisp white",
+  "stencil-stickers": "matte gold vinyl stencil decal film partially lifted on transfer tape beside felt squeegee",
+  "glow-in-the-dark-floor-signs": "photoluminescent pale-green glowing arrow safety floor sticker on dark concrete walkway",
+  "reflective-floor-stickers": "yellow and black diagonal chevron reflective vinyl floor safety strips on warehouse floor",
+  "sign-board": "modern boutique storefront fascia with matte navy aluminium sign board and raised white geometric emblem",
+  "3d-letter-signs": "raised brushed gold 3D geometric shapes with warm LED halo backlighting on white marble lobby wall",
+  "flex-banner-printing": "taut outdoor vinyl flex banner with coral and cobalt geometric wave graphics and brass eyelets",
+  "embroidery-shirts": "crisp folded white cotton polo shirt with navy and gold embroidered geometric crest on chest",
+  "embroidery-hoodie": "heather grey cotton hoodie on hanger showcasing raised satin-stitch orange embroidery on chest",
+  "fashion-embroidery": "macro shot of colorful botanical rose embroidery stitched on indigo denim fabric",
+  "bathrobe": "plush white waffle-weave bathrobe on brass hook in sunlit spa with subtle gold embroidered pocket mark",
+  "screen-printing": "silkscreen printing frame and squeegee laying bright coral ink onto a white cotton tee",
+  "tracksuit-jacket": "tailored navy and red athletic zip tracksuit jacket with white sleeve piping flat on light studio stone",
+  "long-sleeve": "breathable teal athletic long-sleeve performance jersey folded neatly beside running shoes",
+  "sports-shorts": "lightweight black and orange sublimated athletic shorts folded crisply on studio bench",
+  "crop-top": "minimal lilac athletic crop top neatly folded on clean neutral studio surface",
+  "food-truck-branding": "mint-green and cream street food truck wrapped in bold illustrated coffee and wave vinyl graphics in bright daylight",
+  "fleet-lettering-and-decals": "crisp white commercial cargo van parked cleanly in a bright modern courtyard featuring bold orange and navy abstract geometric stripe vinyl decals along the side panel",
+  "reflective-vehicle-graphics": "rear angle of white utility van at twilight showing glowing prismatic orange and yellow safety chevron vinyl graphics",
 };
 
-async function generateImage(prompt) {
-  const form = new FormData();
-  form.append("prompt", prompt);
-  form.append("width", "768");
-  form.append("height", "768");
+async function generateImage(prompt, fallbackPrompt) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const form = new FormData();
+    form.append("prompt", attempt === 0 ? prompt : fallbackPrompt);
+    form.append("width", "768");
+    form.append("height", "768");
 
-  const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/ai/run/${MODEL}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${AI_TOKEN}` },
-    body: form,
-  });
+    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/ai/run/${MODEL}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${AI_TOKEN}` },
+      body: form,
+    });
 
-  if (!res.ok) {
+    if (res.ok) {
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      let rawBytes;
+      if (ct.includes("application/json")) {
+        const j = await res.json();
+        if (!j?.result?.image) throw new Error("Empty JSON image from Cloudflare AI");
+        rawBytes = Buffer.from(j.result.image, "base64");
+      } else {
+        rawBytes = Buffer.from(await res.arrayBuffer());
+      }
+      return sharp(rawBytes).resize(800, 800, { fit: "inside" }).webp({ quality: 84 }).toBuffer();
+    }
+
     const txt = await res.text().catch(() => "");
+    if (res.status === 400 && /3030|flagged/i.test(txt) && attempt === 0) continue;
     throw new Error(`AI ${res.status}: ${txt.slice(0, 200)}`);
   }
-
-  const ct = (res.headers.get("content-type") || "").toLowerCase();
-  let rawBytes;
-  if (ct.includes("application/json")) {
-    const j = await res.json();
-    if (!j?.result?.image) throw new Error("Empty JSON image from Cloudflare AI");
-    rawBytes = Buffer.from(j.result.image, "base64");
-  } else {
-    rawBytes = Buffer.from(await res.arrayBuffer());
-  }
-
-  return sharp(rawBytes).resize(800, 800, { fit: "inside" }).webp({ quality: 84 }).toBuffer();
 }
 
 async function uploadMedia(slug, webpBuf) {
   const key = `ai/${slug}.webp`;
   const res = await fetch(`${API_URL}/internal/media/${key}`, {
     method: "PUT",
-    headers: {
-      "x-api-secret": API_SECRET,
-      "Content-Type": "image/webp",
-    },
+    headers: { "x-api-secret": API_SECRET, "Content-Type": "image/webp" },
     body: webpBuf,
   });
   if (!res.ok) throw new Error(`Upload failed ${res.status}: ${await res.text()}`);
   return key;
 }
 
-async function attachToDb(slug, key) {
+async function attachToDb(slug, key, replaceSeed) {
+  const stmt = replaceSeed
+    ? { sql: "UPDATE products SET image_keys = ? WHERE slug = ?", params: [JSON.stringify([key]), slug] }
+    : { sql: "UPDATE products SET image_keys = ? WHERE slug = ? AND (image_keys = '[]' OR image_keys IS NULL OR image_keys = '')", params: [JSON.stringify([key]), slug] };
   const res = await fetch(`${API_URL}/internal/seed-batch`, {
     method: "POST",
-    headers: {
-      "x-api-secret": API_SECRET,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      statements: [
-        {
-          sql: "UPDATE products SET image_keys = ? WHERE slug = ? AND (image_keys = '[]' OR image_keys IS NULL OR image_keys = '')",
-          params: [JSON.stringify([key]), slug],
-        },
-      ],
-    }),
+    headers: { "x-api-secret": API_SECRET, "Content-Type": "application/json" },
+    body: JSON.stringify({ statements: [stmt] }),
   });
   if (!res.ok) throw new Error(`DB patch failed ${res.status}: ${await res.text()}`);
 }
 
 async function main() {
+  const replaceSeed = process.argv.includes("--replace-seed");
+  const parentsOnly = process.argv.includes("--parents-only");
   const cat = await fetch(`${API_URL}/public/catalog`).then((r) => r.json());
+
+  const wants = (x) => !x.image || (replaceSeed && String(x.image).includes("/media/seed/"));
   const todo = [
-    ...cat.types.filter((t) => !t.image).map((t) => ({ slug: t.id, name: t.name })),
-    ...cat.products.filter((p) => !p.image).map((p) => ({ slug: p.id, name: p.name })),
+    ...cat.products.filter(wants).map((p) => ({ slug: p.id, name: p.name, category: p.categoryName, range: null })),
+    ...(parentsOnly ? [] : cat.types.filter(wants).map((t) => ({ slug: t.id, name: t.name, category: t.group, range: t.range }))),
   ];
 
-  console.log(`Missing images found: ${todo.length}`);
+  console.log(`Target items (${replaceSeed ? "missing + seed/*" : "missing only"}${parentsOnly ? ", parents only" : ""}): ${todo.length}`);
   if (!todo.length) return;
 
   let ok = 0;
@@ -187,12 +212,16 @@ async function main() {
       const i = idx++;
       if (i >= todo.length) return;
       const item = todo[i];
-      const scene = CUSTOM_SCENES[item.slug] || `clean studio display of ${item.name.toLowerCase()} custom printed and finished for Dubai commercial branding`;
+      const rangeCtx = item.range ? ` (${item.range.replace(/-/g, " ")})` : "";
+      const scene =
+        CUSTOM_SCENES[item.slug] ||
+        `minimal clean studio tabletop photograph of ${item.name.toLowerCase()}${rangeCtx} custom printed for commercial branding, soft pastel studio surface, subtle geometric abstract artwork`;
       const prompt = `${STYLE} Subject: ${scene}.`;
+      const fallbackPrompt = `${STYLE} Subject: clean studio photograph of ${item.name.toLowerCase()} arranged neatly on a light stone tabletop with minimalist abstract color accents.`;
       try {
-        const webp = await generateImage(prompt);
+        const webp = await generateImage(prompt, fallbackPrompt);
         const key = await uploadMedia(item.slug, webp);
-        await attachToDb(item.slug, key);
+        await attachToDb(item.slug, key, replaceSeed);
         ok++;
         console.log(`[${ok}/${todo.length}] OK ${item.slug} -> ${key} (${webp.byteLength}B)`);
       } catch (err) {
@@ -207,8 +236,8 @@ async function main() {
     }
   }
 
-  await Promise.all([worker(), worker()]);
-  console.log(`Done. generated=${ok}, failed=${failed}, quotaHit=${quotaHit}`);
+  await Promise.all([worker(), worker(), worker()]);
+  console.log(`Done. generated=${ok}, failed=${failed}, remaining=${todo.length - ok}, quotaHit=${quotaHit}`);
 }
 
 main().catch((err) => {
