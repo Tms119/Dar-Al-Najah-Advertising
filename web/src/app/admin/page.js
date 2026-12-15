@@ -1,11 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useQuery } from 'convex/react';
-import { api } from '@convex/_generated/api';
+import { useEffect, useState } from 'react';
+import { adminFetch } from '@/lib/adminClient';
 
 export default function AdminHome() {
-  const o = useQuery(api.admin.overview);
+  const [o, setO] = useState(undefined);
+  useEffect(() => {
+    let alive = true;
+    adminFetch('overview').then((data) => { if (alive) setO(data); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   return (
     <>

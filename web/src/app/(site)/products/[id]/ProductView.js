@@ -18,7 +18,7 @@ export default function ProductView({ result }) {
         <div className="container empty">
           <h1 className="display sm">This product is no longer available</h1>
           <p className="muted">It may have been updated or removed.</p>
-          <Link href="/products" className="btn btn-ink">Browse all products</Link>
+          <Link href="/products" prefetch={false} className="btn btn-ink">Browse all products</Link>
         </div>
       </div>
     );
@@ -40,8 +40,8 @@ export default function ProductView({ result }) {
       <div className="container">
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link><span>/</span>
-          <Link href={`/products?cat=${p.category}`}>{p.categoryName}</Link><span>/</span>
-          {p.parent && <><Link href={`/products/${p.parent.slug}`}>{p.parent.name}</Link><span>/</span></>}
+          <Link href={`/products?cat=${p.category}`} prefetch={false}>{p.categoryName}</Link><span>/</span>
+          {p.parent && <><Link href={`/products/${p.parent.slug}`} prefetch={false}>{p.parent.name}</Link><span>/</span></>}
           <span>{p.name}</span>
         </nav>
 

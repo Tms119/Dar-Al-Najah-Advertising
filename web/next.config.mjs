@@ -5,14 +5,18 @@ const isDev = process.env.NODE_ENV !== 'production';
 // `admin` additionally lets the invoice PDF engine load its WebAssembly
 // (data: URL) and run in a background worker (blob: URL). The public site
 // keeps the stricter policy.
+const mediaOrigin = process.env.NEXT_PUBLIC_MEDIA_URL
+  ? (() => { try { return new URL(process.env.NEXT_PUBLIC_MEDIA_URL).origin; } catch { return ''; } })()
+  : '';
+
 const buildCsp = ({ admin }) => [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${admin ? " 'wasm-unsafe-eval'" : ''}${isDev ? " 'unsafe-eval'" : ''} https://vercel.live https://va.vercel-scripts.com`,
   ...(admin ? ["worker-src 'self' blob:"] : []),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.convex.cloud https://*.convex.site https://vercel.com https://vercel.live",
+  `img-src 'self' data: blob: https://*.workers.dev${mediaOrigin ? ` ${mediaOrigin}` : ''} https://vercel.com https://vercel.live`,
   "font-src 'self' data: https://vercel.live",
-  `connect-src 'self'${admin ? ' data: blob:' : ''} https://va.vercel-scripts.com https://*.convex.cloud wss://*.convex.cloud https://*.convex.site https://vercel.live wss://ws-us3.pusher.com`,
+  `connect-src 'self'${admin ? ' data: blob:' : ''} https://va.vercel-scripts.com https://vercel.live wss://ws-us3.pusher.com`,
   "frame-src https://vercel.live https://www.google.com", // Google Maps embed in the footer
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -32,18 +36,13 @@ const commonHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ['sharp'],
   // Metadata always goes in the <head> (no streaming), so every crawler, AI
   // answer engines and link previews included, reads titles and descriptions.
   htmlLimitedBots: /.*/,
   images: {
-    // Route Convex storage photos through /api/img/[id] (cached publicly on Vercel
-    // Edge CDN as sized WebP) so Vercel Image Optimization transformations = 0
-    // and repeat visitors never hit Convex File Bandwidth.
-    loader: 'custom',
-    loaderFile: './src/lib/imageLoader.js',
-    deviceSizes: [480, 960, 1440],
-    imageSizes: [96, 256],
+    // Product & mockup media live pre-sized on Cloudflare R2 behind Cloudflare
+    // Edge Cache, avoiding Vercel Image Optimization transformations cleanly.
+    unoptimized: true,
   },
   async headers() {
     return [

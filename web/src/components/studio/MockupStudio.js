@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useAction, useQuery } from 'convex/react';
-import { api } from '@convex/_generated/api';
 import { DownloadIcon } from '@/components/icons';
 import { waLink } from '@/data/site';
 import { saveFile } from '@/lib/download';
@@ -88,10 +86,8 @@ const Seg = ({ value, options, onChange, label }) => (
 );
 
 /** The studio itself. `token` is this device's session key, `pass` its status
-    from mockups.session ({ label, used, limit, remaining }). */
-export default function MockupStudio({ token, pass }) {
-  const gallery = useQuery(api.mockups.passMockups, { token });
-  const generate = useAction(api.mockups.generate);
+    from /api/studio/session ({ label, used, limit, remaining }). */
+export default function MockupStudio({ token, pass, gallery = [], onRefresh }) {
 
   const [object, setObject] = useState(null);
   const [objectText, setObjectText] = useState('');
@@ -131,16 +127,21 @@ export default function MockupStudio({ token, pass }) {
     if (!ready) return;
     setError(null); setBusy(true); setElapsed(0);
     try {
-      const r = await generate({
-        token,
-        objectImage: object?.bytes ?? null,
-        objectImageType: object?.type ?? '',
-        objectText: object ? '' : objectText,
-        logoImage: logo?.bytes ?? null,
-        logoImageType: logo?.type ?? '',
-        text, placement, style, aspect, extra,
-      });
+      const form = new FormData();
+      form.append('token', token);
+      if (object) form.append('objectImage', new Blob([object.bytes], { type: object.type }), object.name || 'object.jpg');
+      else form.append('objectText', objectText);
+      if (logo) form.append('logoImage', new Blob([logo.bytes], { type: logo.type }), logo.name || 'logo.png');
+      form.append('text', text);
+      form.append('placement', placement);
+      form.append('style', style);
+      form.append('aspect', aspect);
+      form.append('extra', extra);
+      const res = await fetch('/api/studio/generate', { method: 'POST', body: form });
+      const r = await res.json().catch(() => ({}));
+      if (!res.ok || !r.url) throw new Error(r.error || 'Could not create mockup.');
       setResult({ ...r, aspect });
+      onRefresh?.();
     } catch (e) {
       setError(errorMessage(e));
     } finally { setBusy(false); }

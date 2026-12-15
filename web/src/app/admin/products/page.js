@@ -2,37 +2,36 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useConvex, useMutation } from 'convex/react';
-import { api } from '@convex/_generated/api';
 import Mock from '@/components/Mock';
 import Toggle from '@/components/admin/Toggle';
-import { thumbUrl } from '@/lib/imageLoader';
+import { adminFetch } from '@/lib/adminClient';
+import { errorMessage } from '@/lib/errors';
 
 export default function AdminProducts() {
-  const convex = useConvex();
   const [products, setProducts] = useState(undefined);
   const [refreshing, setRefreshing] = useState(false);
-  const setActive = useMutation(api.admin.setProductActive);
-  const setFeatured = useMutation(api.admin.setProductFeatured);
-  const remove = useMutation(api.admin.deleteProduct);
+  const [error, setError] = useState(null);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('all');
   const [status, setStatus] = useState('all');
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
+    setError(null);
     try {
-      setProducts(await convex.query(api.admin.listProducts, {}));
+      setProducts(await adminFetch('products'));
+    } catch (e) {
+      setError(errorMessage(e));
     } finally {
       setRefreshing(false);
     }
-  }, [convex]);
+  }, []);
 
   useEffect(() => {
     let alive = true;
-    convex.query(api.admin.listProducts, {}).then((rows) => { if (alive) setProducts(rows); }).catch(() => {});
+    adminFetch('products').then((rows) => { if (alive) setProducts(rows); }).catch((e) => { if (alive) setError(errorMessage(e)); });
     return () => { alive = false; };
-  }, [convex]);
+  }, []);
 
   const cats = useMemo(() => {
     const m = new Map();
@@ -47,27 +46,36 @@ export default function AdminProducts() {
     .sort((a, b) => a.categoryName.localeCompare(b.categoryName) || a.name.localeCompare(b.name)), [products, q, cat, status]);
 
   const onToggleActive = async (p, next) => {
+    setError(null);
     setProducts((cur) => cur?.map((x) => (x._id === p._id ? { ...x, isActive: next } : x)));
     try {
-      await setActive({ id: p._id, isActive: next });
-    } catch {
+      await adminFetch(`products/${p._id}/active`, { method: 'PATCH', body: { value: next } });
+    } catch (e) {
       setProducts((cur) => cur?.map((x) => (x._id === p._id ? { ...x, isActive: p.isActive } : x)));
+      setError(errorMessage(e, `Could not update Live status for "${p.name}".`));
     }
   };
 
   const onToggleFeatured = async (p, next) => {
+    setError(null);
     setProducts((cur) => cur?.map((x) => (x._id === p._id ? { ...x, isFeatured: next } : x)));
     try {
-      await setFeatured({ id: p._id, isFeatured: next });
-    } catch {
+      await adminFetch(`products/${p._id}/featured`, { method: 'PATCH', body: { value: next } });
+    } catch (e) {
       setProducts((cur) => cur?.map((x) => (x._id === p._id ? { ...x, isFeatured: p.isFeatured } : x)));
+      setError(errorMessage(e, `Could not update Featured status for "${p.name}".`));
     }
   };
 
   const onDelete = async (p) => {
     if (!window.confirm(`Permanently delete "${p.name}"? This removes it from every menu and deletes its photos. This can't be undone.\n\nTip: switch it off instead if you might want it back.`)) return;
-    await remove({ id: p._id });
-    setProducts((cur) => cur?.filter((x) => x._id !== p._id));
+    setError(null);
+    try {
+      await adminFetch(`products/${p._id}`, { method: 'DELETE' });
+      setProducts((cur) => cur?.filter((x) => x._id !== p._id));
+    } catch (e) {
+      setError(errorMessage(e));
+    }
   };
 
   return (
@@ -96,6 +104,7 @@ export default function AdminProducts() {
         </select>
         <span className="a-muted a-small">{products ? `${list.length} of ${products.length}` : ''}</span>
       </div>
+      {error && <p className="a-error" role="alert">{error}</p>}
 
       <div className="a-card a-table-wrap">
         {products === undefined ? <p className="a-muted">Loading…</p> : (
@@ -110,7 +119,7 @@ export default function AdminProducts() {
                     <Link href={`/admin/products/${p._id}`} className="a-prod">
                       <span className="a-thumb">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        {p.image ? <img src={thumbUrl(p.image, 96)} alt="" loading="lazy" /> : <Mock shape={p.mockupShape} color={p.color} />}
+                        {p.image ? <img src={p.image} alt="" loading="lazy" /> : <Mock shape={p.mockupShape} color={p.color} />}
                       </span>
                       <span><b>{p.name}</b><small className="a-muted">/{p.slug}</small></span>
                     </Link>

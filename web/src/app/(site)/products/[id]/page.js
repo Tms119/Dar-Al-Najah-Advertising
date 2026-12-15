@@ -1,8 +1,19 @@
 import { notFound, redirect } from 'next/navigation';
-import { getProduct } from '@/lib/catalogCache';
+import { getCatalog, getProduct } from '@/lib/catalogCache';
 import ProductView from './ProductView';
 import { categoryHref } from '@/data/site';
 import { JsonLd, breadcrumbSchema, serviceSchema } from '@/lib/structuredData';
+
+export const revalidate = 86400;
+
+export async function generateStaticParams() {
+  try {
+    const { products } = await getCatalog();
+    return products.map((p) => ({ id: p.id }));
+  } catch {
+    return [];
+  }
+}
 
 // generateMetadata and the page share one cached Convex read
 const loadProduct = async (slug) => ({ result: await getProduct(slug) });

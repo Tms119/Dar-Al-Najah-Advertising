@@ -77,9 +77,9 @@ export default function Footer() {
                 <h3><i className="dot" style={{ background: c.color }} />{c.short}</h3>
                 <ul>
                   {c.groups.flatMap((g) => g.items).slice(0, 6).map((it) => (
-                    <li key={it.slug}><Link href={`/products/${it.slug}`}>{it.name}</Link></li>
+                    <li key={it.slug}><Link href={`/products/${it.slug}`} prefetch={false}>{it.name}</Link></li>
                   ))}
-                  <li><Link href={categoryHref(c.id)} className="more">All {c.count} →</Link></li>
+                  <li><Link href={categoryHref(c.id)} prefetch={false} className="more">All {c.count} →</Link></li>
                 </ul>
               </div>
             ))}
@@ -87,7 +87,7 @@ export default function Footer() {
               <h3>Company</h3>
               <ul>
                 <li><Link href="/">Home</Link></li>
-                <li><Link href="/products">All products</Link></li>
+                <li><Link href="/products" prefetch={false}>All products</Link></li>
                 <li><Link href="/exhibitions">Exhibitions</Link></li>
                 <li><Link href="/contact">Contact</Link></li>
                 <li><a href={waLink('Hi! I have a question.')} target="_blank" rel="noopener noreferrer">WhatsApp support</a></li>

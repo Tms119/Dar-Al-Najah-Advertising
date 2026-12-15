@@ -32,10 +32,10 @@ export function ServicesStack() {
           <p>{c.tagline}</p>
           <div className="stack-chips">
             {sample.map((it) => (
-              <Link key={it.slug} href={`/products/${it.slug}`} className="chip chip-white">{it.name}</Link>
+              <Link key={it.slug} href={`/products/${it.slug}`} prefetch={false} className="chip chip-white">{it.name}</Link>
             ))}
           </div>
-          <Link href={categoryHref(c.id)} className="btn btn-ink">
+          <Link href={categoryHref(c.id)} prefetch={false} className="btn btn-ink">
             Explore {c.short.toLowerCase()} <span className="btn-arrow">→</span>
           </Link>
         </div>
@@ -106,7 +106,7 @@ export function Bestsellers() {
             <span className="eyebrow">Featured range</span>
             <h2 className="display">Explore our <span className="hl">products</span></h2>
           </div>
-          <Link href="/products" className="btn btn-ghost">See all {products.length} products <span className="btn-arrow">→</span></Link>
+          <Link href="/products" prefetch={false} className="btn btn-ghost">See all {products.length} products <span className="btn-arrow">→</span></Link>
         </div>
         <ScrollRow className="p-slider" aria-label="Featured products">
           {list.map((p, i) => <ProductCard key={p.id} p={p} i={i} eager={i < 4} />)}

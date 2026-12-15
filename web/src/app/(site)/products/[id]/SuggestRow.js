@@ -17,7 +17,7 @@ export default function SuggestRow({ title, eyebrow, items, color, shape, more }
       </div>
       <ScrollRow className="sg-row">
         {items.map((x) => (
-          <Link key={x.slug} href={`/products/${x.slug}`} className="sg-card">
+          <Link key={x.slug} href={`/products/${x.slug}`} prefetch={false} className="sg-card">
             <span className="sg-media">
               {x.image
                 ? <Photo src={x.image} alt="" fill sizes="(max-width: 640px) 60vw, 260px" className="sg-img" />
@@ -28,7 +28,7 @@ export default function SuggestRow({ title, eyebrow, items, color, shape, more }
           </Link>
         ))}
         {more && (
-          <Link href={more.href} className="sg-card sg-all">
+          <Link href={more.href} prefetch={false} className="sg-card sg-all">
             <span className="sg-all-in">{more.label} <b aria-hidden="true">→</b></span>
           </Link>
         )}

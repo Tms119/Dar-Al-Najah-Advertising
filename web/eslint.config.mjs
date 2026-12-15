@@ -8,5 +8,5 @@ export default defineConfig([
       'no-unused-vars': ['error', { args: 'after-used', ignoreRestSiblings: true, varsIgnorePattern: '^_' }],
     },
   },
-  globalIgnores(['.next/**', 'node_modules/**', 'convex/_generated/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', 'node_modules/**', 'convex/**', 'next-env.d.ts']),
 ]);

@@ -3,12 +3,10 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { useConvex, useMutation } from 'convex/react';
-import { api } from '@convex/_generated/api';
 import Mock from '@/components/Mock';
 import SpecEditor from '@/components/admin/SpecEditor';
+import { adminFetch } from '@/lib/adminClient';
 import { errorMessage } from '@/lib/errors';
-import { thumbUrl } from '@/lib/imageLoader';
 
 function summarizeProduct(specs, features, variants) {
   const cleanCount = (rows) => rows.filter((r) => r.label.trim() && r.values.some((v) => v.trim())).length;
@@ -21,7 +19,6 @@ function summarizeProduct(specs, features, variants) {
 }
 
 function ProductSpecPanel({ product, onSaved }) {
-  const saveSpecs = useMutation(api.admin.saveProductSpecs);
   const [specs, setSpecs] = useState(() => product.specs ?? []);
   const [features, setFeatures] = useState(() => product.features ?? []);
   const [variants, setVariants] = useState(() => product.variants ?? []);
@@ -45,11 +42,13 @@ function ProductSpecPanel({ product, onSaved }) {
         specs: v.specs,
         features: v.features,
       }));
-      await saveSpecs({
-        id: product._id,
-        specs,
-        features,
-        variantSpecs,
+      await adminFetch(`products/${product._id}/specs`, {
+        method: 'PATCH',
+        body: {
+          specs,
+          features,
+          variantSpecs,
+        },
       });
       setDirty(false);
       setSavedAt(Date.now());
@@ -98,7 +97,6 @@ function ProductSpecPanel({ product, onSaved }) {
 }
 
 function AdminSpecificationsInner() {
-  const convex = useConvex();
   const searchParams = useSearchParams();
   const initialSlugOrId = searchParams.get('product') ?? '';
   const [products, setProducts] = useState(undefined);
@@ -115,17 +113,17 @@ function AdminSpecificationsInner() {
     setRefreshing(true);
     try {
       setProductCache({});
-      setProducts(await convex.query(api.admin.listProducts, {}));
+      setProducts(await adminFetch('products'));
     } finally {
       setRefreshing(false);
     }
-  }, [convex]);
+  }, []);
 
   useEffect(() => {
     let alive = true;
-    convex.query(api.admin.listProducts, {}).then((rows) => { if (alive) setProducts(rows); }).catch(() => {});
+    adminFetch('products').then((rows) => { if (alive) setProducts(rows); }).catch(() => {});
     return () => { alive = false; };
-  }, [convex]);
+  }, []);
 
   const cats = useMemo(() => {
     const m = new Map();
@@ -156,11 +154,11 @@ function AdminSpecificationsInner() {
   useEffect(() => {
     if (!activeId || activeId in productCache) return;
     let alive = true;
-    convex.query(api.admin.getProduct, { id: activeId }).then((doc) => {
+    adminFetch(`products/${activeId}`).then((doc) => {
       if (alive) setProductCache((c) => ({ ...c, [activeId]: doc }));
     }).catch(() => {});
     return () => { alive = false; };
-  }, [convex, activeId, productCache]);
+  }, [activeId, productCache]);
 
   const selected = !activeId ? null : productCache[activeId];
 
@@ -216,7 +214,7 @@ function AdminSpecificationsInner() {
                       >
                         <span className="a-thumb">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          {p.image ? <img src={thumbUrl(p.image, 96)} alt="" loading="lazy" /> : <Mock shape={p.mockupShape} color={p.color} />}
+                          {p.image ? <img src={p.image} alt="" loading="lazy" /> : <Mock shape={p.mockupShape} color={p.color} />}
                         </span>
                         <span className="a-spec-pick-body">
                           <b>{p.name}</b>

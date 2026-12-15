@@ -1,30 +1,33 @@
 import { unstable_cache } from 'next/cache';
-import { fetchQuery } from 'convex/nextjs';
-import { api } from '@convex/_generated/api';
 
-/* Public catalogue reads, cached on the server. Every visitor used to fetch
-   the catalogue from Convex twice (once to render the page, once over a live
-   connection in the browser), which used most of the Convex data allowance.
-   Now Convex is asked at most once per REFRESH per page, the result is shared
-   by all visitors and kept across deployments, and browsers get it inside
-   the page. Admin edits show on the site within REFRESH seconds. */
-const REFRESH = 600;
+/* Public catalogue reads cached on the Vercel server for 24h and invalidated
+   on demand via revalidateTag('catalog') whenever Admin edits products,
+   categories, groups, or specs. This keeps 5,000+ visitors/day near zero DB calls. */
+const REFRESH = 86400;
 const opts = { revalidate: REFRESH, tags: ['catalog'] };
 
+async function fetchPublic(path) {
+  const base = (process.env.CF_API_URL || '').replace(/\/$/, '');
+  if (!base) throw new Error('CF_API_URL is not configured');
+  const res = await fetch(`${base}${path}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`Catalog API ${res.status} on ${path}`);
+  return res.json();
+}
+
 export const getCatalog = unstable_cache(
-  async () => fetchQuery(api.catalog.getCatalog, {}),
-  ['catalog-v2'],
+  async () => fetchPublic('/public/catalog'),
+  ['catalog-v3'],
   opts,
 );
 
 export const getProduct = unstable_cache(
-  async (slug) => fetchQuery(api.catalog.getProduct, { slug }),
-  ['product-v2'],
+  async (slug) => fetchPublic(`/public/product/${encodeURIComponent(slug)}`),
+  ['product-v3'],
   opts,
 );
 
 export const getCategoryPage = unstable_cache(
-  async (slug) => fetchQuery(api.catalog.getCategoryPage, { slug }),
-  ['category-page-v2'],
+  async (slug) => fetchPublic(`/public/category/${encodeURIComponent(slug)}`),
+  ['category-page-v3'],
   opts,
 );

@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "daralnajah-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-15",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "daralnajah-catalog",
+      "database_id": "a314fd60-fc6e-4cc1-a542-c641f5dc08ff"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "daralnajah-media"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  }
+}

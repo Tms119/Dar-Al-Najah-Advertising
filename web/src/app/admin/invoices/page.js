@@ -1,9 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { useConvex, useMutation, useQuery } from 'convex/react';
-import { api } from '@convex/_generated/api';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { adminFetch } from '@/lib/adminClient';
 import { aed, fmtDate, todayMs, STATUS_LABEL } from '@/lib/invoice';
 import { buildInvoicePdf, waLinkFor } from '@/components/admin/downloadInvoice';
 import { DownloadIcon } from '@/components/icons';
@@ -42,10 +41,18 @@ export default function AdminInvoices() {
   const [showSettings, setShowSettings] = useState(false);
   const [busy, setBusy] = useState(null); // `${id}:${action}`
   const [msg, setMsg] = useState(null);
-  const all = useQuery(api.invoices.list, { status: null });
-  const settings = useQuery(api.invoices.getSettings);
-  const convex = useConvex();
-  const setInvoiceStatus = useMutation(api.invoices.setStatus);
+  const [all, setAll] = useState(undefined);
+  const [settings, setSettings] = useState(undefined);
+
+  const reload = useCallback(() => {
+    adminFetch('invoices').then(setAll).catch(() => {});
+    adminFetch('invoices/settings').then(setSettings).catch(() => {});
+  }, []);
+
+  useEffect(() => { reload(); }, [reload]);
+
+  const setInvoiceStatus = ({ id, status: nextStatus }) =>
+    adminFetch(`invoices/${id}/status`, { method: 'PATCH', body: { status: nextStatus } }).then(reload);
 
   const today = todayMs();
   const isLate = (i) => i.status === 'issued' && i.dueDate != null && i.dueDate < today;
@@ -89,7 +96,7 @@ export default function AdminInvoices() {
 
   /* ---------- quick actions ---------- */
   const fullInvoice = async (id) => {
-    const inv = await convex.query(api.invoices.get, { id });
+    const inv = await adminFetch(`invoices/${id}`);
     if (!inv) throw new Error('Invoice not found');
     return inv;
   };
@@ -142,7 +149,7 @@ export default function AdminInvoices() {
         </div>
       </header>
 
-      {showSettings && <SettingsForm settings={settings} onDone={() => setShowSettings(false)} />}
+      {showSettings && <SettingsForm settings={settings} onDone={() => { setShowSettings(false); reload(); }} />}
 
       {customer ? (
         <div className="a-card inv-cust">
@@ -273,7 +280,6 @@ export default function AdminInvoices() {
 }
 
 function SettingsForm({ settings, onDone }) {
-  const save = useMutation(api.invoices.saveSettings);
   const [f, setF] = useState(null);
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -285,7 +291,7 @@ function SettingsForm({ settings, onDone }) {
     e.preventDefault(); setErr(null); setBusy(true);
     try {
       const { _id, _creationTime, ...rest } = v;
-      await save({ ...rest, defaultDueDays: Number(rest.defaultDueDays) });
+      await adminFetch('invoices/settings', { method: 'PUT', body: { ...rest, defaultDueDays: Number(rest.defaultDueDays) } });
       onDone();
     } catch (e2) { setErr(errorMessage(e2, 'Could not save.')); } finally { setBusy(false); }
   };

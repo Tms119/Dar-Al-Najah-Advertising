@@ -70,7 +70,7 @@ export default function RangeListing({ p, range, pairs }) {
           </div>
         ))}
       </section>
-      <p className="range-back"><Link href={`/products?cat=${p.category}`}>← All {p.categoryName}</Link></p>
+      <p className="range-back"><Link href={`/products?cat=${p.category}`} prefetch={false}>← All {p.categoryName}</Link></p>
     </div>
   );
 }

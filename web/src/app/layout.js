@@ -7,7 +7,6 @@ import { Suspense } from 'react';
 import { Bricolage_Grotesque, Inter_Tight } from 'next/font/google';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Analytics } from '@vercel/analytics/next';
-import { ConvexAuthNextjsServerProvider } from '@/lib/convexAuth';
 import IntroLoader from '@/components/IntroLoader';
 import { SITE_URL } from '@/data/site';
 import './globals.css';
@@ -64,7 +63,7 @@ export default function RootLayout({ children }) {
         <IntroLoader word={WORD} />
 
         <Suspense>
-          <ConvexAuthNextjsServerProvider>{children}</ConvexAuthNextjsServerProvider>
+          {children}
         </Suspense>
         <SpeedInsights />
         <Analytics />

@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useConvex, useMutation } from 'convex/react';
-import { api } from '@convex/_generated/api';
+import { adminFetch } from '@/lib/adminClient';
 import InvoicePreview from './InvoicePreview';
 import { buildInvoicePdf, waLinkFor } from './downloadInvoice';
 import { WhatsAppIcon } from '@/components/icons';
@@ -19,10 +18,6 @@ const blankLine = () => ({ key: k(), productId: null, description: '', details: 
 
 export default function InvoiceEditor({ invoice, settings }) {
   const router = useRouter();
-  const convex = useConvex();
-  const save = useMutation(api.invoices.save);
-  const setStatus = useMutation(api.invoices.setStatus);
-  const remove = useMutation(api.invoices.remove);
   const [products, setProducts] = useState(undefined);
 
   const [f, setF] = useState(() => {
@@ -53,9 +48,9 @@ export default function InvoiceEditor({ invoice, settings }) {
   useEffect(() => {
     if (!picker || products !== undefined) return;
     let alive = true;
-    convex.query(api.invoices.productPicker, {}).then((rows) => { if (alive) setProducts(rows); }).catch(() => {});
+    adminFetch('invoices/picker').then((rows) => { if (alive) setProducts(rows); }).catch(() => {});
     return () => { alive = false; };
-  }, [convex, picker, products]);
+  }, [picker, products]);
 
   const locked = f.status === 'void';
   const set = (patch) => { setF((x) => ({ ...x, ...patch })); setDirty(true); setNotice(null); };
@@ -78,18 +73,21 @@ export default function InvoiceEditor({ invoice, settings }) {
   };
 
   const persist = async (status) => {
-    const r = await save({
-      id: saved?.id ?? null,
-      status,
-      issueDate: f.issueDate,
-      dueDate: f.dueDate,
-      customer: f.customer,
-      items: f.items.map(({ productId, description, quantity, unitPrice }) => ({
-        productId, description, details: '', quantity: Number(quantity), unitPrice: Number(unitPrice),
-      })),
-      discount: Number(f.discount) || 0,
-      vatRate: Number(f.vatRate),
-      notes: f.notes,
+    const r = await adminFetch('invoices', {
+      method: 'POST',
+      body: {
+        id: saved?.id ?? null,
+        status,
+        issueDate: f.issueDate,
+        dueDate: f.dueDate,
+        customer: f.customer,
+        items: f.items.map(({ productId, description, quantity, unitPrice }) => ({
+          productId, description, details: '', quantity: Number(quantity), unitPrice: Number(unitPrice),
+        })),
+        discount: Number(f.discount) || 0,
+        vatRate: Number(f.vatRate),
+        notes: f.notes,
+      },
     });
     setSaved(r);
     setDirty(false);
@@ -140,13 +138,13 @@ export default function InvoiceEditor({ invoice, settings }) {
   const onStatus = async (status) => {
     if (status === 'void' && !window.confirm('Void this invoice? It stays in your records but can no longer be edited.')) return;
     setError(null);
-    try { await setStatus({ id: saved.id, status }); setF((x) => ({ ...x, status })); setNotice(`Marked as ${STATUS_LABEL[status].toLowerCase()}.`); }
+    try { await adminFetch(`invoices/${saved.id}/status`, { method: 'PATCH', body: { status } }); setF((x) => ({ ...x, status })); setNotice(`Marked as ${STATUS_LABEL[status].toLowerCase()}.`); }
     catch (e) { setError(errorMessage(e)); }
   };
 
   const onDelete = async () => {
     if (!window.confirm("Delete this draft? This can't be undone.")) return;
-    try { await remove({ id: saved.id }); router.push('/admin/invoices'); } catch (e) { setError(errorMessage(e)); }
+    try { await adminFetch(`invoices/${saved.id}`, { method: 'DELETE' }); router.push('/admin/invoices'); } catch (e) { setError(errorMessage(e)); }
   };
 
   return (

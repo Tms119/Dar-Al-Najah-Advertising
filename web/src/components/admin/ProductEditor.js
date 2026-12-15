@@ -3,28 +3,23 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useConvex, useMutation } from 'convex/react';
-import { api } from '@convex/_generated/api';
 import Mock, { SHAPES } from '@/components/Mock';
 import SpecEditor from './SpecEditor';
 import Toggle from './Toggle';
+import { adminFetch } from '@/lib/adminClient';
 import { errorMessage } from '@/lib/errors';
-import { thumbUrl } from '@/lib/imageLoader';
 import { slugify } from '@/lib/slugify';
-import { MAX_UPLOAD_MB as MAX_MB, checkImageFile, uploadToStorage } from '@/lib/upload';
+import { MAX_UPLOAD_MB as MAX_MB, checkImageFile, uploadToMedia } from '@/lib/upload';
 
 export default function ProductEditor({ product, structure }) {
   const router = useRouter();
-  const convex = useConvex();
-  const save = useMutation(api.admin.saveProduct);
-  const genUploadUrl = useMutation(api.admin.generateUploadUrl);
   const [ranges, setRanges] = useState([]);
 
   useEffect(() => {
     let alive = true;
-    convex.query(api.admin.ranges, {}).then((r) => { if (alive) setRanges(r); }).catch(() => {});
+    adminFetch('ranges').then((r) => { if (alive) setRanges(r); }).catch(() => {});
     return () => { alive = false; };
-  }, [convex]);
+  }, []);
 
   const [f, setF] = useState(() => ({
     name: product?.name ?? '',
@@ -64,8 +59,8 @@ export default function ProductEditor({ product, structure }) {
     setUploading(true);
     try {
       for (const file of list) {
-        const storageId = await uploadToStorage(genUploadUrl, file);
-        setImages((im) => [...im, { id: storageId, url: URL.createObjectURL(file) }]);
+        const mediaKey = await uploadToMedia(file);
+        setImages((im) => [...im, { id: mediaKey, url: URL.createObjectURL(file) }]);
       }
     } catch {
       setError('An image failed to upload. Please try again.');
@@ -95,25 +90,28 @@ export default function ProductEditor({ product, structure }) {
     if (!f.parentId && !f.primaryGroupId) { setError('Choose at least one menu group, or the range this is a type of, so the product appears on the site.'); return; }
     setSaving(true);
     try {
-      await save({
-        id: product?._id ?? null,
-        slug: f.slug,
-        name: f.name,
-        description: f.description,
-        badge: f.badge.trim() ? f.badge : null,
-        mockupShape: f.mockupShape,
-        imageIds: images.map((im) => im.id),
-        isFeatured: f.isFeatured,
-        isActive: f.isActive,
-        groupIds: f.parentId ? [] : f.groupIds,
-        primaryGroupId: f.parentId ? null : f.primaryGroupId,
-        parentId: f.parentId || null,
-        rangeGroup: f.rangeGroup,
-        specs,
-        features,
-        ...(variants.length
-          ? { variantSpecs: variants.map((v, index) => ({ index, specs: v.specs, features: v.features })) }
-          : {}),
+      await adminFetch('products', {
+        method: 'POST',
+        body: {
+          id: product?._id ?? null,
+          slug: f.slug,
+          name: f.name,
+          description: f.description,
+          badge: f.badge.trim() ? f.badge : null,
+          mockupShape: f.mockupShape,
+          imageIds: images.map((im) => im.id),
+          isFeatured: f.isFeatured,
+          isActive: f.isActive,
+          groupIds: f.parentId ? [] : f.groupIds,
+          primaryGroupId: f.parentId ? null : f.primaryGroupId,
+          parentId: f.parentId || null,
+          rangeGroup: f.rangeGroup,
+          specs,
+          features,
+          ...(variants.length
+            ? { variantSpecs: variants.map((v, index) => ({ index, specs: v.specs, features: v.features })) }
+            : {}),
+        },
       });
       router.push('/admin/products');
     } catch (err) {
@@ -130,7 +128,7 @@ export default function ProductEditor({ product, structure }) {
           <h1>{product ? f.name || 'Edit product' : 'New product'}</h1>
         </div>
         <div className="a-head-actions">
-          <label className="a-inline"><Toggle checked={f.isActive} onChange={(v) => set('isActive', v)} label="Live on website" /> Live</label>
+          <div className="a-inline"><Toggle checked={f.isActive} onChange={(v) => set('isActive', v)} label="Live on website" /> Live</div>
           <button className="a-btn a-btn-primary" disabled={saving || uploading}>{saving ? 'Saving…' : 'Save product'}</button>
         </div>
       </header>
@@ -151,7 +149,7 @@ export default function ProductEditor({ product, structure }) {
             </label>
             <div className="a-row3">
               <label className="a-field"><span>Badge (optional)</span><input className="a-input" maxLength={20} value={f.badge} onChange={(e) => set('badge', e.target.value)} placeholder="Bestseller" /></label>
-              <label className="a-field a-inline-field"><span>Featured on home page</span><Toggle checked={f.isFeatured} onChange={(v) => set('isFeatured', v)} label="Featured" /></label>
+              <div className="a-field a-inline-field"><span>Featured on home page</span><Toggle checked={f.isFeatured} onChange={(v) => set('isFeatured', v)} label="Featured" /></div>
             </div>
           </section>
 
@@ -177,7 +175,7 @@ export default function ProductEditor({ product, structure }) {
               {images.map((im, i) => (
                 <div key={im.id} className="a-image">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={thumbUrl(im.url, 256)} alt="" />
+                  <img src={im.url} alt="" />
                   <div className="a-image-bar">
                     <button type="button" onClick={() => moveImage(i, -1)} disabled={i === 0} aria-label="Move left">←</button>
                     <button type="button" onClick={() => moveImage(i, 1)} disabled={i === images.length - 1} aria-label="Move right">→</button>

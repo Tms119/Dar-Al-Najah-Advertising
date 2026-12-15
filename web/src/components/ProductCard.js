@@ -6,7 +6,7 @@ import Mock from './Mock';
    it loads first and skips the scroll-in animation (shows straight away). */
 export default function ProductCard({ p, i = 0, eager = false }) {
   return (
-    <Link href={`/products/${p.id}`} className="p-card" data-reveal={eager ? undefined : true} style={{ '--d': `${(i % 4) * 70}ms`, '--c': p.color, '--t': p.tint }}>
+    <Link href={`/products/${p.id}`} prefetch={false} className="p-card" data-reveal={eager ? undefined : true} style={{ '--d': `${(i % 4) * 70}ms`, '--c': p.color, '--t': p.tint }}>
       <div className={`p-card-media ${p.image ? 'has-photo' : ''}`}>
         {p.badge && <span className="p-badge">{p.badge}</span>}
         {p.image ? (

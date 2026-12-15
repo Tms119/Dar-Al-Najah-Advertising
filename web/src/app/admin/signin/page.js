@@ -2,40 +2,13 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSignInWithUsernamePassword } from '@convex-dev/auth/methods/username-password/react';
-import { api } from '@convex/_generated/api';
 import Logo from '@/components/Logo';
-
-function triesLeftNote(n) {
-  if (n === 1) return ' One more wrong try locks sign-in for 5 minutes.';
-  if (n > 1) return ` ${n} tries left before sign-in is locked.`;
-  return '';
-}
-
-function describe(userError) {
-  switch (userError.error) {
-    // same message for unknown user and wrong password: don't reveal which usernames exist
-    case 'USER_NOT_FOUND':
-    case 'INVALID_CREDENTIALS': return 'Incorrect username or password.' + triesLeftNote(userError.triesLeft);
-    case 'RATE_LIMITED': {
-      const s = Math.ceil(userError.retryAfterMs / 1000);
-      return `Too many wrong attempts. Try again in ${s < 60 ? `${s} seconds` : `${Math.ceil(s / 60)} minute${s > 60 ? 's' : ''}`}.`;
-    }
-    case 'PASSWORD_TOO_SHORT':
-    case 'PASSWORD_TOO_LONG':
-    case 'PASSWORD_HAS_SURROUNDING_WHITESPACE': return 'Incorrect username or password.';
-    case 'OTHER_ERROR':
-      console.error('Sign-in failed:', userError.cause);
-      return 'Something went wrong. Please try again.';
-    default: return 'Sign in failed. Please try again.';
-  }
-}
 
 export default function AdminSignIn() {
   const router = useRouter();
-  const { signIn, pending } = useSignInWithUsernamePassword(api.auth);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
   const usernameRef = useRef(null);
 
@@ -43,13 +16,29 @@ export default function AdminSignIn() {
     e.preventDefault();
     if (pending) return;
     setError(null);
-    const result = await signIn({ username: username.trim().toLowerCase(), password });
-    if (result.status === 'complete') { router.replace('/admin'); router.refresh(); return; }
-    setError(describe(result.userError));
-    // clear both fields after every failed try, ready to type again
-    setUsername('');
-    setPassword('');
-    requestAnimationFrame(() => usernameRef.current?.focus());
+    setPending(true);
+    try {
+      const res = await fetch('/api/auth/signin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username.trim().toLowerCase(), password }),
+        credentials: 'same-origin',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        router.replace('/admin');
+        router.refresh();
+        return;
+      }
+      setError(data.error || 'Incorrect username or password.');
+      setUsername('');
+      setPassword('');
+      requestAnimationFrame(() => usernameRef.current?.focus());
+    } catch {
+      setError('Something went wrong. Please try again.');
+    } finally {
+      setPending(false);
+    }
   };
 
   return (

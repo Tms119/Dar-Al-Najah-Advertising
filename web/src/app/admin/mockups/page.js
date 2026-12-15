@@ -1,26 +1,31 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
-import { api } from '@convex/_generated/api';
+import { useCallback, useEffect, useState } from 'react';
 import Toggle from '@/components/admin/Toggle';
 import { DownloadIcon } from '@/components/icons';
+import { adminFetch } from '@/lib/adminClient';
 import { saveFile } from '@/lib/download';
 import { errorMessage } from '@/lib/errors';
-import { thumbUrl } from '@/lib/imageLoader';
 
 /* Admin side of the Mockup Studio: issue access passes (3 generations each)
    and see everything customers have generated. The studio itself is the
    standalone site at /studio. */
 export default function StudioAccess() {
-  const status = useQuery(api.mockups.status);
-  const passes = useQuery(api.mockups.listPasses);
-  const gallery = useQuery(api.mockups.list);
-  const createPass = useMutation(api.mockups.createPass);
-  const setActive = useMutation(api.mockups.setPassActive);
-  const resetPass = useMutation(api.mockups.resetPass);
-  const deletePass = useMutation(api.mockups.deletePass);
-  const removeMockup = useMutation(api.mockups.remove);
+  const [data, setData] = useState(undefined);
+  const reload = useCallback(() => {
+    adminFetch('mockups').then(setData).catch(() => {});
+  }, []);
+  useEffect(() => { reload(); }, [reload]);
+
+  const status = data ? { connected: data.connected } : undefined;
+  const passes = data?.passes;
+  const gallery = data?.gallery;
+
+  const createPass = ({ label }) => adminFetch('mockups/passes', { method: 'POST', body: { label } });
+  const setActive = ({ id, isActive }) => adminFetch(`mockups/passes/${id}/active`, { method: 'PATCH', body: { isActive } });
+  const resetPass = ({ id }) => adminFetch(`mockups/passes/${id}/reset`, { method: 'POST' });
+  const deletePass = ({ id }) => adminFetch(`mockups/passes/${id}`, { method: 'DELETE' });
+  const removeMockup = ({ id }) => adminFetch(`mockups/${id}`, { method: 'DELETE' });
 
   const [label, setLabel] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,7 +37,7 @@ export default function StudioAccess() {
   useEffect(() => { setStudioHome(`${window.location.origin}/studio`); }, []); // eslint-disable-line react-hooks/set-state-in-effect -- browser-only value
 
   const studioUrl = (code) => `${window.location.origin}/studio?code=${encodeURIComponent(code)}`;
-  const run = async (fn) => { setMsg(null); try { await fn(); } catch (e) { setMsg({ err: true, text: errorMessage(e) }); } };
+  const run = async (fn) => { setMsg(null); try { await fn(); reload(); } catch (e) { setMsg({ err: true, text: errorMessage(e) }); } };
 
   const onCreate = (e) => {
     e.preventDefault();
@@ -80,7 +85,7 @@ export default function StudioAccess() {
       {status && !status.connected && (
         <div className="a-card mk-setup">
           <b>The image service isn&apos;t connected yet.</b>
-          <p className="a-muted a-small">Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in the Convex dashboard (Settings, Environment variables).</p>
+          <p className="a-muted a-small">Enable the Workers AI binding (`AI`) on `daralnajah-api` in Cloudflare.</p>
         </div>
       )}
 
@@ -128,7 +133,7 @@ export default function StudioAccess() {
             {gallery.map((m) => (
               <figure key={m._id} className="mk-tile">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {m.url && <img src={thumbUrl(m.url, 480)} alt={`Mockup: ${m.objectLabel}`} loading="lazy" />}
+                {m.url && <img src={m.url} alt={`Mockup: ${m.objectLabel}`} loading="lazy" />}
                 <figcaption>
                   <span>{m.passLabel}<small>{m.text || (m.hadLogo ? 'Logo' : '')} · {m.objectLabel}</small></span>
                   <span className="mk-tile-actions">

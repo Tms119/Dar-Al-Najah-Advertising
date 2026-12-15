@@ -133,7 +133,7 @@ export default function ExhibitionsView() {
             <a className="btn btn-ink btn-wa" href={waAbout("Hi Dar Al Najah! I'm planning an exhibition stand.", '/exhibitions')} target="_blank" rel="noopener noreferrer">
               <WhatsAppIcon size={18} /> Ask on WhatsApp
             </a>
-            <Link href="/products?cat=printing" className="btn btn-ghost">Roll-ups & banners <span className="btn-arrow">→</span></Link>
+            <Link href="/products?cat=printing" prefetch={false} className="btn btn-ghost">Roll-ups & banners <span className="btn-arrow">→</span></Link>
           </div>
         </section>
       </div>

@@ -3,9 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useConvex, useQuery } from 'convex/react';
-import { useAuthActions } from '@convex-dev/auth/react';
-import { api } from '@convex/_generated/api';
+import { adminFetch } from '@/lib/adminClient';
 import Logo from '@/components/Logo';
 
 /* Simple consistent line icons (24px grid, 1.8 stroke) */
@@ -51,17 +49,21 @@ export default function AdminShell({ children }) {
 }
 
 function Guarded({ pathname, children }) {
-  const me = useQuery(api.users.me);
-  const convex = useConvex();
+  const [me, setMe] = useState(undefined);
   const [counts, setCounts] = useState(null);
   const prevPath = useRef(pathname);
-  const { signOut } = useAuthActions();
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    let alive = true;
+    adminFetch('me').then((u) => { if (alive) setMe(u); }).catch(() => { if (alive) setMe(null); });
+    return () => { alive = false; };
+  }, []);
+
   const loadCounts = useCallback(() => {
-    convex.query(api.admin.badgeCounts, {}).then(setCounts).catch(() => {});
-  }, [convex]);
+    adminFetch('badges').then(setCounts).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!me?.isAdmin) return;
@@ -81,7 +83,11 @@ function Guarded({ pathname, children }) {
     return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); };
   }, [open]);
 
-  const doSignOut = async () => { await signOut(); router.replace('/admin/signin'); router.refresh(); };
+  const doSignOut = async () => {
+    await fetch('/api/auth/signout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+    router.replace('/admin/signin');
+    router.refresh();
+  };
 
   if (me === undefined) return <div className="a-loading">Loading…</div>;
   if (me === null) {

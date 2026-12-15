@@ -98,7 +98,7 @@ export default function Hero() {
         </p>
 
         <div className="hero-actions">
-          <Link href="/products" className="btn btn-ink">Browse products <span className="btn-arrow">→</span></Link>
+          <Link href="/products" prefetch={false} className="btn btn-ink">Browse products <span className="btn-arrow">→</span></Link>
           <a href={waLink('Hi Dar Al Najah! I would like to discuss a print job.')} target="_blank" rel="noopener noreferrer" className="btn btn-ghost"><WhatsAppIcon size={18} /> Chat on WhatsApp</a>
         </div>
       </div>

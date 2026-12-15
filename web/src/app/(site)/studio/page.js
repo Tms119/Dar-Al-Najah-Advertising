@@ -1,8 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
-import { api } from '@convex/_generated/api';
+import { useCallback, useEffect, useState } from 'react';
 import MockupStudio from '@/components/studio/MockupStudio';
 import { WhatsAppIcon } from '@/components/icons';
 import { waLink } from '@/data/site';
@@ -21,16 +19,36 @@ async function signIn(code) {
     body: JSON.stringify({ code }),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.token) throw new Error(data.error || 'Something went wrong. Please try again.');
-  return data.token;
+  if (data.ok && data.token) return data.token;
+  if (data.reason === 'limited') {
+    const mins = Math.max(1, Math.ceil((data.retryAfterMs || 60000) / 60000));
+    throw new Error(`Too many tries. Please wait ${mins} min and try again.`);
+  }
+  if (data.reason === 'invalid') throw new Error('That access code is not recognised or has expired.');
+  throw new Error(data.error || 'Something went wrong. Please try again.');
 }
 
 export default function StudioPage() {
   const [token, setToken] = useState(null); // null until the saved session has been read
+  const [sessionData, setSessionData] = useState(undefined);
   const [entry, setEntry] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const endSession = useMutation(api.mockups.endSession);
+
+  const loadSession = useCallback(async (t) => {
+    if (!t) { setSessionData({ pass: null, mockups: [] }); return; }
+    try {
+      const res = await fetch('/api/studio/session', { headers: { 'x-studio-token': t } });
+      const data = await res.json();
+      if (data.pass === null) {
+        save('');
+        setToken('');
+      }
+      setSessionData(data);
+    } catch {
+      setSessionData({ pass: null, mockups: [] });
+    }
+  }, []);
 
   const start = async (code) => {
     setBusy(true); setError(null);
@@ -47,12 +65,26 @@ export default function StudioPage() {
     if (fromUrl) start(fromUrl);
   }, []);
 
-  const pass = useQuery(api.mockups.session, token ? { token } : 'skip');
+  useEffect(() => {
+    if (!token) return;
+    let alive = true;
+    fetch('/api/studio/session', { headers: { 'x-studio-token': token } })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!alive) return;
+        if (data.pass === null) { save(''); setToken(''); }
+        setSessionData(data);
+      })
+      .catch(() => { if (alive) setSessionData({ pass: null, mockups: [] }); });
+    return () => { alive = false; };
+  }, [token]);
 
-  // forget a session that has ended (pass switched off, deleted or expired)
-  useEffect(() => { if (pass === null) { save(''); setToken(''); } }, [pass]); // eslint-disable-line react-hooks/set-state-in-effect -- syncs with server state
+  const pass = token ? sessionData?.pass : null;
 
-  const signOut = () => { if (token) endSession({ token }).catch(() => {}); save(''); setToken(''); setEntry(''); setError(null); };
+  const signOut = () => {
+    if (token) fetch('/api/studio/session', { method: 'DELETE', headers: { 'x-studio-token': token } }).catch(() => {});
+    save(''); setToken(''); setSessionData({ pass: null, mockups: [] }); setEntry(''); setError(null);
+  };
   const onSubmit = (e) => { e.preventDefault(); if (entry.trim()) start(entry.trim()); };
 
   const signedIn = token && pass;
@@ -72,7 +104,7 @@ export default function StudioPage() {
               <span>Signed in as <b>{pass.label}</b></span>
               <button className="a-btn a-btn-sm" onClick={signOut}>Sign out</button>
             </div>
-            <MockupStudio token={token} pass={pass} />
+            <MockupStudio token={token} pass={pass} gallery={sessionData?.mockups ?? []} onRefresh={() => loadSession(token)} />
           </>
         ) : (
           <form className="a-card st-gate" onSubmit={onSubmit}>

@@ -17,7 +17,7 @@ import { useTabsRow } from '@/lib/useTabsRow';
 function LabelCard({ p, i, color, tint, eager = false }) {
   return (
     <article className="p-card wl-card" data-reveal style={{ '--d': `${(i % 3) * 70}ms`, '--c': color, '--t': tint }}>
-      <Link href={`/products/${p.slug}`} className={`p-card-media ${p.image ? 'has-photo' : ''}`}>
+      <Link href={`/products/${p.slug}`} prefetch={false} className={`p-card-media ${p.image ? 'has-photo' : ''}`}>
         {p.badge && <span className="p-badge">{p.badge}</span>}
         {p.image ? (
           <Photo src={p.image} alt={p.name} fill eager={eager} sizes="(max-width: 640px) 100vw, (max-width: 1180px) 50vw, 33vw" className="p-photo" />
@@ -27,7 +27,7 @@ function LabelCard({ p, i, color, tint, eager = false }) {
         <span className="p-cta">View <b>↗</b></span>
       </Link>
       <div className="p-card-body">
-        <h3><Link href={`/products/${p.slug}`}>{p.name}</Link></h3>
+        <h3><Link href={`/products/${p.slug}`} prefetch={false}>{p.name}</Link></h3>
         <p className="wl-desc">{p.desc}</p>
         <a className="wl-ask" href={waAbout(`Hi Dar Al Najah! I'm interested in ${p.name}.`, `/products/${p.slug}`)} target="_blank" rel="noopener noreferrer">
           <WhatsAppIcon size={15} /> Ask on WhatsApp
@@ -80,9 +80,9 @@ export default function WovenLabelsView({ page }) {
 
         <div className="cat-toolbar">
           <nav className="tabs" aria-label="Categories" ref={tabsRef}>
-            <Link href="/products" className="tab">All <span>{products.length}</span></Link>
+            <Link href="/products" prefetch={false} className="tab">All <span>{products.length}</span></Link>
             {categories.map((c) => (
-              <Link key={c.id} href={categoryHref(c.id)} className={`tab ${c.id === page.slug ? 'is-active' : ''}`} aria-current={c.id === page.slug ? 'page' : undefined} style={{ '--c': c.color }}>
+              <Link key={c.id} href={categoryHref(c.id)} prefetch={false} className={`tab ${c.id === page.slug ? 'is-active' : ''}`} aria-current={c.id === page.slug ? 'page' : undefined} style={{ '--c': c.color }}>
                 <i className="dot" style={{ background: c.color }} />{c.short}
                 <span>{countByCat(c.id)}</span>
               </Link>

@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
-import { api } from '@convex/_generated/api';
+import { useCallback, useEffect, useState } from 'react';
+import { adminFetch } from '@/lib/adminClient';
 import { errorMessage as errText } from '@/lib/errors';
 
 function genPassword() {
@@ -12,10 +11,11 @@ function genPassword() {
 }
 
 export default function AdminTeam() {
-  const team = useQuery(api.team.list);
-  const create = useMutation(api.team.create);
-  const remove = useMutation(api.team.remove);
-  const changePassword = useMutation(api.auth.changePassword);
+  const [team, setTeam] = useState(undefined);
+  const reload = useCallback(() => {
+    adminFetch('team').then(setTeam).catch(() => {});
+  }, []);
+  useEffect(() => { reload(); }, [reload]);
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -31,9 +31,10 @@ export default function AdminTeam() {
     e.preventDefault();
     setErr(null); setMsg(null); setBusy(true);
     try {
-      await create({ username, password });
+      await adminFetch('team', { method: 'POST', body: { username, password } });
       setMsg(`Account "${username.trim().toLowerCase()}" created. Share the username and password with them privately. They can change the password after signing in.`);
       setUsername(''); setPassword('');
+      reload();
     } catch (e2) { setErr(errText(e2)); } finally { setBusy(false); }
   };
 
@@ -41,15 +42,9 @@ export default function AdminTeam() {
     e.preventDefault();
     setPwMsg(null);
     try {
-      const r = await changePassword({ currentPassword: cur, newPassword: next, signOutOtherSessions: true });
-      if (r.success) { setPwMsg({ ok: true, text: 'Password changed. Other sessions were signed out.' }); setCur(''); setNext(''); return; }
-      const e2 = r.userError;
-      setPwMsg({ ok: false, text:
-        e2.error === 'INVALID_CREDENTIALS' ? 'Current password is incorrect.'
-        : e2.error === 'PASSWORD_TOO_SHORT' ? `New password must be at least ${e2.minimumLength} characters.`
-        : e2.error === 'PASSWORD_TOO_COMMON' ? 'That password is too common.'
-        : e2.error === 'RATE_LIMITED' ? 'Too many attempts. Wait a moment and try again.'
-        : 'Could not change password.' });
+      await adminFetch('/api/auth/change-password', { method: 'POST', body: { currentPassword: cur, newPassword: next } });
+      setPwMsg({ ok: true, text: 'Password changed.' });
+      setCur(''); setNext('');
     } catch (e3) { setPwMsg({ ok: false, text: errText(e3) }); }
   };
 
@@ -78,7 +73,7 @@ export default function AdminTeam() {
                       </div>
                     </div>
                     {!m.isMe && (
-                      <button className="a-btn a-btn-sm a-btn-danger" onClick={() => window.confirm(`Remove "${m.username}"? They will lose access immediately.`) && remove({ userId: m._id }).catch((e2) => setErr(errText(e2)))}>
+                      <button className="a-btn a-btn-sm a-btn-danger" onClick={() => window.confirm(`Remove "${m.username}"? They will lose access immediately.`) && adminFetch(`team/${m._id}`, { method: 'DELETE' }).then(reload).catch((e2) => setErr(errText(e2)))}>
                         Remove
                       </button>
                     )}

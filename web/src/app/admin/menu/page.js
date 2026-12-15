@@ -1,14 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
-import { api } from '@convex/_generated/api';
+import { useCallback, useEffect, useState } from 'react';
 import Mock, { SHAPES } from '@/components/Mock';
 import Toggle from '@/components/admin/Toggle';
+import { adminFetch } from '@/lib/adminClient';
 import { errorMessage as errText } from '@/lib/errors';
-import { thumbUrl } from '@/lib/imageLoader';
 import { slugify } from '@/lib/slugify';
-import { checkImageFile, uploadToStorage } from '@/lib/upload';
+import { checkImageFile, uploadToMedia } from '@/lib/upload';
 
 /** The editable fields of a category, as saveCategory expects them. */
 const catFields = (c) => ({ id: c._id, slug: c.slug, name: c.name, shortName: c.shortName, tagline: c.tagline, color: c.color, tint: c.tint, heroShape: c.heroShape, imageId: c.imageId ?? null, isActive: c.isActive });
@@ -16,18 +14,20 @@ const catFields = (c) => ({ id: c._id, slug: c.slug, name: c.name, shortName: c.
 const blankCat = { id: null, slug: '', name: '', shortName: '', tagline: '', color: '#2B3BFF', tint: '#E6E8FF', heroShape: 'card', imageId: null, imageUrl: null, isActive: true };
 
 export default function AdminMenu() {
-  const structure = useQuery(api.admin.structure);
-  const saveCategory = useMutation(api.admin.saveCategory);
-  const moveCategory = useMutation(api.admin.moveCategory);
-  const deleteCategory = useMutation(api.admin.deleteCategory);
-  const saveGroup = useMutation(api.admin.saveGroup);
-  const moveGroup = useMutation(api.admin.moveGroup);
-  const deleteGroup = useMutation(api.admin.deleteGroup);
+  const [structure, setStructure] = useState(undefined);
   const [editing, setEditing] = useState(null); // category form state
   const [openGroup, setOpenGroup] = useState(null);
   const [error, setError] = useState(null);
 
-  const run = async (fn) => { setError(null); try { await fn(); } catch (e) { setError(errText(e)); } };
+  const reload = useCallback(() => {
+    adminFetch('structure').then(setStructure).catch((e) => setError(errText(e)));
+  }, []);
+  useEffect(() => { reload(); }, [reload]);
+
+  const run = async (fn) => {
+    setError(null);
+    try { await fn(); reload(); } catch (e) { setError(errText(e)); }
+  };
 
   if (structure === undefined) return <p className="a-muted">Loading…</p>;
 
@@ -46,7 +46,7 @@ export default function AdminMenu() {
         <CategoryForm
           value={editing}
           onCancel={() => setEditing(null)}
-          onSave={({ imageUrl, ...v }) => run(async () => { await saveCategory(v); setEditing(null); })}
+          onSave={({ imageUrl, ...v }) => run(async () => { await adminFetch('categories', { method: 'POST', body: v }); setEditing(null); })}
         />
       )}
 
@@ -55,18 +55,18 @@ export default function AdminMenu() {
           <div className="a-cat-head">
             <span className="a-cat-swatch" style={{ background: c.tint }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {c.imageUrl ? <img src={thumbUrl(c.imageUrl, 96)} alt="" /> : <Mock shape={c.heroShape} color={c.color} />}
+              {c.imageUrl ? <img src={c.imageUrl} alt="" /> : <Mock shape={c.heroShape} color={c.color} />}
             </span>
             <div className="a-cat-title">
               <h2>{c.name}</h2>
               <span className="a-muted a-small">/{c.slug} · {c.groups.reduce((a, g) => a + g.productCount, 0)} placements</span>
             </div>
             <div className="a-actions">
-              <label className="a-inline a-small"><Toggle checked={c.isActive} onChange={(v) => run(() => saveCategory({ ...catFields(c), isActive: v }))} label={`Show ${c.name}`} /> Live</label>
-              <button className="a-btn a-btn-sm a-btn-ghost" disabled={ci === 0} onClick={() => run(() => moveCategory({ id: c._id, direction: 'up' }))} aria-label="Move up">↑</button>
-              <button className="a-btn a-btn-sm a-btn-ghost" disabled={ci === structure.length - 1} onClick={() => run(() => moveCategory({ id: c._id, direction: 'down' }))} aria-label="Move down">↓</button>
+              <div className="a-inline a-small"><Toggle checked={c.isActive} onChange={(v) => run(() => adminFetch('categories', { method: 'POST', body: { ...catFields(c), isActive: v } }))} label={`Show ${c.name}`} /> Live</div>
+              <button className="a-btn a-btn-sm a-btn-ghost" disabled={ci === 0} onClick={() => run(() => adminFetch(`categories/${c._id}/move`, { method: 'POST', body: { direction: 'up' } }))} aria-label="Move up">↑</button>
+              <button className="a-btn a-btn-sm a-btn-ghost" disabled={ci === structure.length - 1} onClick={() => run(() => adminFetch(`categories/${c._id}/move`, { method: 'POST', body: { direction: 'down' } }))} aria-label="Move down">↓</button>
               <button className="a-btn a-btn-sm" onClick={() => setEditing({ ...catFields(c), imageUrl: c.imageUrl })}>Edit</button>
-              <button className="a-btn a-btn-sm a-btn-danger" onClick={() => window.confirm(`Delete category "${c.name}"?`) && run(() => deleteCategory({ id: c._id }))} aria-label="Delete category">✕</button>
+              <button className="a-btn a-btn-sm a-btn-danger" onClick={() => window.confirm(`Delete category "${c.name}"?`) && run(() => adminFetch(`categories/${c._id}`, { method: 'DELETE' }))} aria-label="Delete category">✕</button>
             </div>
           </div>
 
@@ -78,17 +78,17 @@ export default function AdminMenu() {
                     <span className={`a-caret ${openGroup === g._id ? 'is-open' : ''}`}>▸</span>{g.name} <span className="a-muted a-small">({g.productCount})</span>
                   </button>
                   <div className="a-actions">
-                    <button className="a-btn a-btn-sm a-btn-ghost" disabled={gi === 0} onClick={() => run(() => moveGroup({ id: g._id, direction: 'up' }))} aria-label="Move up">↑</button>
-                    <button className="a-btn a-btn-sm a-btn-ghost" disabled={gi === c.groups.length - 1} onClick={() => run(() => moveGroup({ id: g._id, direction: 'down' }))} aria-label="Move down">↓</button>
-                    <button className="a-btn a-btn-sm" onClick={() => { const name = window.prompt('Group name', g.name); if (name) run(() => saveGroup({ id: g._id, categoryId: c._id, name })); }}>Rename</button>
-                    <button className="a-btn a-btn-sm a-btn-danger" onClick={() => window.confirm(`Delete group "${g.name}"?`) && run(() => deleteGroup({ id: g._id }))} aria-label="Delete group">✕</button>
+                    <button className="a-btn a-btn-sm a-btn-ghost" disabled={gi === 0} onClick={() => run(() => adminFetch(`groups/${g._id}/move`, { method: 'POST', body: { direction: 'up' } }))} aria-label="Move up">↑</button>
+                    <button className="a-btn a-btn-sm a-btn-ghost" disabled={gi === c.groups.length - 1} onClick={() => run(() => adminFetch(`groups/${g._id}/move`, { method: 'POST', body: { direction: 'down' } }))} aria-label="Move down">↓</button>
+                    <button className="a-btn a-btn-sm" onClick={() => { const name = window.prompt('Group name', g.name); if (name) run(() => adminFetch('groups', { method: 'POST', body: { id: g._id, categoryId: c._id, name } })); }}>Rename</button>
+                    <button className="a-btn a-btn-sm a-btn-danger" onClick={() => window.confirm(`Delete group "${g.name}"?`) && run(() => adminFetch(`groups/${g._id}`, { method: 'DELETE' }))} aria-label="Delete group">✕</button>
                   </div>
                 </div>
                 {openGroup === g._id && <GroupProducts groupId={g._id} onError={setError} />}
               </li>
             ))}
           </ul>
-          <button className="a-link" onClick={() => { const name = window.prompt(`New group in ${c.name}`); if (name) run(() => saveGroup({ id: null, categoryId: c._id, name })); }}>+ Add group</button>
+          <button className="a-link" onClick={() => { const name = window.prompt(`New group in ${c.name}`); if (name) run(() => adminFetch('groups', { method: 'POST', body: { id: null, categoryId: c._id, name } })); }}>+ Add group</button>
         </section>
       ))}
     </>
@@ -96,8 +96,12 @@ export default function AdminMenu() {
 }
 
 function GroupProducts({ groupId, onError }) {
-  const items = useQuery(api.admin.groupProducts, { groupId });
-  const move = useMutation(api.admin.moveProductInGroup);
+  const [items, setItems] = useState(undefined);
+  const reload = useCallback(() => {
+    adminFetch(`groups/${groupId}/products`).then(setItems).catch((e) => onError(errText(e)));
+  }, [groupId, onError]);
+  useEffect(() => { reload(); }, [reload]);
+  const move = ({ linkId, direction }) => adminFetch(`group-links/${linkId}/move`, { method: 'POST', body: { direction } }).then(reload);
   if (items === undefined) return <p className="a-muted a-small a-indent">Loading…</p>;
   if (!items.length) return <p className="a-muted a-small a-indent">No products yet. Assign them from a product&apos;s editor.</p>;
   return (
@@ -117,7 +121,6 @@ function GroupProducts({ groupId, onError }) {
 
 function CategoryForm({ value, onSave, onCancel }) {
   const [v, setV] = useState(value);
-  const genUploadUrl = useMutation(api.admin.generateUploadUrl);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const upload = async (file) => {
@@ -126,8 +129,8 @@ function CategoryForm({ value, onSave, onCancel }) {
     if (invalid) return setErr(invalid);
     setErr(null); setBusy(true);
     try {
-      const storageId = await uploadToStorage(genUploadUrl, file);
-      setV((s) => ({ ...s, imageId: storageId, imageUrl: URL.createObjectURL(file) }));
+      const mediaKey = await uploadToMedia(file);
+      setV((s) => ({ ...s, imageId: mediaKey, imageUrl: URL.createObjectURL(file) }));
     } catch { setErr('Upload failed. Please try again.'); } finally { setBusy(false); }
   };
   const set = (k, x) => setV((s) => ({ ...s, [k]: x }));

@@ -2,9 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useConvexAuth, useQuery } from 'convex/react';
-import { api } from '@convex/_generated/api';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { categoryHref, waAbout, waLink } from '@/data/site';
 import { findSimilarItems, hydrateSearchItems, searchItems } from '@/lib/productSearch';
 import { WhatsAppIcon } from './icons';
@@ -24,7 +22,7 @@ function DesktopResultList({ items, onPick }) {
     <ul>
       {items.map((it) => (
         <li key={it.id}>
-          <Link href={`/products/${it.id}`} onClick={onPick}>
+          <Link href={`/products/${it.id}`} prefetch={false} onClick={onPick}>
             <span className="h-res-img">
               {it.image ? <Photo src={it.image} alt="" fill sizes="96px" className="m-tile-photo" /> : <Mock shape={it.shape} color={it.color} />}
             </span>
@@ -40,7 +38,7 @@ function MobileTileGrid({ items }) {
   return (
     <div className="m-tiles">
       {items.map((it) => (
-        <Link key={it.id} href={`/products/${it.id}`} className="m-tile" style={{ '--c': it.color }}>
+        <Link key={it.id} href={`/products/${it.id}`} prefetch={false} className="m-tile" style={{ '--c': it.color }}>
           <span className="m-tile-img">
             {it.image
               ? <Photo src={it.image} alt="" fill sizes="110px" className="m-tile-photo" />
@@ -73,11 +71,13 @@ export default function Header() {
   const currentCat = searchParams.get('cat');
   const routeKey = `${pathname}?${searchParams.toString()}`;
 
-  // Signed-in staff get a Dashboard button. Visitors who aren't signed in
-  // never trigger the check, so this costs customers nothing.
-  const { isAuthenticated } = useConvexAuth();
-  const me = useQuery(api.users.me, isAuthenticated ? {} : 'skip');
-  const isStaff = me?.isAdmin === true;
+  // Signed-in staff get a Dashboard pill via lightweight client cookie flag,
+  // costing public visitors zero auth or database calls.
+  const isStaff = useSyncExternalStore(
+    () => () => {},
+    () => document.cookie.split('; ').includes('dan_staff=1'),
+    () => false,
+  );
 
   // close menus on navigation (reset during render, not in an effect: no extra paint)
   const [shownRoute, setShownRoute] = useState(routeKey);
@@ -162,13 +162,13 @@ export default function Header() {
             const href = categoryHref(c.id);
             const here = href.startsWith('/products?') ? pathname === '/products' && currentCat === c.id : pathname.startsWith(href);
             return (
-              <Link key={c.id} className={`pill ${here ? 'is-active' : ''}`} href={href} aria-current={here ? 'page' : undefined} onMouseEnter={() => { cancelClose(); setMega(null); }}>
+              <Link key={c.id} className={`pill ${here ? 'is-active' : ''}`} href={href} prefetch={false} aria-current={here ? 'page' : undefined} onMouseEnter={() => { cancelClose(); setMega(null); }}>
                 <i className="dot" style={{ background: c.color }} />{c.short}
               </Link>
             );
           })}
           <Link className={`pill ${pathname.startsWith('/exhibitions') ? 'is-active' : ''}`} href="/exhibitions" aria-current={pathname.startsWith('/exhibitions') ? 'page' : undefined} onMouseEnter={() => { cancelClose(); setMega(null); }}><i className="dot" style={{ background: EXHIBITION.color }} />Exhibitions</Link>
-          <Link className="pill" href="/products" onMouseEnter={() => { cancelClose(); setMega(null); }}>All products</Link>
+          <Link className="pill" href="/products" prefetch={false} onMouseEnter={() => { cancelClose(); setMega(null); }}>All products</Link>
         </nav>
 
         <div className={`header-right ${isStaff ? 'has-dash' : ''}`}>
@@ -186,7 +186,7 @@ export default function Header() {
                     <p className="h-results-n">{dFound.length} result{dFound.length === 1 ? '' : 's'}</p>
                     <DesktopResultList items={dFound.slice(0, 12)} onPick={() => { setDOpen(false); setDq(''); }} />
                     {dFound.length > 12 && (
-                      <Link href={`/products?q=${encodeURIComponent(dq.trim())}`} onClick={() => { setDOpen(false); setDq(''); }} className="h-results-more">
+                      <Link href={`/products?q=${encodeURIComponent(dq.trim())}`} prefetch={false} onClick={() => { setDOpen(false); setDq(''); }} className="h-results-more">
                         See all {dFound.length} results →
                       </Link>
                     )}
@@ -206,7 +206,7 @@ export default function Header() {
             )}
           </div>
           {isStaff && (
-            <Link href="/admin" className="btn btn-ghost btn-sm btn-dash" aria-label="Dashboard" title="Dashboard">
+            <Link href="/admin" prefetch={false} className="btn btn-ghost btn-sm btn-dash" aria-label="Dashboard" title="Dashboard">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" /></svg>
               <span className="btn-dash-label">Dashboard</span>
             </Link>
@@ -231,6 +231,7 @@ export default function Header() {
                 <li key={c.id}>
                   <Link
                     href={hrefOf(c)}
+                    prefetch={false}
                     className={c.id === active.id ? 'is-active' : ''}
                     onMouseEnter={() => { setSvc(c.id); setPeek(null); }}
                     onFocus={() => { setSvc(c.id); setPeek(null); }}
@@ -250,7 +251,7 @@ export default function Header() {
                 ) : (
                   <Mock shape={shown.shape ?? active.hero} color={active.color} className="mega-mock" />
                 )}
-                <Link href={shown.href ?? `/products/${shown.slug}`} className="btn btn-ink btn-sm">
+                <Link href={shown.href ?? `/products/${shown.slug}`} prefetch={false} className="btn btn-ink btn-sm">
                   View {shown.name.length > 18 ? 'product' : shown.name.toLowerCase()} <span className="btn-arrow">→</span>
                 </Link>
               </div>
@@ -263,7 +264,7 @@ export default function Header() {
                 ) : (
                   <Mock shape={active.hero} color={active.color} className="mega-mock" />
                 )}
-                <Link href={hrefOf(active)} className="btn btn-ink btn-sm">
+                <Link href={hrefOf(active)} prefetch={false} className="btn btn-ink btn-sm">
                   View all {active.short.toLowerCase()} <span className="btn-arrow">→</span>
                 </Link>
               </div>
@@ -277,6 +278,7 @@ export default function Header() {
                       <li key={it.slug}>
                         <Link
                           href={it.href ?? `/products/${it.slug}`}
+                          prefetch={false}
                           className={shown === it ? 'is-peek' : ''}
                           onMouseEnter={() => setPeek(it)}
                           onFocus={() => setPeek(it)}
@@ -287,7 +289,7 @@ export default function Header() {
                       </li>
                     ))}
                     {g.items.length > MEGA_LIMIT && (
-                      <li><Link href={hrefOf(active)} className="mega-more">See all {g.items.length} →</Link></li>
+                      <li><Link href={hrefOf(active)} prefetch={false} className="mega-more">See all {g.items.length} →</Link></li>
                     )}
                   </ul>
                 </div>
@@ -343,20 +345,20 @@ export default function Header() {
               </button>
             ))}
             <div className="m-rail-foot">
-              {isStaff && <Link href="/admin" className="m-rail-link is-dash">Dashboard ↗</Link>}
-              <Link href="/products" className="m-rail-link">All products</Link>
-              <Link href="/contact" className="m-rail-link">Contact</Link>
+              {isStaff && <Link href="/admin" prefetch={false} className="m-rail-link is-dash">Dashboard ↗</Link>}
+              <Link href="/products" prefetch={false} className="m-rail-link">All products</Link>
+              <Link href="/contact" prefetch={false} className="m-rail-link">Contact</Link>
             </div>
           </nav>
           {open && mCat && (
             <div className="m-pane" key={mCat.id} style={{ '--c': mCat.color }}>
-              <Link href={categoryHref(mCat.id)} className="m-pane-title">{mCat.name} <b aria-hidden="true">▸</b></Link>
+              <Link href={categoryHref(mCat.id)} prefetch={false} className="m-pane-title">{mCat.name} <b aria-hidden="true">▸</b></Link>
               {mCat.groups.map((g) => (
                 <div key={g.name} className="m-group">
                   <h5>{g.name}</h5>
                   <div className="m-tiles">
                     {g.items.map((it) => (
-                      <Link key={it.slug} href={`/products/${it.slug}`} className="m-tile">
+                      <Link key={it.slug} href={`/products/${it.slug}`} prefetch={false} className="m-tile">
                         <span className="m-tile-img">
                           {it.image
                             ? <Photo src={it.image} alt="" fill sizes="110px" className="m-tile-photo" />

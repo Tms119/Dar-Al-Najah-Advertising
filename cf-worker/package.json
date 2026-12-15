@@ -1,0 +1,18 @@
+{
+  "name": "daralnajah-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "db:init": "wrangler d1 execute daralnajah-db --remote --file=./schema.sql",
+    "db:init:local": "wrangler d1 execute daralnajah-db --local --file=./schema.sql"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0",
+    "wrangler": "^4.50.0"
+  }
+}
