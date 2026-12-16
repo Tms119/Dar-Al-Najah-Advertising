@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayoutEffect } from 'react';
 import Link from 'next/link';
 import ProductDetails from './ProductDetails';
 import RangeListing from './RangeListing';
@@ -10,6 +11,11 @@ import { pairsFor } from '@/data/pairings';
 
 export default function ProductView({ result }) {
   const { products } = useCatalog();
+  const productId = result?.product?.id;
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [productId]);
 
   // the product was hidden or deleted while this page was open
   if (!result || result.status !== 'ok') {

@@ -1,12 +1,12 @@
 import Photo from './Photo';
-import Link from 'next/link';
+import IntentLink from './IntentLink';
 import Mock from './Mock';
 
 /* `eager`: the card is in the first row, on screen when the page opens, so
    it loads first and skips the scroll-in animation (shows straight away). */
 export default function ProductCard({ p, i = 0, eager = false }) {
   return (
-    <Link href={p.href ?? `/products/${p.id}`} prefetch={false} className="p-card" data-reveal={eager ? undefined : true} style={{ '--d': `${(i % 4) * 70}ms`, '--c': p.color, '--t': p.tint }}>
+    <IntentLink href={p.href ?? `/products/${p.id}`} className="p-card" data-reveal={eager ? undefined : true} style={{ '--d': `${(i % 4) * 70}ms`, '--c': p.color, '--t': p.tint }}>
       <div className={`p-card-media ${p.image ? 'has-photo' : ''}`}>
         {p.badge && <span className="p-badge">{p.badge}</span>}
         {p.image ? (
@@ -20,6 +20,6 @@ export default function ProductCard({ p, i = 0, eager = false }) {
         <h3>{p.name}</h3>
         <span className="p-cat">{p.group}</span>
       </div>
-    </Link>
+    </IntentLink>
   );
 }

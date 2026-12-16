@@ -912,6 +912,15 @@ a.c-card > span { position: absolute; top: 16px; right: 18px; opacity: 1; font-s
 @keyframes shimmer { to { background-position: -200% 0; } }
 [data-lite] .sk { animation: none; }
 
+.pdp-loading { min-height: 85vh; }
+.route-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 90; pointer-events: none; overflow: hidden; background: rgba(16, 17, 20, .06); }
+.route-progress::after { content: ''; position: absolute; inset: 0; width: 42%; background: linear-gradient(90deg, transparent, var(--blue, #2B3BFF), transparent); animation: route-bar 1s ease-in-out infinite; }
+@keyframes route-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
+.pdp-load-pill { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: var(--bg-2); color: var(--ink-2); font-size: 13px; font-weight: 600; }
+.pdp-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(16, 17, 20, .16); border-top-color: var(--ink); animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+[data-lite] .route-progress::after, [data-lite] .pdp-spinner { animation: none; }
+
 /* =========================================================
    Small phones (≤ 480px) — hero spacing so nothing collides
    ========================================================= */
