@@ -27,6 +27,7 @@ export default function Catalog({ initialCat = 'all', initialQ = '' }) {
     }
   }, [urlQ]);
 
+  const hydrated = useMemo(() => hydrateSearchItems(PRODUCTS, types), [PRODUCTS, types]);
   const ALL = useMemo(() => {
     const wovenIds = new Set(PRODUCTS.filter((p) => p.in?.some((x) => x.c === 'woven-labels')).map((p) => p.id));
     const wovenCard = {
@@ -43,16 +44,16 @@ export default function Catalog({ initialCat = 'all', initialQ = '' }) {
       in: [{ c: 'woven-labels', g: 'Category' }],
       featured: false,
     };
-    return [wovenCard, ...hydrateSearchItems(PRODUCTS, types).filter((p) => !wovenIds.has(p.id))];
-  }, [PRODUCTS, types]);
+    return [wovenCard, ...hydrated.filter((p) => !wovenIds.has(p.id))];
+  }, [PRODUCTS, hydrated]);
   const inventoryCount = PRODUCTS.length + types.length;
   const category = CATALOG.find((c) => c.id === cat);
   const countByCat = useMemo(() => {
     const m = {};
     // a product listed in several categories counts in each of them
-    for (const p of ALL) for (const c of new Set(p.in?.map((x) => x.c) ?? [])) m[c] = (m[c] ?? 0) + 1;
+    for (const p of hydrated) for (const c of new Set(p.in?.map((x) => x.c) ?? [])) m[c] = (m[c] ?? 0) + 1;
     return m;
-  }, [ALL]);
+  }, [hydrated]);
 
   const syncUrl = (nextCat, nextQ) => {
     const params = new URLSearchParams();

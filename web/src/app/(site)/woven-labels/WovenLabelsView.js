@@ -7,7 +7,7 @@ import Mock from '@/components/Mock';
 import { useCatalog } from '@/components/CatalogProvider';
 import { WhatsAppIcon } from '@/components/icons';
 import { categoryHref, waAbout, waLink } from '@/data/site';
-import { findSimilarItems, searchItems } from '@/lib/productSearch';
+import { findSimilarItems, hydrateSearchItems, searchItems } from '@/lib/productSearch';
 import { useTabsRow } from '@/lib/useTabsRow';
 
 /* Woven Labels: same layout as the other category pages (header, category
@@ -38,10 +38,18 @@ function LabelCard({ p, i, color, tint, eager = false }) {
 }
 
 export default function WovenLabelsView({ page }) {
-  const { categories, products } = useCatalog();
+  const { categories, products, types = [] } = useCatalog();
   const [group, setGroup] = useState('all');
   const [q, setQ] = useState('');
   const tabsRef = useTabsRow();
+
+  const allItems = useMemo(() => hydrateSearchItems(products, types), [products, types]);
+  const inventoryCount = products.length + types.length;
+  const countByCat = useMemo(() => {
+    const m = {};
+    for (const p of allItems) for (const c of new Set(p.in?.map((x) => x.c) ?? [])) m[c] = (m[c] ?? 0) + 1;
+    return m;
+  }, [allItems]);
 
   const sections = useMemo(() => {
     if (!page) return [];
@@ -67,7 +75,6 @@ export default function WovenLabelsView({ page }) {
 
   if (!page) return null;
   const shown = sections.reduce((a, s) => a + s.items.length, 0);
-  const countByCat = (slug) => products.filter((p) => p.in.some((x) => x.c === slug)).length;
 
   return (
     <div className="catalog page-pad">
@@ -80,11 +87,11 @@ export default function WovenLabelsView({ page }) {
 
         <div className="cat-toolbar">
           <nav className="tabs" aria-label="Categories" ref={tabsRef}>
-            <Link href="/products" prefetch={false} className="tab">All <span>{products.length}</span></Link>
+            <Link href="/products" prefetch={false} className="tab">All <span>{inventoryCount}</span></Link>
             {categories.map((c) => (
               <Link key={c.id} href={categoryHref(c.id)} prefetch={false} className={`tab ${c.id === page.slug ? 'is-active' : ''}`} aria-current={c.id === page.slug ? 'page' : undefined} style={{ '--c': c.color }}>
                 <i className="dot" style={{ background: c.color }} />{c.short}
-                <span>{countByCat(c.id)}</span>
+                <span>{countByCat[c.id] ?? 0}</span>
               </Link>
             ))}
           </nav>
