@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { categoryHref, waLink } from '@/data/site';
 import { findSimilarItems, hydrateSearchItems, searchItems } from '@/lib/productSearch';
@@ -8,6 +8,7 @@ import { WhatsAppIcon } from '@/components/icons';
 import ProductCard from '@/components/ProductCard';
 import { useCatalog } from '@/components/CatalogProvider';
 import { useTabsRow } from '@/lib/useTabsRow';
+import { hideNavPreloader } from '@/components/NavigationPreloader';
 
 export default function Catalog({ initialCat = 'all', initialQ = '' }) {
   const { categories: CATALOG, products: PRODUCTS, types = [] } = useCatalog();
@@ -19,6 +20,10 @@ export default function Catalog({ initialCat = 'all', initialQ = '' }) {
   const [sort, setSort] = useState('featured');
   const tabsRef = useTabsRow();
   const lastUrlQ = useRef(urlQ);
+
+  useLayoutEffect(() => {
+    hideNavPreloader();
+  }, [cat]);
 
   useEffect(() => {
     if (urlQ !== lastUrlQ.current) {

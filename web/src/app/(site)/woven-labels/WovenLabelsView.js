@@ -2,13 +2,14 @@
 
 import Photo from '@/components/Photo';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import Mock from '@/components/Mock';
 import { useCatalog } from '@/components/CatalogProvider';
 import { WhatsAppIcon } from '@/components/icons';
 import { categoryHref, waAbout, waLink } from '@/data/site';
 import { findSimilarItems, hydrateSearchItems, searchItems } from '@/lib/productSearch';
 import { useTabsRow } from '@/lib/useTabsRow';
+import { hideNavPreloader } from '@/components/NavigationPreloader';
 
 /* Woven Labels: same layout as the other category pages (header, category
    tabs, search, group chips), with each label shown with its description.
@@ -42,6 +43,10 @@ export default function WovenLabelsView({ page }) {
   const [group, setGroup] = useState('all');
   const [q, setQ] = useState('');
   const tabsRef = useTabsRow();
+
+  useLayoutEffect(() => {
+    hideNavPreloader();
+  }, []);
 
   const allItems = useMemo(() => hydrateSearchItems(products, types), [products, types]);
   const inventoryCount = products.length + types.length;

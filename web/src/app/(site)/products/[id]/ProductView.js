@@ -2,6 +2,7 @@
 
 import { useLayoutEffect } from 'react';
 import Link from 'next/link';
+import { hideNavPreloader } from '@/components/NavigationPreloader';
 import ProductDetails from './ProductDetails';
 import RangeListing from './RangeListing';
 import SuggestRow from './SuggestRow';
@@ -15,6 +16,7 @@ export default function ProductView({ result }) {
 
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
+    hideNavPreloader();
   }, [productId]);
 
   // the product was hidden or deleted while this page was open
