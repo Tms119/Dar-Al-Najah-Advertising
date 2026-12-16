@@ -27,14 +27,32 @@ export default function Catalog({ initialCat = 'all', initialQ = '' }) {
     }
   }, [urlQ]);
 
-  const ALL = useMemo(() => hydrateSearchItems(PRODUCTS, types), [PRODUCTS, types]);
+  const ALL = useMemo(() => {
+    const wovenIds = new Set(PRODUCTS.filter((p) => p.in?.some((x) => x.c === 'woven-labels')).map((p) => p.id));
+    const wovenCard = {
+      id: 'woven-labels-category',
+      name: 'Woven Labels',
+      group: 'Category',
+      href: '/woven-labels',
+      image: PRODUCTS.find((p) => p.id === 'custom-woven-labels')?.image ?? null,
+      shape: 'tag',
+      color: '#0E9F8E',
+      tint: '#DDF5F1',
+      category: 'woven-labels',
+      categoryName: 'Woven Labels',
+      in: [{ c: 'woven-labels', g: 'Category' }],
+      featured: false,
+    };
+    return [wovenCard, ...hydrateSearchItems(PRODUCTS, types).filter((p) => !wovenIds.has(p.id))];
+  }, [PRODUCTS, types]);
+  const inventoryCount = PRODUCTS.length + types.length;
   const category = CATALOG.find((c) => c.id === cat);
   const countByCat = useMemo(() => {
     const m = {};
     // a product listed in several categories counts in each of them
-    for (const p of PRODUCTS) for (const c of new Set(p.in.map((x) => x.c))) m[c] = (m[c] ?? 0) + 1;
+    for (const p of ALL) for (const c of new Set(p.in?.map((x) => x.c) ?? [])) m[c] = (m[c] ?? 0) + 1;
     return m;
-  }, [PRODUCTS]);
+  }, [ALL]);
 
   const syncUrl = (nextCat, nextQ) => {
     const params = new URLSearchParams();
@@ -58,7 +76,7 @@ export default function Catalog({ initialCat = 'all', initialQ = '' }) {
 
   const list = useMemo(() => {
     const hasQuery = !!q.trim();
-    const base = (hasQuery ? ALL : PRODUCTS)
+    const base = ALL
       // inside a category, show each product under its group in that category
       .map((p) => (cat === 'all' ? p : { ...p, group: p.in.find((x) => x.c === cat)?.g ?? p.group }))
       .filter((p) =>
@@ -70,7 +88,7 @@ export default function Catalog({ initialCat = 'all', initialQ = '' }) {
     if (!hasQuery && sort === 'featured') l.sort((a, b) => b.featured - a.featured);
     if (sort === 'az') l.sort((a, b) => a.name.localeCompare(b.name));
     return l;
-  }, [ALL, PRODUCTS, cat, group, q, sort]);
+  }, [ALL, cat, group, q, sort]);
 
   const similar = useMemo(() => (q.trim() && !list.length ? findSimilarItems(PRODUCTS, q, 8) : []), [PRODUCTS, q, list.length]);
 
@@ -86,7 +104,7 @@ export default function Catalog({ initialCat = 'all', initialQ = '' }) {
         <div className="cat-toolbar">
           <div className="tabs" role="tablist" ref={tabsRef}>
             <button role="tab" aria-selected={cat === 'all'} className={`tab ${cat === 'all' ? 'is-active' : ''}`} onClick={() => setCat('all')}>
-              All <span>{PRODUCTS.length}</span>
+              All <span>{inventoryCount}</span>
             </button>
             {CATALOG.map((c) => (
               <button key={c.id} role="tab" aria-selected={cat === c.id} className={`tab ${cat === c.id ? 'is-active' : ''}`} onClick={() => setCat(c.id)} style={{ '--c': c.color }}>
