@@ -1,8 +1,8 @@
 /* The shop's service list (from its flyer), each linked to the matching
    product or category. */
 export const SERVICES = [
-  { label: 'Offset Printing', href: '/products/offset-printing' },
-  { label: 'Digital Printing', href: '/products/digital-printing' },
+  { label: 'Offset Printing', href: '/products?cat=digital-offset-printing' },
+  { label: 'Digital Printing', href: '/products?cat=digital-offset-printing' },
   { label: 'Screen Printing', href: '/products/screen-printing' },
   { label: 'Business Cards', href: '/products/business-cards' },
   { label: 'Invoice Books', href: '/products/invoice-book' },
