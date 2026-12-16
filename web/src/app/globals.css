@@ -919,7 +919,12 @@ a.c-card > span { position: absolute; top: 16px; right: 18px; opacity: 1; font-s
 .pdp-load-pill { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: var(--bg-2); color: var(--ink-2); font-size: 13px; font-weight: 600; }
 .pdp-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(16, 17, 20, .16); border-top-color: var(--ink); animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-[data-lite] .route-progress::after, [data-lite] .pdp-spinner { animation: none; }
+[data-lite] .route-progress::after, [data-lite] .pdp-spinner, [data-lite] .nav-preloader-ring { animation: none; }
+
+.nav-preloader { position: fixed; inset: 0; z-index: 95; background: rgba(246, 244, 239, .92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: grid; place-items: center; }
+.nav-preloader-box { display: inline-flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 28px; border-radius: var(--r-lg, 20px); background: var(--surface, #fff); border: 1px solid var(--line, rgba(16, 17, 20, .09)); box-shadow: 0 14px 36px rgba(16, 17, 20, .08); }
+.nav-preloader-ring { width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(16, 17, 20, .12); border-top-color: var(--ink, #101114); animation: spin .65s linear infinite; }
+.nav-preloader-text { font-size: 13px; font-weight: 600; color: var(--ink-2, #4b4e57); letter-spacing: .01em; }
 
 /* =========================================================
    Small phones (≤ 480px) — hero spacing so nothing collides
