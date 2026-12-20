@@ -26,7 +26,8 @@ export default function PromoBannerSlider() {
       cta: 'Explore Gifts',
       href: '/products?cat=gifts',
       image: prodImg('corporate-kit') || catImg('gifts'),
-      tone: 'cobalt',
+      color: '#F8991D',
+      tint: '#FFF3DC',
     },
     {
       id: 'signboards',
@@ -36,7 +37,8 @@ export default function PromoBannerSlider() {
       cta: 'Explore Signboards',
       href: '/products?cat=signboards',
       image: catImg('signboards') || prodImg('backlit-3d-signage'),
-      tone: 'obsidian',
+      color: '#E63946',
+      tint: '#FDE6E8',
     },
     {
       id: 'digital-offset',
@@ -46,7 +48,8 @@ export default function PromoBannerSlider() {
       cta: 'Explore Printing',
       href: '/products?cat=digital-offset-printing',
       image: catImg('digital-offset-printing') || prodImg('business-cards'),
-      tone: 'emerald',
+      color: '#0E9F8E',
+      tint: '#E0F5F2',
     },
     {
       id: 'woven-labels',
@@ -56,7 +59,8 @@ export default function PromoBannerSlider() {
       cta: 'Explore Woven Labels',
       href: '/woven-labels',
       image: catImg('woven-labels') || prodImg('woven-label-manufacturer'),
-      tone: 'plum',
+      color: '#6C2BD9',
+      tint: '#EFE9FF',
     },
     {
       id: 'exhibitions',
@@ -66,7 +70,8 @@ export default function PromoBannerSlider() {
       cta: 'View Exhibitions',
       href: '/exhibitions',
       image: EXHIBITION_PHOTOS[0]?.src ?? prodImg('pop-up-stands'),
-      tone: 'ocean',
+      color: '#21AAE1',
+      tint: '#E2F4FC',
     },
   ];
 
@@ -105,7 +110,8 @@ export default function PromoBannerSlider() {
     >
       <div className="container">
         <div
-          className={`promo-slider promo-tone-${active.tone}`}
+          className="promo-slider"
+          style={{ '--c': active.color, '--t': active.tint }}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocusCapture={() => setPaused(true)}
@@ -121,12 +127,14 @@ export default function PromoBannerSlider() {
             {slides.map((s, i) => (
               <div
                 key={s.id}
-                className={`promo-slide promo-tone-${s.tone}`}
+                className="promo-slide"
+                style={{ '--c': s.color, '--t': s.tint }}
                 aria-hidden={i !== index}
               >
                 <div className="promo-copy">
                   <span className="promo-eyebrow">
                     <span className="promo-count">{String(i + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+                    <i className="promo-dot-ic" aria-hidden="true" />
                     {s.eyebrow}
                   </span>
                   <h2 className="promo-title">{s.title}</h2>
@@ -137,18 +145,19 @@ export default function PromoBannerSlider() {
                     </IntentLink>
                   </div>
                 </div>
-                <div className="promo-media">
-                  {s.image && (
-                    <Photo
-                      src={s.image}
-                      alt={s.title}
-                      fill
-                      eager={i === 0}
-                      sizes="(max-width: 820px) 100vw, 54vw"
-                      className="promo-img"
-                    />
-                  )}
-                  <span className="promo-fade" aria-hidden="true" />
+                <div className="promo-media-wrap">
+                  <div className="promo-media">
+                    {s.image && (
+                      <Photo
+                        src={s.image}
+                        alt={s.title}
+                        fill
+                        eager={i === 0}
+                        sizes="(max-width: 820px) 100vw, 48vw"
+                        className="promo-img"
+                      />
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
