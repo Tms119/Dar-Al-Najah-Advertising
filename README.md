@@ -33,7 +33,7 @@ Customers browse a live product catalogue and talk to the shop on WhatsApp. Staf
 
 ### Public website
 
-- **Live catalogue**: hundreds of products and sub-types across Printing Services, Digital & Offset Printing, Woven Labels, Signboard & PVC Sticker, Customised Gift Items, Stickers & Graphics, Exhibition Stands, Fabric Printing and Vehicle Branding. The mega menu, footer, home page and catalogue are driven by Cloudflare D1, with instant on-demand cache revalidation whenever an admin makes an edit.
+- **Live catalogue**: over 400 products and sub-types across Printing Services, Digital & Offset Printing, Woven Labels, Signboard & PVC Sticker, Customised Gift Items, Stickers & Graphics, Exhibition Stands, Fabric Printing and Vehicle Branding. The mega menu, footer, home page and catalogue are driven by Cloudflare D1, with instant on-demand cache revalidation whenever an admin makes an edit.
 - **Home showcases**: a responsive promotional banner slideshow below the hero, featured bestsellers slider, sticky category stack, asymmetric spotlight bento grid, Google reviews and FAQ.
 - **Woven Labels page** (`/woven-labels`): laid out like the other category pages (tabs, search, group chips), with 21 label styles in four groups (label types, folds and finishes, labels by product, manufacturing and supply), each with a photo, description and WhatsApp button.
 - **Exhibition Stands page** (`/exhibitions`): gallery showcase of booths, pop-up displays and event signage.
