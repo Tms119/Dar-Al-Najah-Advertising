@@ -73,11 +73,14 @@ function toCard(
 }
 
 export async function getCatalog(env: Env, origin: string) {
-  const [catsRes, groupsRes, prodsRes, linksRes] = await Promise.all([
+  const [catsRes, groupsRes, prodsRes, linksRes, heroRow] = await Promise.all([
     env.DB.prepare("SELECT * FROM categories WHERE is_active = 1 ORDER BY sort_order ASC").all<DbCategory>(),
     env.DB.prepare("SELECT * FROM groups ORDER BY sort_order ASC").all<DbGroup>(),
     env.DB.prepare("SELECT * FROM products WHERE is_active = 1 ORDER BY sort_order ASC").all<DbProduct>(),
     env.DB.prepare("SELECT * FROM product_groups ORDER BY sort_order ASC").all<DbLink>(),
+    env.DB.prepare("SELECT value FROM site_settings WHERE key = 'hero_slides' LIMIT 1")
+      .first<{ value: string }>()
+      .catch(() => null),
   ]);
 
   const cats = catsRes.results;
@@ -179,7 +182,34 @@ export async function getCatalog(env: Env, origin: string) {
     }
   }
 
-  return json({ categories, products, types });
+  const prodBySlug = new Map(prodsRes.results.map((p) => [p.slug, p]));
+  const cardBySlug = new Map(products.map((p) => [p.id, p]));
+  const rawHero = parseJson<Array<{ slug?: string; short?: string; subtitle?: string }>>(heroRow?.value ?? "[]", []);
+  const heroSlides = rawHero
+    .map((item) => {
+      const slug = String(item?.slug ?? "").trim();
+      const dbP = prodBySlug.get(slug);
+      if (!dbP) return null;
+      const parentDb = dbP.parent_id ? prodById.get(dbP.parent_id) : null;
+      const card = cardBySlug.get(parentDb?.slug ?? dbP.slug);
+      const keys = parseJson<string[]>(dbP.image_keys, []);
+      return {
+        id: dbP.slug,
+        title: dbP.name,
+        short: String(item?.short ?? "").trim() || dbP.name.split(" ").slice(0, 2).join(" "),
+        eyebrow: card?.categoryName ?? "Featured",
+        subtitle: String(item?.subtitle ?? "").trim() || dbP.description,
+        cta: `Explore ${dbP.name}`,
+        href: `/products/${dbP.slug}`,
+        image: keys.length ? mediaUrl(origin, keys[0]) : card?.image ?? null,
+        color: card?.color ?? "#2B3BFF",
+        tint: card?.tint ?? "#F6F2EC",
+        spec: (card?.group ?? "CUSTOM PRINT").toUpperCase(),
+      };
+    })
+    .filter(Boolean);
+
+  return json({ categories, products, types, heroSlides });
 }
 
 export async function getProductBySlug(env: Env, origin: string, slug: string) {

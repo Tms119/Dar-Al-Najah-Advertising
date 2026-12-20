@@ -630,3 +630,60 @@ export async function moveProductInGroup(request: Request, env: Env, linkId: str
   await swapNeighbour(env.DB, "product_groups", ordered.results, linkId, direction);
   return json({ ok: true });
 }
+
+type HeroSlideInput = { slug?: unknown; short?: unknown; subtitle?: unknown };
+
+async function ensureSettingsTable(db: D1Database) {
+  await db
+    .prepare("CREATE TABLE IF NOT EXISTS site_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)")
+    .run();
+}
+
+export async function getHeroSlides(request: Request, env: Env, origin: string) {
+  await requireAdmin(request, env);
+  await ensureSettingsTable(env.DB);
+  const [row, prodsRes] = await Promise.all([
+    env.DB.prepare("SELECT value FROM site_settings WHERE key = 'hero_slides' LIMIT 1").first<{ value: string }>(),
+    env.DB.prepare("SELECT slug, name, description, image_keys, parent_id FROM products WHERE is_active = 1 ORDER BY is_featured DESC, sort_order ASC")
+      .all<{ slug: string; name: string; description: string; image_keys: string; parent_id: string | null }>(),
+  ]);
+  const saved = parseJson<Array<{ slug: string; short?: string; subtitle?: string }>>(row?.value ?? "[]", []);
+  const catalog = prodsRes.results.map((p) => {
+    const keys = parseJson<string[]>(p.image_keys, []);
+    return {
+      slug: p.slug,
+      name: p.name,
+      description: p.description,
+      image: keys.length ? mediaUrl(origin, keys[0]) : null,
+      isSubType: Boolean(p.parent_id),
+    };
+  });
+  return json({ slides: saved, products: catalog });
+}
+
+export async function saveHeroSlides(request: Request, env: Env) {
+  await requireAdmin(request, env);
+  await ensureSettingsTable(env.DB);
+  const body = (await request.json().catch(() => ({}))) as { slides?: HeroSlideInput[] };
+  const raw = Array.isArray(body.slides) ? body.slides : [];
+  if (raw.length > 10) throw new HttpError(400, "Up to 10 banner products allowed");
+  const seen = new Set<string>();
+  const cleaned: Array<{ slug: string; short: string; subtitle: string }> = [];
+  for (const item of raw) {
+    const slug = String(item?.slug ?? "").trim().toLowerCase();
+    if (!slug || seen.has(slug)) continue;
+    seen.add(slug);
+    cleaned.push({
+      slug,
+      short: String(item?.short ?? "").trim().slice(0, 24),
+      subtitle: String(item?.subtitle ?? "").trim().slice(0, 180),
+    });
+  }
+  await env.DB.prepare(
+    `INSERT INTO site_settings (key, value, updated_at) VALUES ('hero_slides', ?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+  )
+    .bind(JSON.stringify(cleaned), Date.now())
+    .run();
+  return json({ ok: true, slides: cleaned });
+}

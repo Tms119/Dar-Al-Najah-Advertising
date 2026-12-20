@@ -1,5 +1,4 @@
 import Hero from '@/components/Hero';
-import PromoBannerSlider from '@/components/PromoBannerSlider';
 import Marquee from '@/components/Marquee';
 import ScrollText from '@/components/ScrollText';
 import Faq from '@/components/Faq';
@@ -44,8 +43,6 @@ export default function Home() {
       <div className="marquee-wrap">
         <Marquee tilt={-2} items={SERVICES} />
       </div>
-
-      <PromoBannerSlider />
 
       <Bestsellers />
 

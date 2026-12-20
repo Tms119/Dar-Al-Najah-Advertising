@@ -5,6 +5,7 @@ import {
   getAdminProduct,
   getBadgeCounts,
   getGroupProducts,
+  getHeroSlides,
   getOverview,
   getRanges,
   getStructure,
@@ -14,6 +15,7 @@ import {
   moveProductInGroup,
   saveCategory,
   saveGroup,
+  saveHeroSlides,
   saveProduct,
   saveProductSpecs,
   setProductFlag,
@@ -193,6 +195,10 @@ export default {
         res = await moveProductInGroup(request, env, decodeURIComponent(path.split("/")[3]));
       } else if (request.method === "GET" && path === "/admin/ranges") {
         res = await getRanges(request, env);
+      } else if (request.method === "GET" && path === "/admin/hero-slides") {
+        res = await getHeroSlides(request, env, origin);
+      } else if (request.method === "PUT" && path === "/admin/hero-slides") {
+        res = await saveHeroSlides(request, env);
       } else if (request.method === "POST" && path === "/admin/upload") {
         res = await uploadMedia(request, env);
       } else if (request.method === "GET" && path === "/admin/products") {

@@ -13,6 +13,7 @@ const Icon = ({ name }) => {
     products: <><path d="M12 2.8 20.5 7.4v9.2L12 21.2 3.5 16.6V7.4z" /><path d="M3.8 7.6 12 12l8.2-4.4M12 12v9" /></>,
     specs: <><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="17" r="2" /></>,
     menu: <><path d="M4 6h16M4 12h16M4 18h10" /></>,
+    banner: <><rect x="3" y="4.5" width="18" height="15" rx="2.5" /><path d="M3 9h18M8 14h4M15.5 14h.5" /></>,
     invoices: <><path d="M6 2.8h9l4 4v14.4l-2.5-1.5-2.5 1.5-2.5-1.5-2.5 1.5-2.5-1.5L6 21.2z" /><path d="M9 10h6M9 13.5h6M9 7h3" /></>,
     mockups: <><path d="M12 3.5l1.6 4.2 4.4 1.6-4.4 1.6L12 15.1l-1.6-4.2L6 9.3l4.4-1.6z" /><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" /><path d="M5.5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4L3.5 17.5l1.4-.6z" /></>,
     team: <><circle cx="9" cy="8" r="3.2" /><path d="M3 19.5c.6-3.3 3-5.3 6-5.3s5.4 2 6 5.3" /><circle cx="17" cy="9" r="2.4" /><path d="M16.5 14.3c2.3.2 4 1.9 4.5 4.7" /></>,
@@ -30,6 +31,7 @@ const GROUPS = [
     { href: '/admin/products', label: 'Products', icon: 'products' },
     { href: '/admin/specifications', label: 'Specifications', short: 'Specs', icon: 'specs' },
     { href: '/admin/menu', label: 'Menu & categories', short: 'Menu', icon: 'menu' },
+    { href: '/admin/banner', label: 'Hero banner', short: 'Banner', icon: 'banner' },
   ] },
   { label: 'Sales', items: [
     { href: '/admin/invoices', label: 'Invoices', icon: 'invoices', count: 'unpaidInvoices' },

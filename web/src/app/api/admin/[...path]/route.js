@@ -2,7 +2,7 @@ import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { cfFetch } from '@/lib/cfApi';
 
-const CATALOG_MUTATIONS = ['products', 'categories', 'groups', 'group-links'];
+const CATALOG_MUTATIONS = ['products', 'categories', 'groups', 'group-links', 'hero-slides'];
 
 async function proxy(request, context) {
   const token = request.cookies.get('dan_admin_session')?.value;

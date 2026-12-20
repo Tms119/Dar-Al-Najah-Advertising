@@ -6,11 +6,11 @@ import IntentLink from './IntentLink';
 import { useCatalog } from './CatalogProvider';
 import { EXHIBITION_PHOTOS } from '@/data/exhibitions';
 
-const AUTOPLAY_MS = 5500;
+const AUTOPLAY_MS = 2800;
 const SWIPE_THRESHOLD = 48;
 
-export default function PromoBannerSlider() {
-  const { categories, products } = useCatalog();
+export default function PromoBannerSlider({ compact = false }) {
+  const { categories, products, heroSlides = [] } = useCatalog();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [dragX, setDragX] = useState(0);
@@ -23,65 +23,77 @@ export default function PromoBannerSlider() {
   const catImg = (id) => categories.find((c) => c.id === id)?.image ?? null;
   const prodImg = (id) => products.find((p) => p.id === id)?.image ?? null;
 
-  const slides = [
+  const defaultSlides = [
     {
       id: 'gifts',
       eyebrow: 'Corporate Branding',
       title: 'Corporate Gifts & Bags',
+      short: 'Gifts',
       subtitle: 'Branded gifts, executive kits and custom packaging your clients will actually remember.',
       cta: 'Explore Gifts',
       href: '/products?cat=gifts',
       image: prodImg('corporate-kit') || catImg('gifts'),
       color: '#F8991D',
       tint: '#FFF3DC',
+      spec: 'UV · LASER · FOIL',
     },
     {
       id: 'signboards',
       eyebrow: 'Indoor & Outdoor',
       title: 'Signboards & 3D Signs',
+      short: 'Signboards',
       subtitle: 'Backlit 3D letters, LED light boxes, neon signs and wayfinding fabricated & installed across the UAE.',
       cta: 'Explore Signboards',
       href: '/products?cat=signboards',
       image: catImg('signboards') || prodImg('backlit-3d-signage'),
       color: '#E63946',
       tint: '#FDE6E8',
+      spec: 'LED · 3D ACRYLIC',
     },
     {
       id: 'digital-offset',
       eyebrow: 'Same-Day & Bulk Runs',
       title: 'Digital & Offset Printing',
+      short: 'Printing',
       subtitle: 'Crisp business cards, flyers, booklets and corporate stationery printed under one roof in Dubai.',
       cta: 'Explore Printing',
       href: '/products?cat=digital-offset-printing',
       image: catImg('digital-offset-printing') || prodImg('business-cards'),
       color: '#0E9F8E',
       tint: '#E0F5F2',
+      spec: 'CMYK · 300 DPI',
     },
     {
       id: 'woven-labels',
       eyebrow: 'Apparel & Fashion',
       title: 'Custom Woven Labels',
+      short: 'Woven Labels',
       subtitle: 'Damask, satin and cotton clothing labels woven to your exact brand colours and fold style.',
       cta: 'Explore Woven Labels',
       href: '/woven-labels',
       image: catImg('woven-labels') || prodImg('woven-label-manufacturer'),
       color: '#6C2BD9',
       tint: '#EFE9FF',
+      spec: 'DAMASK · SATIN',
     },
     {
       id: 'exhibitions',
       eyebrow: 'Trade Shows & Launches',
       title: 'Exhibition Stands & Displays',
+      short: 'Exhibitions',
       subtitle: 'Custom booths, pop-up backdrops, flags and roll-ups built to turn heads at every Dubai event.',
       cta: 'View Exhibitions',
       href: '/exhibitions',
       image: EXHIBITION_PHOTOS[0]?.src ?? prodImg('pop-up-stands'),
       color: '#21AAE1',
       tint: '#E2F4FC',
+      spec: 'LARGE FORMAT',
     },
   ];
 
+  const slides = heroSlides.length > 0 ? heroSlides : defaultSlides;
   const total = slides.length;
+  const safeIndex = index % total;
   const next = useCallback(() => setIndex((i) => (i + 1) % total), [total]);
   const prev = useCallback(() => setIndex((i) => (i - 1 + total) % total), [total]);
 
@@ -160,7 +172,125 @@ export default function PromoBannerSlider() {
     else prev();
   };
 
-  const active = slides[index];
+  const active = slides[safeIndex];
+
+  if (compact) {
+    return (
+      <div
+        ref={sliderRef}
+        className={`press-feeder ${dragging ? 'is-dragging' : ''}`}
+        style={{ '--c': active.color }}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Bestsellers showcase"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={() => setPaused(false)}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onClickCapture={onClickCapture}
+        onWheel={onWheel}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') next();
+          if (e.key === 'ArrowLeft') prev();
+        }}
+      >
+        {/* Top printer / dispenser housing */}
+        <div className="press-head">
+          <div className="press-head-left">
+            <span className="press-cmyk" aria-hidden="true">
+              <i style={{ background: '#21AAE1' }} />
+              <i style={{ background: '#FF3D7F' }} />
+              <i style={{ background: '#FFB800' }} />
+              <i style={{ background: '#ffffff' }} />
+            </span>
+            <span className="press-label">BESTSELLERS</span>
+          </div>
+          <span className="press-counter">{String(safeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+        </div>
+
+        {/* Recessed dark slot with live 2.8s progress bar */}
+        <div className="press-slot" aria-hidden="true">
+          <span
+            key={`${active.id}-${safeIndex}`}
+            className={`press-slot-progress ${paused || dragging ? 'is-paused' : ''}`}
+            style={{ '--dur': `${AUTOPLAY_MS}ms` }}
+          />
+        </div>
+
+        {/* Paper tray viewport: sheet feeds downwards out of the slot on each slide */}
+        <div className="press-tray">
+          <div
+            key={`${active.id}-${safeIndex}`}
+            className="press-sheet"
+            style={dragging ? { transform: `translate3d(${dragX * 0.45}px, 0, 0)`, animation: 'none' } : undefined}
+          >
+            <div className="press-sheet-meta">
+              <span className="press-sheet-cat">
+                <i className="promo-dot-ic" aria-hidden="true" />
+                {active.eyebrow}
+              </span>
+              <span className="press-sheet-spec">{active.spec}</span>
+            </div>
+
+            <div className="press-sheet-photo">
+              {active.image && (
+                <Photo
+                  src={active.image}
+                  alt={active.title}
+                  fill
+                  eager
+                  sizes="(max-width: 960px) 100vw, 42vw"
+                  className="promo-img"
+                />
+              )}
+              {total > 1 && (
+                <>
+                  <button type="button" className="press-photo-nav press-photo-prev" onClick={prev} aria-label="Previous product">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+                  </button>
+                  <button type="button" className="press-photo-nav press-photo-next" onClick={next} aria-label="Next product">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="press-sheet-body">
+              <h2 className="press-sheet-title">{active.title}</h2>
+              <p className="press-sheet-sub">{active.subtitle}</p>
+            </div>
+
+            <div className="press-sheet-foot">
+              <IntentLink href={active.href} className="press-sheet-cta" draggable={false}>
+                {active.cta} <span className="btn-arrow" aria-hidden="true">→</span>
+              </IntentLink>
+              {total > 1 && (
+                <div className="press-tabs" role="tablist" aria-label="Switch featured product">
+                  {slides.map((s, i) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={i === safeIndex}
+                      className={`press-tab ${i === safeIndex ? 'is-active' : ''}`}
+                      style={{ '--tc': s.color }}
+                      onClick={() => setIndex(i)}
+                    >
+                      {s.short}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <section
@@ -234,25 +364,11 @@ export default function PromoBannerSlider() {
             ))}
           </div>
 
-          <button
-            type="button"
-            className="promo-nav promo-prev"
-            onClick={prev}
-            aria-label="Previous slide"
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
+          <button type="button" className="promo-nav promo-prev" onClick={prev} aria-label="Previous slide">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
           </button>
-          <button
-            type="button"
-            className="promo-nav promo-next"
-            onClick={next}
-            aria-label="Next slide"
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M9 18l6-6-6-6" />
-            </svg>
+          <button type="button" className="promo-nav promo-next" onClick={next} aria-label="Next slide">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
           </button>
 
           <div className="promo-dots" role="tablist" aria-label="Choose a slide">

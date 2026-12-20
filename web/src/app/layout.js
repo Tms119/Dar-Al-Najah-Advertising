@@ -59,7 +59,7 @@ export default function RootLayout({ children }) {
         {/* must run synchronously before first paint (next/script would defer it) */}
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <IntroLoader word={WORD} />
 
         <Suspense>
