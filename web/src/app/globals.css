@@ -928,7 +928,9 @@ a.c-card > span { position: absolute; top: 16px; right: 18px; opacity: 1; font-s
    Home — Promo Banner Slideshow (below Hero, matches paper + CMYK tint UI)
    ========================================================= */
 .promo-slider-section { padding: clamp(14px, 2vw, 28px) 0 clamp(24px, 3vw, 40px); }
-.promo-slider { position: relative; overflow: hidden; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--t, var(--bg-2)); box-shadow: 0 12px 32px rgba(18, 18, 18, .05); isolation: isolate; transition: background .45s ease; }
+.promo-slider { position: relative; overflow: hidden; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--t, var(--bg-2)); box-shadow: 0 12px 32px rgba(18, 18, 18, .05); isolation: isolate; transition: background .45s ease; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.promo-slider.is-dragging { cursor: grabbing; }
+.promo-img { object-fit: cover; object-position: center; pointer-events: none; -webkit-user-drag: none; }
 .promo-track { display: flex; transition: transform .55s var(--ease); will-change: transform; }
 .promo-slide { flex: 0 0 100%; width: 100%; min-width: 0; display: grid; grid-template-columns: 1.05fr 1fr; align-items: stretch; min-height: clamp(320px, 31vw, 410px); background: var(--t, var(--bg-2)); color: var(--ink); position: relative; }
 .promo-copy { position: relative; z-index: 2; min-width: 0; padding: clamp(28px, 3.8vw, 48px) clamp(24px, 3.2vw, 44px) clamp(62px, 5.2vw, 72px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }

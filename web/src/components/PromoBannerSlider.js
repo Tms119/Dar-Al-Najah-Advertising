@@ -7,12 +7,18 @@ import { useCatalog } from './CatalogProvider';
 import { EXHIBITION_PHOTOS } from '@/data/exhibitions';
 
 const AUTOPLAY_MS = 5500;
+const SWIPE_THRESHOLD = 48;
 
 export default function PromoBannerSlider() {
   const { categories, products } = useCatalog();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const touchX = useRef(null);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+
+  const sliderRef = useRef(null);
+  const pointer = useRef({ active: false, id: null, startX: 0, startY: 0, locked: null, moved: false });
+  const wheelCooldown = useRef(0);
 
   const catImg = (id) => categories.find((c) => c.id === id)?.image ?? null;
   const prodImg = (id) => products.find((p) => p.id === id)?.image ?? null;
@@ -80,24 +86,78 @@ export default function PromoBannerSlider() {
   const prev = useCallback(() => setIndex((i) => (i - 1 + total) % total), [total]);
 
   useEffect(() => {
-    if (paused) return undefined;
+    if (paused || dragging) return undefined;
     const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return undefined;
     const t = setInterval(next, AUTOPLAY_MS);
     return () => clearInterval(t);
-  }, [paused, next]);
+  }, [paused, dragging, next]);
 
-  const onTouchStart = (e) => {
-    touchX.current = e.touches?.[0]?.clientX ?? null;
+  const onPointerDown = (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.target.closest('button')) return;
+    pointer.current = {
+      active: true,
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      locked: null,
+      moved: false,
+    };
   };
-  const onTouchEnd = (e) => {
-    if (touchX.current === null) return;
-    const dx = (e.changedTouches?.[0]?.clientX ?? touchX.current) - touchX.current;
-    touchX.current = null;
-    if (Math.abs(dx) > 42) {
-      if (dx < 0) next();
-      else prev();
+
+  const onPointerMove = (e) => {
+    const p = pointer.current;
+    if (!p.active || p.id !== e.pointerId) return;
+    const dx = e.clientX - p.startX;
+    const dy = e.clientY - p.startY;
+    if (!p.locked) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      p.locked = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      if (p.locked === 'x') {
+        sliderRef.current?.setPointerCapture?.(e.pointerId);
+        setDragging(true);
+      } else {
+        p.active = false;
+        return;
+      }
     }
+    if (p.locked === 'x') {
+      p.moved = true;
+      setDragX(dx);
+    }
+  };
+
+  const finishDrag = (e) => {
+    const p = pointer.current;
+    if (!p.active || (e && p.id !== e.pointerId)) return;
+    const dx = e ? e.clientX - p.startX : dragX;
+    if (p.locked === 'x') {
+      sliderRef.current?.releasePointerCapture?.(p.id);
+      if (dx <= -SWIPE_THRESHOLD) next();
+      else if (dx >= SWIPE_THRESHOLD) prev();
+    }
+    p.active = false;
+    p.locked = null;
+    setDragging(false);
+    setDragX(0);
+  };
+
+  const onClickCapture = (e) => {
+    if (pointer.current.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+      pointer.current.moved = false;
+    }
+  };
+
+  const onWheel = (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 24) return;
+    const now = Date.now();
+    if (now < wheelCooldown.current) return;
+    wheelCooldown.current = now + 520;
+    if (e.deltaX > 0) next();
+    else prev();
   };
 
   const active = slides[index];
@@ -110,20 +170,31 @@ export default function PromoBannerSlider() {
     >
       <div className="container">
         <div
-          className="promo-slider"
+          ref={sliderRef}
+          className={`promo-slider ${dragging ? 'is-dragging' : ''}`}
           style={{ '--c': active.color, '--t': active.tint }}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocusCapture={() => setPaused(true)}
           onBlurCapture={() => setPaused(false)}
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          onClickCapture={onClickCapture}
+          onWheel={onWheel}
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight') next();
             if (e.key === 'ArrowLeft') prev();
           }}
         >
-          <div className="promo-track" style={{ transform: `translate3d(-${index * 100}%, 0, 0)` }}>
+          <div
+            className="promo-track"
+            style={{
+              transform: `translate3d(calc(-${index * 100}% + ${dragX}px), 0, 0)`,
+              transition: dragging ? 'none' : undefined,
+            }}
+          >
             {slides.map((s, i) => (
               <div
                 key={s.id}
@@ -140,7 +211,7 @@ export default function PromoBannerSlider() {
                   <h2 className="promo-title">{s.title}</h2>
                   <p className="promo-sub">{s.subtitle}</p>
                   <div className="promo-actions">
-                    <IntentLink href={s.href} className="promo-cta" tabIndex={i === index ? 0 : -1}>
+                    <IntentLink href={s.href} className="promo-cta" tabIndex={i === index ? 0 : -1} draggable={false}>
                       {s.cta} <span className="btn-arrow" aria-hidden="true">→</span>
                     </IntentLink>
                   </div>

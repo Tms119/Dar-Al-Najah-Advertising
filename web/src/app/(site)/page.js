@@ -41,11 +41,11 @@ export default function Home() {
       <JsonLd data={faqSchema(FAQS)} />
       <Hero />
 
-      <PromoBannerSlider />
-
       <div className="marquee-wrap">
         <Marquee tilt={-2} items={SERVICES} />
       </div>
+
+      <PromoBannerSlider />
 
       <Bestsellers />
 
