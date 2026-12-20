@@ -2,6 +2,7 @@
 
 import Photo from './Photo';
 import Link from 'next/link';
+import IntentLink from './IntentLink';
 import Mock from './Mock';
 import ScrollRow from './ScrollRow';
 import { categoryHref } from '@/data/site';
@@ -89,6 +90,80 @@ function ExhibitionCard({ i }) {
         <Photo src={cover.src} alt={cover.title} fill sizes="(max-width: 980px) 100vw, 45vw" />
       </div>
     </article>
+  );
+}
+
+export function SpotlightBento() {
+  const { products } = useCatalog();
+  const imgOf = (slug) => products.find((p) => p.id === slug)?.image ?? null;
+
+  const cards = [
+    {
+      eyebrow: 'Premium',
+      title: 'Booklets',
+      href: '/products/booklet',
+      image: imgOf('booklet'),
+      tone: 'warm',
+      tall: false,
+    },
+    {
+      eyebrow: 'Custom',
+      title: 'Flags',
+      href: '/products/custom-flag',
+      image: imgOf('custom-flag'),
+      tone: 'sky',
+      tall: true,
+    },
+    {
+      eyebrow: 'Events & Expos',
+      title: 'Exhibition Stands',
+      href: '/exhibitions',
+      image: EXHIBITION_PHOTOS[0]?.src ?? imgOf('pop-up-stands'),
+      tone: 'navy',
+      tall: false,
+    },
+  ];
+
+  return (
+    <section className="section bento-section">
+      <div className="container">
+        <div className="section-head" data-reveal>
+          <span className="eyebrow">Signature highlights</span>
+          <h2 className="display">Built to stand out</h2>
+        </div>
+        <div className="bento-grid">
+          {cards.map((c, i) => (
+            <IntentLink
+              key={c.title}
+              href={c.href}
+              className={`bento-card bento-${c.tone} ${c.tall ? 'bento-tall' : ''}`}
+              data-reveal
+              style={{ '--d': `${i * 80}ms` }}
+            >
+              {c.image && (
+                <Photo
+                  src={c.image}
+                  alt={`${c.eyebrow} ${c.title}`}
+                  fill
+                  sizes={c.tall ? '(max-width: 900px) 100vw, 48vw' : '(max-width: 900px) 100vw, 50vw'}
+                  className="bento-img"
+                />
+              )}
+              <span className="bento-scrim" aria-hidden="true" />
+              <div className="bento-content">
+                <div className="bento-copy">
+                  <span className="bento-eyebrow">{c.eyebrow}</span>
+                  <h3 className="bento-title">{c.title}</h3>
+                </div>
+                <span className="bento-cta">
+                  Explore More <span className="btn-arrow" aria-hidden="true">→</span>
+                </span>
+              </div>
+            </IntentLink>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 

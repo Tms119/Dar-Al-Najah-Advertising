@@ -1,9 +1,10 @@
 import Hero from '@/components/Hero';
+import PromoBannerSlider from '@/components/PromoBannerSlider';
 import Marquee from '@/components/Marquee';
 import ScrollText from '@/components/ScrollText';
 import Faq from '@/components/Faq';
 import Mock from '@/components/Mock';
-import { Bestsellers, CategoryCount, ProductCount, ServicesStack } from '@/components/HomeLive';
+import { Bestsellers, CategoryCount, ProductCount, ServicesStack, SpotlightBento } from '@/components/HomeLive';
 import { JsonLd, faqSchema } from '@/lib/structuredData';
 import { SERVICES } from '@/data/services';
 
@@ -39,6 +40,8 @@ export default function Home() {
     <>
       <JsonLd data={faqSchema(FAQS)} />
       <Hero />
+
+      <PromoBannerSlider />
 
       <div className="marquee-wrap">
         <Marquee tilt={-2} items={SERVICES} />
@@ -111,6 +114,8 @@ export default function Home() {
       <div className="marquee-wrap">
         <Marquee variant="blue" reverse tilt={1.5} items={['Good print', 'No funny business', 'Proof before print', 'Made in Dubai', 'Sharp colours', 'On time, every time']} />
       </div>
+
+      <SpotlightBento />
 
       {/* Reviews */}
       <section className="section reviews">
