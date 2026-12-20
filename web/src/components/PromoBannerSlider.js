@@ -12,6 +12,7 @@ const SWIPE_THRESHOLD = 48;
 export default function PromoBannerSlider({ compact = false }) {
   const { categories, products, heroSlides = [] } = useCatalog();
   const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState('in'); // 'in' | 'out'
   const [paused, setPaused] = useState(false);
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -19,6 +20,7 @@ export default function PromoBannerSlider({ compact = false }) {
   const sliderRef = useRef(null);
   const pointer = useRef({ active: false, id: null, startX: 0, startY: 0, locked: null, moved: false });
   const wheelCooldown = useRef(0);
+  const swapTimer = useRef(null);
 
   const catImg = (id) => categories.find((c) => c.id === id)?.image ?? null;
   const prodImg = (id) => products.find((p) => p.id === id)?.image ?? null;
@@ -94,16 +96,37 @@ export default function PromoBannerSlider({ compact = false }) {
   const slides = heroSlides.length > 0 ? heroSlides : defaultSlides;
   const total = slides.length;
   const safeIndex = index % total;
-  const next = useCallback(() => setIndex((i) => (i + 1) % total), [total]);
-  const prev = useCallback(() => setIndex((i) => (i - 1 + total) % total), [total]);
+
+  const goTo = useCallback((getNext) => {
+    if (total <= 1) return;
+    if (!compact) {
+      setIndex((i) => (typeof getNext === 'function' ? getNext(i) : getNext));
+      return;
+    }
+    if (swapTimer.current) clearTimeout(swapTimer.current);
+    setPhase('out');
+    swapTimer.current = setTimeout(() => {
+      setIndex((i) => {
+        const nextIdx = typeof getNext === 'function' ? getNext(i) : getNext;
+        return ((nextIdx % total) + total) % total;
+      });
+      setPhase('in');
+      swapTimer.current = null;
+    }, 220);
+  }, [compact, total]);
+
+  const next = useCallback(() => goTo((i) => (i + 1) % total), [goTo, total]);
+  const prev = useCallback(() => goTo((i) => (i - 1 + total) % total), [goTo, total]);
+
+  useEffect(() => () => {
+    if (swapTimer.current) clearTimeout(swapTimer.current);
+  }, []);
 
   useEffect(() => {
-    if (paused || dragging) return undefined;
-    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return undefined;
-    const t = setInterval(next, AUTOPLAY_MS);
-    return () => clearInterval(t);
-  }, [paused, dragging, next]);
+    if (paused || dragging || phase === 'out' || total <= 1) return undefined;
+    const t = setTimeout(next, AUTOPLAY_MS);
+    return () => clearTimeout(t);
+  }, [paused, dragging, phase, safeIndex, total, next]);
 
   const onPointerDown = (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -185,8 +208,6 @@ export default function PromoBannerSlider({ compact = false }) {
         aria-label="Bestsellers showcase"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        onFocusCapture={() => setPaused(true)}
-        onBlurCapture={() => setPaused(false)}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={finishDrag}
@@ -221,11 +242,11 @@ export default function PromoBannerSlider({ compact = false }) {
           />
         </div>
 
-        {/* Paper tray viewport: sheet feeds downwards out of the slot on each slide */}
+        {/* Paper tray viewport: sheet retracts UP into slot, then new sheet feeds DOWN */}
         <div className="press-tray">
           <div
             key={`${active.id}-${safeIndex}`}
-            className="press-sheet"
+            className={`press-sheet ${phase === 'out' ? 'is-retracting' : ''}`}
             style={dragging ? { transform: `translate3d(${dragX * 0.45}px, 0, 0)`, animation: 'none' } : undefined}
           >
             <div className="press-sheet-meta">
@@ -278,7 +299,7 @@ export default function PromoBannerSlider({ compact = false }) {
                       aria-selected={i === safeIndex}
                       className={`press-tab ${i === safeIndex ? 'is-active' : ''}`}
                       style={{ '--tc': s.color }}
-                      onClick={() => setIndex(i)}
+                      onClick={() => { if (i !== safeIndex) goTo(i); }}
                     >
                       {s.short}
                     </button>
