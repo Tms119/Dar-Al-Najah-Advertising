@@ -68,11 +68,7 @@ export default function TypeShowcase({ p, vi, onChoose }) {
   const [group, setGroup] = useState('all');
   const [open, setOpen] = useState(null); // index into `list`
   const pickable = p.variants.length > 1;
-  // types, or else the product's own photos as examples
-  const items = useMemo(
-    () => (pickable ? p.variants : p.images.map((image, k) => ({ name: `${p.name} example ${k + 1}`, image }))),
-    [pickable, p.variants, p.images, p.name],
-  );
+  const items = useMemo(() => (pickable ? p.variants : []), [pickable, p.variants]);
   const groups = pickable ? [...new Set(items.map((x) => x.group).filter(Boolean))] : [];
   const list = useMemo(
     () => items.map((x, i) => [x, i]).filter(([x]) => group === 'all' || x.group === group),
@@ -86,7 +82,7 @@ export default function TypeShowcase({ p, vi, onChoose }) {
     document.getElementById('order')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  if (items.length < 2) return null;
+  if (!pickable || items.length < 2) return null;
 
   return (
     <section className="ts" id={pickable ? 'types' : 'examples'} style={{ '--c': p.color, '--t': p.tint }}>
