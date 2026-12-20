@@ -12,7 +12,7 @@ const SWIPE_THRESHOLD = 48;
 export default function PromoBannerSlider({ compact = false }) {
   const { categories, products, heroSlides = [] } = useCatalog();
   const [index, setIndex] = useState(0);
-  const [phase, setPhase] = useState('in'); // 'in' | 'out'
+  const [stage, setStage] = useState('idle'); // 'idle' | 'up' | 'reset' | 'down'
   const [paused, setPaused] = useState(false);
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -20,7 +20,15 @@ export default function PromoBannerSlider({ compact = false }) {
   const sliderRef = useRef(null);
   const pointer = useRef({ active: false, id: null, startX: 0, startY: 0, locked: null, moved: false });
   const wheelCooldown = useRef(0);
-  const swapTimer = useRef(null);
+  const timers = useRef([]);
+
+  const clearAnimTimers = useCallback(() => {
+    for (const id of timers.current) {
+      clearTimeout(id);
+      cancelAnimationFrame(id);
+    }
+    timers.current = [];
+  }, []);
 
   const catImg = (id) => categories.find((c) => c.id === id)?.image ?? null;
   const prodImg = (id) => products.find((p) => p.id === id)?.image ?? null;
@@ -103,30 +111,39 @@ export default function PromoBannerSlider({ compact = false }) {
       setIndex((i) => (typeof getNext === 'function' ? getNext(i) : getNext));
       return;
     }
-    if (swapTimer.current) clearTimeout(swapTimer.current);
-    setPhase('out');
-    swapTimer.current = setTimeout(() => {
+    clearAnimTimers();
+    setStage('up');
+    // 1. Retract sheet up into the dark printer slot (420ms)
+    const t1 = setTimeout(() => {
       setIndex((i) => {
         const nextIdx = typeof getNext === 'function' ? getNext(i) : getNext;
         return ((nextIdx % total) + total) % total;
       });
-      setPhase('in');
-      swapTimer.current = null;
-    }, 220);
-  }, [compact, total]);
+      setStage('reset');
+      // 2. Brief pause inside the slot (100ms), then print downward (650ms)
+      const t2 = setTimeout(() => {
+        const raf = requestAnimationFrame(() => {
+          setStage('down');
+          const t3 = setTimeout(() => setStage('idle'), 680);
+          timers.current.push(t3);
+        });
+        timers.current.push(raf);
+      }, 100);
+      timers.current.push(t2);
+    }, 420);
+    timers.current.push(t1);
+  }, [compact, total, clearAnimTimers]);
 
   const next = useCallback(() => goTo((i) => (i + 1) % total), [goTo, total]);
   const prev = useCallback(() => goTo((i) => (i - 1 + total) % total), [goTo, total]);
 
-  useEffect(() => () => {
-    if (swapTimer.current) clearTimeout(swapTimer.current);
-  }, []);
+  useEffect(() => clearAnimTimers, [clearAnimTimers]);
 
   useEffect(() => {
-    if (paused || dragging || phase === 'out' || total <= 1) return undefined;
+    if (paused || dragging || stage !== 'idle' || total <= 1) return undefined;
     const t = setTimeout(next, AUTOPLAY_MS);
     return () => clearTimeout(t);
-  }, [paused, dragging, phase, safeIndex, total, next]);
+  }, [paused, dragging, stage, safeIndex, total, next]);
 
   const onPointerDown = (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -242,12 +259,11 @@ export default function PromoBannerSlider({ compact = false }) {
           />
         </div>
 
-        {/* Paper tray viewport: sheet retracts UP into slot, then new sheet feeds DOWN */}
+        {/* Paper tray viewport: sheet retracts UP into slot, then new sheet prints DOWN */}
         <div className="press-tray">
           <div
-            key={`${active.id}-${safeIndex}`}
-            className={`press-sheet ${phase === 'out' ? 'is-retracting' : ''}`}
-            style={dragging ? { transform: `translate3d(${dragX * 0.45}px, 0, 0)`, animation: 'none' } : undefined}
+            className={`press-sheet stage-${stage}`}
+            style={dragging ? { transform: `translate3d(${dragX * 0.45}px, 0, 0)`, transition: 'none' } : undefined}
           >
             <div className="press-sheet-meta">
               <span className="press-sheet-cat">
