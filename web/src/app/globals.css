@@ -347,8 +347,8 @@ input, select, textarea { font: inherit; color: inherit; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 .marquee-row { display: flex; flex: none; }
 .marquee-item {
-  display: inline-flex; align-items: center; gap: clamp(15px, 2.55vw, 30.5px); padding: clamp(13.5px, 1.7vw, 20.5px) 0 clamp(13.5px, 1.7vw, 20.5px) clamp(15px, 2.55vw, 30.5px);
-  font-family: var(--f-display); font-weight: 800; font-size: clamp(22px, 3.4vw, 46px); text-transform: uppercase; line-height: 1;
+  display: inline-flex; align-items: center; gap: clamp(13px, 2.15vw, 26px); padding: clamp(11.5px, 1.45vw, 17.5px) 0 clamp(11.5px, 1.45vw, 17.5px) clamp(13px, 2.15vw, 26px);
+  font-family: var(--f-display); font-weight: 800; font-size: clamp(18.5px, 2.9vw, 39px); text-transform: uppercase; line-height: 1;
   font-variation-settings: 'wdth' 78; white-space: nowrap;
 }
 .marquee-dot { width: 0.42em; height: 0.42em; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px currentColor; }
@@ -392,22 +392,6 @@ input, select, textarea { font: inherit; color: inherit; }
   min-height: min(520px, calc(100svh - 140px)); padding: clamp(22px, 3.4vh, 46px) clamp(24px, 3.6vw, 48px); border-radius: var(--r-lg);
   background: var(--t); overflow: hidden;
   box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.6) inset, 0 -20px 40px -30px rgba(0, 0, 0, 0.25);
-}
-@media (max-height: 780px) {
-  .stack-card {
-    min-height: auto;
-    padding: clamp(16px, 2.6vh, 28px) clamp(20px, 3vw, 38px);
-    gap: clamp(14px, 2vw, 22px);
-  }
-  .stack-card h3 { margin: 8px 0 6px; font-size: clamp(26px, 4.6vh, 48px); }
-  .stack-card p { margin: 0 0 12px; font-size: clamp(13px, 2vh, 16px); }
-  .stack-chips { margin-bottom: 14px; gap: 5px; }
-  .stack-chips .chip { font-size: 12px; padding: 4px 10px; }
-  .stack-art { min-height: 0; height: clamp(190px, 44vh, 320px); }
-  .stack-card .btn { --h: clamp(40px, 6vh, 48px); padding: 0 20px; font-size: 14px; }
-}
-@media (max-height: 460px) {
-  .stack-card { position: relative; top: auto; }
 }
 .stack-top { display: flex; align-items: center; gap: 14px; }
 .stack-num { font-family: var(--f-display); font-weight: 800; font-size: 18px; color: var(--c); }
@@ -798,9 +782,8 @@ a.c-card > span { position: absolute; top: 16px; right: 18px; opacity: 1; font-s
   .pdp-gallery { position: static; }
   .faq-wrap { grid-template-columns: 1fr; }
   .faq-wrap .section-head { position: static; }
-  .stack-card { grid-template-columns: 1fr; }
-  .stack-art { min-height: 260px; order: -1; }
-  .stack-mock { width: min(52%, 260px); }
+  .stack-card { grid-template-columns: 1.05fr 0.95fr; padding: clamp(20px, 3vw, 32px); }
+  .stack-mock { width: min(65%, 260px); }
 }
 
 @media (max-width: 760px) {
@@ -828,8 +811,8 @@ a.c-card > span { position: absolute; top: 16px; right: 18px; opacity: 1; font-s
   .hero-quick > span { width: 100%; }
   .scroll-text { padding: 30px 0; }
   .float-pill { font-size: 11px; padding: 6px 12px; }
-  .stack-card { position: relative; top: 0; min-height: 0; }
-  .stack-art { min-height: 200px; }
+  .stack-card { grid-template-columns: 1fr; position: relative; top: 0; min-height: 0; }
+  .stack-art, .stack-art-photo { min-height: 220px; height: auto; aspect-ratio: 16 / 10; order: -1; }
   .p-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .p-card-body { flex-direction: column; gap: 4px; }
   .p-card-body h3 { font-size: 15px; }
@@ -913,6 +896,22 @@ a.c-card > span { position: absolute; top: 16px; right: 18px; opacity: 1; font-s
 .stack-art-photo { position: relative; border-radius: calc(var(--r-lg) - 10px); overflow: hidden; min-height: 360px; }
 .stack-art-photo img { object-fit: cover; transition: transform 0.9s var(--ease); }
 .stack-card:hover .stack-art-photo img { transform: scale(1.04); }
+@media (max-height: 780px) {
+  .stack-card {
+    min-height: auto;
+    padding: clamp(16px, 2.5vh, 26px) clamp(20px, 3vw, 36px);
+    gap: clamp(14px, 2vw, 22px);
+  }
+  .stack-card h3 { margin: 8px 0 6px; font-size: clamp(24px, 4.4vh, 46px); }
+  .stack-card p { margin: 0 0 10px; font-size: clamp(13px, 1.9vh, 15.5px); }
+  .stack-chips { margin-bottom: 12px; gap: 5px; }
+  .stack-chips .chip { font-size: 12px; padding: 4px 10px; }
+  .stack-art, .stack-art-photo { min-height: 0; height: clamp(170px, 42vh, 290px); }
+  .stack-card .btn { --h: clamp(38px, 5.6vh, 46px); padding: 0 18px; font-size: 13.5px; }
+}
+@media (max-height: 460px) {
+  .stack-card { position: relative; top: auto; }
+}
 
 /* 404 / error */
 .nf-inner { position: relative; padding-top: 40px; padding-bottom: 40px; }
