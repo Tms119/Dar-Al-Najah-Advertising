@@ -1,21 +1,22 @@
 # Dar Al Najah Advertising
 
-The website and internal dashboard for **Dar Al Najah Advertising**, a printing, signboard, embroidery, gifting, sticker, exhibition and woven label business in Dubai.
+**Production storefront, custom CMS, invoicing suite, and AI Mockup Studio** engineered for **Dar Al Najah Advertising** — a full-service commercial printing, signage, embroidery, gifting, and woven-label studio in Dubai, UAE.
 
-Customers browse a live product catalogue and talk to the shop on WhatsApp. Staff run the business from a private admin dashboard: products, specifications and menus, invoices with PDF and WhatsApp sending, and access passes for the **Mockup Studio**, an invite-only workspace where customers generate AI mockups of their logo on a product.
+Built for zero-friction B2B WhatsApp lead conversion on the storefront and complete day-to-day operations in a staff-only back office — running at edge speed on **Next.js 16 + React 19 (Vercel)** backed by **Cloudflare Workers, D1, R2, and Workers AI**.
 
-**Live site:** [daralnajahadv.ae](https://daralnajahadv.ae)
+**Live production:** [daralnajahadv.ae](https://daralnajahadv.ae)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Cloudflare](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1%20%2B%20R2-F38020?logo=cloudflare&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-backend-3178C6?logo=typescript&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-hosting-black?logo=vercel)
+![TypeScript](https://img.shields.io/badge/TypeScript-Edge%20API-3178C6?logo=typescript&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-Edge%20Frontend-black?logo=vercel)
 
 ---
 
 ## Contents
 
+- [Engineering highlights](#engineering-highlights)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Tech stack](#tech-stack)
@@ -29,40 +30,38 @@ Customers browse a live product catalogue and talk to the shop on WhatsApp. Staf
 
 ---
 
+## Engineering highlights
+
+- **Edge-first full-stack architecture:** Migrated the entire data, media, and AI layer to a custom TypeScript **Cloudflare Worker** backed by **D1 (SQLite)** and **R2** object storage — engineered to handle 10k+ monthly visitors and daily catalogue edits within free-tier compute/egress budgets.
+- **ISR + event-driven cache invalidation:** Public catalogue and product pages are statically cached on Vercel and invalidated on demand via Next.js cache tags (`revalidateTag` / `revalidatePath`) the moment staff save an edit — giving near-instant updates with zero client polling.
+- **Zero-dependency bespoke design system:** Hand-crafted CSS token system (warm paper base, CMYK accents, fluid `clamp()` typography, viewport-height-aware sticky stacking cards, and an interactive print-press hero proof slider) with automatic reduced-motion / low-end device adaptation.
+- **Zero-waste navigation UX:** Large 400+ item grids keep `prefetch={false}` and pair a deduplicated **intent-prefetch link** (hover pause / pointerdown) with a deterministic **navigation preloader** that dismisses only after destination data mounts at `scrollY = 0`.
+- **End-to-end operational tooling:** Built a complete staff dashboard covering hierarchical catalogue CRUD, Hero banner curation, per-product editable specifications, UAE 5% VAT invoicing with lazy-loaded browser PDF generation, and quota-enforced AI mockup passes.
+
+---
+
 ## Features
 
-### Public website
+### Public storefront
 
-- **Live catalogue**: over 400 products and sub-types across Printing Services, Digital & Offset Printing, Woven Labels, Signboard & PVC Sticker, Customised Gift Items, Stickers & Graphics, Exhibition Stands, Fabric Printing and Vehicle Branding. The mega menu, footer, home page and catalogue are driven by Cloudflare D1, with instant on-demand cache revalidation whenever an admin makes an edit.
-- **Home showcases**: a responsive promotional banner slideshow below the hero, featured bestsellers slider, sticky category stack, asymmetric spotlight bento grid, Google reviews and FAQ.
-- **Woven Labels page** (`/woven-labels`): laid out like the other category pages (tabs, search, group chips), with 21 label styles in four groups (label types, folds and finishes, labels by product, manufacturing and supply), each with a photo, description and WhatsApp button.
-- **Exhibition Stands page** (`/exhibitions`): gallery showcase of booths, pop-up displays and event signage.
-- **Product pages**: gallery photos (or SVG illustrations), editable specifications, options, and "Often ordered together" recommendations. There are no prices online: every product has an "Ask on WhatsApp" button with a pre-filled message.
-- **WhatsApp first**: the header, hero, product pages, contact page and a floating button all open a WhatsApp chat with the shop.
-- **Motion & navigation UX**: smooth scroll reveals, marquees, throttled intent prefetching and a full-screen navigation preloader. A "lite" mode reduces effects on low-end devices, data saver or reduced motion.
-- **SEO**: per-page metadata, a generated sitemap and robots file, an Open Graph image, `llms.txt`, and `LocalBusiness` / `Service` / `BreadcrumbList` structured data.
-- **Responsive**: designed for phones, tablets and desktop.
+- **Dynamic catalogue (400+ products & sub-types):** Covers Printing Services, Digital & Offset Printing, Woven Labels, Signboard & PVC Sticker, Customised Gift Items, Stickers & Graphics, Exhibition Stands, Fabric Printing, and Vehicle Branding. Navigation, search, category counts, and home showcases are all database-driven.
+- **Editorial home experience:** Split hero with an animated print-press **Bestsellers** proof slider (touch/mouse drag, trackpad swipe, and quick-jump tabs), featured product slider, scroll-driven reveal typography, viewport-adaptive sticky category cards, asymmetric spotlight bento grid, Google reviews, and FAQ.
+- **Dedicated showcase pages:** Custom Woven Labels showcase (`/woven-labels`) and Exhibition Stands gallery (`/exhibitions`).
+- **WhatsApp-first conversion:** Every product page includes gallery thumbnails, customizable specifications, "Often ordered together" recommendations, and pre-filled WhatsApp quote CTAs.
+- **Technical SEO & AI discoverability:** Per-route metadata, dynamic `sitemap.xml`, `robots.txt`, generated Open Graph image, `llms.txt`, and JSON-LD structured data (`LocalBusiness`, `Service`, `BreadcrumbList`, `FAQPage`).
 
-### Admin dashboard (`/admin`, staff only)
+### Staff admin dashboard (authenticated)
 
-- **Products & specifications**: create and edit products and sub-types with descriptions, reorderable WebP photo uploads to R2, editable specification rows (toggleable per row), illustrations, featured and live toggles, and placement in one or more menu groups.
-- **Menu & categories**: manage categories and groups, reorder everything, and hide a category in one click.
-- **Invoices**:
-  - catalogue products or custom lines, 5% UAE VAT, discounts and due dates
-  - sequential numbering (`INV-2026-0001`) and a draft, issued, paid or void lifecycle
-  - **PDF download** in the site's visual style, generated in the browser
-  - **WhatsApp sending** to the customer's own number, with a ready message and the PDF
-  - list view with clickable rows, quick actions (download, WhatsApp, mark paid with undo), overdue tracking, sortable columns and per-customer history
-- **Studio access**: create a pass for a customer (a 10 character code, 3 generations), copy the code or a direct link, see usage, top up, switch off or delete, and browse every mockup generated.
-- **Team**: staff accounts are created by an existing admin. There is no public sign-up.
-- **Responsive admin**: a sidebar on desktop, an icon rail on tablets, and a drawer with a fixed action bar on phones.
+- **Catalogue & specifications CMS:** Create/edit products and sub-types, reorder WebP galleries in R2 with automatic orphan cleanup, toggle per-row specifications, and manage multi-group menu placements.
+- **Hero banner manager:** Search, add, reorder, customize captions, and publish featured products directly to the home page hero press slider.
+- **Menu & category organizer:** Create, reorder, and toggle visibility of categories and groups.
+- **Invoicing suite:** Catalogue or custom line items, 5% UAE VAT, discounts, sequential yearly numbering, draft/issued/paid/void lifecycle, client-side PDF generation (`@react-pdf/renderer`), and direct WhatsApp dispatch.
+- **Mockup Studio pass management:** Issue invite-only passes with usage quotas, inspect generated assets, and revoke access instantly.
+- **Team management:** Admin-provisioned staff accounts with immediate session revocation.
 
-### Mockup Studio (`/studio`, invite only)
+### AI Mockup Studio (invite-only)
 
-- Part of the main site (same menu, footer and WhatsApp button) but invite only: it asks for an access code before anything else. It can also be served from its own subdomain (for example `studio.daralnajahadv.ae`).
-- Customers enter their access code (or open the link they were sent). Each pass allows **3 generations**, shown as remaining count.
-- They drop a product photo (or describe one) plus a logo and/or text, choose the placement, scene and shape, add extra instructions, and get a photorealistic print mockup in a few seconds. Failed attempts don't use up a generation.
-- Their mockups stay in a personal gallery for download. When the pass runs out, they're invited to message the shop on WhatsApp.
+- Customers unlock the studio with a staff-issued pass, upload a product reference and brand logo/text, choose placement and lighting style, and generate photorealistic print mockups powered by **Cloudflare Workers AI (FLUX)** with automatic quota refund on generation failure.
 
 ---
 
@@ -70,44 +69,40 @@ Customers browse a live product catalogue and talk to the shop on WhatsApp. Staf
 
 ```mermaid
 flowchart LR
-    subgraph Browser
-        Site["Public site<br/>(React Server + Client Components)"]
-        Admin["Admin dashboard<br/>(Client Components)"]
-        Studio["/studio<br/>Mockup Studio UI"]
+    subgraph Client["Browser"]
+        Store["Public Storefront<br/>(RSC + Client Islands)"]
+        Admin["Admin Dashboard<br/>(SPA Shell)"]
+        Studio["AI Mockup Studio<br/>(Invite-Only)"]
     end
 
-    subgraph Vercel["Vercel (Next.js 16)"]
-        SSR["ISR + Tagged Cache<br/>(catalogCache.js)"]
-        Proxy["proxy.js<br/>guards /admin"]
-        ApiProxy["/api/admin/* & /api/auth/*<br/>httpOnly cookies + revalidateTag"]
-        StudioProxy["/api/studio/*<br/>IP + server key forwarding"]
+    subgraph Frontend["Vercel (Next.js 16 App Router)"]
+        ISR["ISR + Tagged Cache"]
+        Guard["Middleware Route Guard"]
+        Proxy["Authenticated API Proxy<br/>(httpOnly Cookies + On-Demand Revalidation)"]
     end
 
-    subgraph Cloudflare["Cloudflare Edge"]
-        Worker["Cloudflare Worker API<br/>(TypeScript)"]
+    subgraph Edge["Cloudflare Edge"]
+        Worker["TypeScript Worker API"]
         D1[("Cloudflare D1<br/>(SQLite)")]
-        R2[("Cloudflare R2<br/>(WebP media + Edge Cache)")]
-        AI["Cloudflare Workers AI<br/>(FLUX.2 image model)"]
+        R2[("Cloudflare R2<br/>(WebP Media + Edge Cache)")]
+        AI["Workers AI<br/>(FLUX Image Generation)"]
     end
 
-    Site -->|cached SSR / ISR| SSR --> Worker
-    Site -->|images| R2
-    Admin --> Proxy
-    Admin --> ApiProxy --> Worker
-    Studio --> StudioProxy --> Worker --> AI
+    Store -->|cached SSR / ISR| ISR --> Worker
+    Store -->|immutable WebP| R2
+    Admin --> Guard
+    Admin --> Proxy --> Worker
+    Studio --> Proxy --> Worker --> AI
     Worker --> D1
     Worker --> R2
 ```
 
-### How it fits together
+### Key architectural flows
 
-1. **Rendering & caching.** Public pages render on the server with Next.js ISR and tagged caching (`unstable_cache` with tag `catalog`). All storefront views share the cached catalogue via `CatalogProvider`.
-2. **Instant updates on edit.** Every admin mutation runs through Next.js route handlers under `/api/admin/*`, which forward the authenticated request to the Cloudflare Worker and immediately call `revalidateTag('catalog')` and `revalidatePath(...)` so live edits appear right away without burning free-tier limits.
-3. **Cloudflare Worker backend.** A single TypeScript Worker (`cf-worker/`) handles public catalogue reads, staff authentication, admin CRUD, invoicing, R2 media streaming (with Cloudflare Edge Cache), and Mockup Studio generation.
-4. **Auth.** Staff sign in with username and password (`PBKDF2` password hashes + `SHA-256` hashed session tokens in D1). Next.js route handlers store sessions in `httpOnly` cookies, and `src/proxy.js` protects `/admin`.
-5. **No online pricing.** Products hold only presentation data (name, description, photos, specifications, menu placement). Every enquiry goes to WhatsApp.
-6. **Invoices.** Invoices are stored in D1 with totals recomputed server-side on every save. PDFs are generated on demand in the browser with `@react-pdf/renderer`, and WhatsApp sending uses `wa.me` links.
-7. **Mockup Studio.** Requests pass through `/api/studio/*` with visitor IP and a server-only key. The Worker enforces per-pass and daily limits, calls Cloudflare Workers AI (`FLUX.2`), saves outputs to R2, and refunds the pass if generation fails.
+1. **Read path (Storefront):** Server Components fetch the catalogue through a tagged server cache (`catalog`). All storefront UI (header mega-menu, hero slider, search, product grids) consumes one hydrated context (`CatalogProvider`), minimizing edge reads.
+2. **Write path (Admin CMS):** Staff edits go through Next.js API route handlers that validate the `httpOnly` session cookie, forward the request over a server-to-server authenticated channel to the Worker, and immediately trigger `revalidateTag` / `revalidatePath` on success.
+3. **Media pipeline:** Uploaded images are stored in Cloudflare R2 as optimized WebP assets and streamed through the Worker with immutable edge caching (`Cache-Control: public, max-age=31536000, immutable`). Replaced or deleted assets are garbage-collected automatically.
+4. **AI pipeline:** Mockup requests pass through server-side quota enforcement and transactional usage accounting before invoking Cloudflare Workers AI, persisting outputs to R2 for gallery download.
 
 ---
 
@@ -115,21 +110,17 @@ flowchart LR
 
 | Layer | Technology |
 |---|---|
-| Languages | **JavaScript** (frontend, React/JSX), **TypeScript** (Cloudflare Worker backend), **CSS** |
-| Framework | **Next.js 16** (App Router, Server Components, ISR, route handlers, Turbopack) |
-| UI | **React 19**, hand-written CSS with design tokens (no UI framework), inline SVG illustrations |
-| Fonts | Bricolage Grotesque (display) and Inter Tight (body) via `next/font` |
-| Backend API | **Cloudflare Workers** (TypeScript) |
+| Languages | **JavaScript / JSX** (frontend), **TypeScript** (Cloudflare Worker API), **CSS** |
+| Frontend framework | **Next.js 16** (App Router, Server Components, ISR, Route Handlers, Turbopack) |
+| UI & styling | **React 19**, hand-written CSS design-token system (zero UI framework bloat), inline SVG |
+| Typography | Bricolage Grotesque (display) & Inter Tight (body) via `next/font` |
+| Edge API | **Cloudflare Workers** (TypeScript) |
 | Database | **Cloudflare D1** (SQLite with parameterized prepared statements) |
-| Media storage | **Cloudflare R2** (WebP images served with immutable edge caching) |
-| Authentication | Custom **PBKDF2 + SHA-256 session tokens** in D1 with `httpOnly` cookies (no public sign-up) |
-| PDF generation | `@react-pdf/renderer` (in the browser, loaded on demand) |
-| AI image generation | **Cloudflare Workers AI** (FLUX.2 / FLUX models) |
-| Messaging | WhatsApp click-to-chat links (`wa.me`) |
-| Hosting | **Vercel** (Next.js frontend), **Cloudflare** (Workers, D1, R2, AI) |
-| Analytics | Vercel Analytics and Speed Insights |
-| Code quality | ESLint (Next.js core-web-vitals rules), TypeScript type checking |
-| Source control | Git and GitHub; pushing to `main` deploys the frontend automatically |
+| Object storage | **Cloudflare R2** (WebP media + Cloudflare Edge Cache) |
+| Authentication | Custom **PBKDF2** password hashing + **SHA-256** hashed session tokens in D1 with `httpOnly` cookies |
+| PDF engine | `@react-pdf/renderer` (dynamically imported in the browser on demand) |
+| Generative AI | **Cloudflare Workers AI** (FLUX image models) |
+| Hosting & observability | **Vercel** (frontend, Analytics, Speed Insights), **Cloudflare** (Workers observability & traces) |
 
 ---
 
@@ -139,51 +130,49 @@ flowchart LR
 erDiagram
     categories ||--o{ groups : contains
     groups ||--o{ product_groups : lists
-    products ||--o{ product_groups : "appears in"
+    products ||--o{ product_groups : "placed in"
     products ||--o{ products : "sub-types (parent_id)"
     users ||--o{ sessions : authenticates
     users ||--o{ invoices : creates
     users ||--o{ studio_passes : issues
-    studio_passes ||--o{ mockups : "generated with"
+    studio_passes ||--o{ mockups : produces
 
     categories { string id string slug string name string color int is_active int sort_order }
     groups { string id string category_id string name int sort_order }
     products { string id string slug string name string description string image_keys string specs int is_active int is_featured string parent_id }
     product_groups { string id string product_id string group_id int is_primary int sort_order }
-    studio_passes { string id string label string code int used int max_uses int is_active }
-    invoices { string id string number string status string customer_json string items_json real total }
-    mockups { string id string pass_id string image_key string object_label string text string model }
+    site_settings { string key string value int updated_at }
+    studio_passes { string id string label string code int used int gen_limit int is_active }
+    invoices { string id string number string status string customer string items real total }
+    mockups { string id string pass_id string storage_key string object_label string model }
 ```
 
-- A product can appear in **several menu groups** (`product_groups`). One placement is the **primary** one, which sets its breadcrumb and accent colour.
-- Sub-types (such as specific paper sizes or templates) reference their parent product via `parent_id`.
-- Empty groups or inactive categories are omitted automatically from public responses.
-- `counters` holds the per-year invoice sequence, `invoice_settings` holds company invoice details, and `sign_in_guards` tracks brute-force lockouts.
+- **Multi-group placement:** Products can appear in multiple menu groups via `product_groups`, with one primary group defining breadcrumb hierarchy and accent colour.
+- **Parent / sub-type hierarchy:** Variants and formats (e.g., paper sizes or templates) link cleanly to a parent range via `parent_id`.
+- **Dynamic site configuration:** `site_settings` stores curated storefront configuration (such as the admin-managed Hero banner lineup), while `counters`, `invoice_settings`, and `sign_in_guards` handle invoice sequencing, business details, and login lockouts.
 
-The full SQL schema is in [`cf-worker/schema.sql`](cf-worker/schema.sql).
+See [`cf-worker/schema.sql`](cf-worker/schema.sql) for the full SQLite schema.
 
 ---
 
 ## Security
 
-- **No public sign-up.** Staff accounts can only be created by an existing admin (Team page) or via an internal bootstrap endpoint protected by a server-only secret. Deleting an account revokes active sessions immediately.
-- **Server-side authorization.** Every `/admin/*` endpoint verifies a valid admin bearer token (`requireAdmin`) plus a shared server-to-server `x-api-secret` header so browsers never call privileged Worker routes directly.
-- **Brute-force protection.** Password attempts are rate-limited and locked out via `sign_in_guards` in D1, and error messages never reveal which usernames exist.
-- **SQL injection protection.** Every D1 query uses strictly parameterized `.prepare(...).bind(...)` statements — user input is never interpolated into SQL.
-- **Mockup Studio protection.** Access codes are verified only through `/api/studio/session` with visitor IP and a server-only key, hashed session tokens (`SHA-256`), expiry enforcement, and transactional usage accounting.
-- **Content Security Policy.** Strict CSP headers on the public site, separate policy for admin PDF rendering, plus `frame-ancestors 'none'`, `nosniff`, and strict referrer policy.
-- **Uploads.** Image uploads are validated by content type and size, converted/stored in R2, and orphaned images are cleaned up when replaced or deleted.
-- **Secrets hygiene.** API keys, Worker secrets, and admin credentials live exclusively in Cloudflare Worker secrets and Vercel environment variables. `.env*` files are git-ignored and never committed.
+- **Zero public sign-up:** Staff accounts are provisioned exclusively by existing admins; account deletion immediately invalidates active sessions.
+- **Defense-in-depth API boundary:** Privileged Worker routes require both a verified session token and a server-to-server shared secret, ensuring browsers only communicate through the Next.js proxy layer.
+- **Brute-force mitigation:** Failed login attempts are tracked and rate-limited in D1 with generic error responses that prevent username enumeration.
+- **SQL injection immunity:** 100% parameterized prepared statements (`.prepare(...).bind(...)`) across all D1 queries, plus strict server-side input validation and total recalculation on invoices.
+- **Hardened HTTP headers:** Strict Content Security Policy (tailored per storefront/admin context), `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, and strict referrer policy.
+- **Secrets management:** All credentials, API keys, and signing secrets are injected exclusively via Cloudflare Worker secrets and Vercel environment variables. `.env*` files are git-ignored.
 
 ---
 
 ## Performance
 
-- **ISR + tagged caching.** Public catalogue and product pages are cached on Vercel and revalidated only when an admin edits data, keeping Worker and D1 reads minimal even under high traffic.
-- **Edge-cached WebP media.** Product and category images are optimized to WebP and served from Cloudflare R2 with `Cache-Control: public, max-age=31536000, immutable` and Cloudflare Edge Cache.
-- **Zero-waste prefetching.** Large product grids keep `prefetch={false}` and use throttled intent prefetching (180ms hover pause or pointerdown, deduplicated and capped per session) paired with an instant navigation preloader.
-- **On-demand heavy bundles.** `@react-pdf/renderer` is lazy-loaded only when staff generate an invoice PDF.
-- **Adaptive motion.** Animations run on CSS and `requestAnimationFrame`, pause off-screen, and automatically scale down on low-end devices, data saver, or `prefers-reduced-motion`.
+- **Minimal origin compute:** ISR + tagged cache invalidation means visitor traffic is served from cached renders rather than hitting D1 on every page view.
+- **Immutable edge media:** WebP-compressed assets served from R2 with 1-year immutable headers and Cloudflare Edge Cache.
+- **Intent-based prefetching:** Product grids avoid eager prefetch storms (`prefetch={false}`), prefetching only after deliberate hover/pointer intent with session deduplication and caps.
+- **Code-split heavy dependencies:** Browser PDF generation (`@react-pdf/renderer`) is lazy-loaded only when invoked.
+- **Adaptive motion:** Animations run on GPU-composited transforms, pause off-screen, and automatically scale down under `prefers-reduced-motion` or low-end device heuristics.
 
 ---
 
@@ -193,46 +182,43 @@ The full SQL schema is in [`cf-worker/schema.sql`](cf-worker/schema.sql).
 .
 ├── cf-worker/                 Cloudflare Worker backend (TypeScript)
 │   ├── src/
-│   │   ├── index.ts           Router, security middleware, CORS & internal endpoints
-│   │   ├── catalog.ts         Public catalogue, product and category endpoints
-│   │   ├── admin.ts           Staff CRUD for categories, groups, products & specs
-│   │   ├── authRoutes.ts      Sign-in, sign-out, session & password management
+│   │   ├── index.ts           HTTP router, auth boundary & CORS
+│   │   ├── catalog.ts         Public catalogue, product & category handlers
+│   │   ├── admin.ts           Admin CMS CRUD (categories, groups, products, specs, hero banner)
+│   │   ├── authRoutes.ts      Staff authentication & session management
 │   │   ├── invoices.ts        Invoicing & invoice settings
-│   │   ├── studio.ts          Mockup Studio passes, generation & gallery
-│   │   ├── media.ts           R2 media upload & edge-cached streaming
-│   │   └── crypto.ts, utils.ts Password hashing, token helpers & input validation
+│   │   ├── studio.ts          AI Mockup Studio pass & generation handlers
+│   │   ├── media.ts           R2 media upload & edge-cached delivery
+│   │   └── crypto.ts, utils.ts Password hashing, token crypto & validators
 │   ├── schema.sql             Cloudflare D1 SQLite schema
-│   ├── wrangler.jsonc         Worker, D1, R2 and AI bindings
-│   └── scripts/               Seeding & AI photo maintenance scripts
-├── design/brand/              Original logo artwork
-└── web/                       Next.js frontend (Vercel root directory)
+│   └── wrangler.jsonc         Worker, D1, R2 & AI binding config
+├── design/brand/              Brand logo source artwork
+└── web/                       Next.js 16 frontend (Vercel root directory)
     ├── src/
-    │   ├── app/(site)/        Public pages: home, catalogue, product, exhibitions, woven labels, studio, contact
-    │   ├── app/admin/         Admin dashboard pages
-    │   ├── app/api/           Next.js proxy routes (/api/admin, /api/auth, /api/studio)
-    │   ├── components/        Site UI (Header, Hero, PromoBannerSlider, HomeLive, IntentLink, NavigationPreloader…)
-    │   ├── components/admin/  Admin editors, specification manager, invoice PDF & shell
-    │   ├── components/studio/ Mockup Studio UI
-    │   ├── lib/               Server cache (catalogCache.js), Worker client (cfApi.js), search & helpers
-    │   ├── data/              Business info, exhibitions gallery & pairings
-    │   └── proxy.js           Guards /admin routes
-    ├── public/                Static assets, logos, exhibition photos & fonts
-    ├── next.config.mjs        Security headers and image configuration
-    └── eslint.config.mjs      Lint rules
+    │   ├── app/(site)/        Public storefront routes (home, catalogue, product, exhibitions, woven labels, studio, contact)
+    │   ├── app/admin/         Staff dashboard routes (overview, products, specs, menu, hero banner, invoices, studio, team)
+    │   ├── app/api/           Server-side proxy routes & cache revalidation triggers
+    │   ├── components/        Storefront UI (Header, Hero, PromoBannerSlider, HomeLive, IntentLink, NavigationPreloader…)
+    │   ├── components/admin/  Admin editors, specification manager, browser PDF generator & shell
+    │   ├── components/studio/ AI Mockup Studio interface
+    │   ├── lib/               Server cache, Worker client, fuzzy search & helpers
+    │   └── proxy.js           Edge route protection for staff routes
+    ├── public/                Static assets, fonts, logos & exhibition photography
+    └── next.config.mjs        Security headers & image settings
 ```
 
 ---
 
 ## Getting started
 
-**Requirements:** Node.js 22 or newer, and a free [Cloudflare](https://cloudflare.com) account.
+**Prerequisites:** Node.js 22+ and a Cloudflare account (Wrangler CLI).
 
 ### 1. Run the Cloudflare Worker locally
 
 ```bash
 cd cf-worker
 npm install
-npx wrangler d1 execute <your-d1-db-name> --local --file=schema.sql
+npx wrangler d1 execute <d1-database-name> --local --file=schema.sql
 npx wrangler dev
 ```
 
@@ -241,47 +227,36 @@ npx wrangler dev
 ```bash
 cd web
 npm install
-cp .env.example .env.local
+cp .env.example .env.local   # populate local Worker URL & secrets (never commit .env.local)
 npm run dev
 ```
-
-Configure `web/.env.local` with your local/remote Worker URL and shared secrets (never commit `.env.local`):
-
-| Variable | Purpose |
-|---|---|
-| `CF_API_URL` | Base URL of your Cloudflare Worker API |
-| `CF_API_SECRET` | Shared server-to-server secret between Next.js and the Worker |
-| `NEXT_PUBLIC_SITE_URL` | Canonical public URL of the website |
-| `STUDIO_SERVER_KEY` | Shared secret for Mockup Studio session requests |
-
-Sign in to the dashboard at `http://localhost:3000/admin`.
 
 ---
 
 ## Scripts
 
-Run frontend scripts from `web/`:
+**Frontend (`web/`):**
 
-| Command | What it does |
+| Command | Purpose |
 |---|---|
-| `npm run dev` | Start the Next.js development server |
-| `npm run build` | Production build |
-| `npm run lint` | Run ESLint |
+| `npm run dev` | Start Next.js development server (Turbopack) |
+| `npm run build` | Build production bundle & static routes |
+| `npm run lint` | Run ESLint (Next.js core-web-vitals) |
 
-Run backend scripts from `cf-worker/`:
+**Backend (`cf-worker/`):**
 
-| Command | What it does |
+| Command | Purpose |
 |---|---|
-| `npx wrangler dev` | Run the Cloudflare Worker locally with local D1/R2 |
-| `npx wrangler deploy` | Deploy the Cloudflare Worker |
-| `npx tsc --noEmit` | Type-check the Worker backend |
+| `npx wrangler dev` | Run Worker locally with local D1 & R2 emulation |
+| `npx wrangler deploy` | Deploy Worker to Cloudflare Edge |
+| `npx tsc --noEmit` | Type-check TypeScript backend |
 
 ---
 
 ## Deployment
 
-- **Frontend (Vercel):** Pushing to `main` deploys automatically on **Vercel** (Root Directory `web`). Configure `CF_API_URL`, `CF_API_SECRET`, `NEXT_PUBLIC_SITE_URL`, and `STUDIO_SERVER_KEY` in Vercel project settings.
-- **Backend (Cloudflare):** Deploy `cf-worker/` with `npx wrangler deploy`, apply schema changes with `npx wrangler d1 execute <db-name> --remote --file=schema.sql`, and store secrets (`CF_API_SECRET`, `STUDIO_SERVER_KEY`) via `npx wrangler secret put`.
+- **Frontend (Vercel):** Continuous deployment from `main` (Root Directory: `web`). Environment variables and shared secrets are configured in Vercel project settings.
+- **Backend (Cloudflare):** Deployed via Wrangler (`cf-worker/`) with D1 migrations applied remotely and all runtime secrets stored via `wrangler secret put`.
 
 ---
 
