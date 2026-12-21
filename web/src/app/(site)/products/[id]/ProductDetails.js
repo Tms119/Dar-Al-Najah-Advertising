@@ -66,7 +66,7 @@ export default function ProductDetails({ p }) {
       <div className="pdp-panel">
         <span className="pill pill-solid" style={{ background: p.color }}>{p.group}</span>
         <h1 className="display lg">{p.name}</h1>
-        <p className="pdp-desc">{p.desc}</p>
+        {p.desc && <p className="pdp-desc">{p.desc}</p>}
 
         <ProductOptions p={p} vi={vi} picks={picks} onPick={pick} />
 

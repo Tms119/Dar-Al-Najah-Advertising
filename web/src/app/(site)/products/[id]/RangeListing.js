@@ -26,7 +26,7 @@ export default function RangeListing({ p, range, pairs }) {
       <header className="cat-head" style={{ '--c': p.color }}>
         <span className="eyebrow">{p.group}</span>
         <h1 className="display xl">{p.name}</h1>
-        <p className="muted">{p.desc}</p>
+        {p.desc && <p className="muted">{p.desc}</p>}
       </header>
 
       {groups.length > 1 && (

@@ -347,8 +347,8 @@ input, select, textarea { font: inherit; color: inherit; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 .marquee-row { display: flex; flex: none; }
 .marquee-item {
-  display: inline-flex; align-items: center; gap: clamp(18px, 3vw, 36px); padding: clamp(16px, 2vw, 24px) 0 clamp(16px, 2vw, 24px) clamp(18px, 3vw, 36px);
-  font-family: var(--f-display); font-weight: 800; font-size: clamp(26px, 4vw, 54px); text-transform: uppercase; line-height: 1;
+  display: inline-flex; align-items: center; gap: clamp(15px, 2.55vw, 30.5px); padding: clamp(13.5px, 1.7vw, 20.5px) 0 clamp(13.5px, 1.7vw, 20.5px) clamp(15px, 2.55vw, 30.5px);
+  font-family: var(--f-display); font-weight: 800; font-size: clamp(22px, 3.4vw, 46px); text-transform: uppercase; line-height: 1;
   font-variation-settings: 'wdth' 78; white-space: nowrap;
 }
 .marquee-dot { width: 0.42em; height: 0.42em; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px currentColor; }
@@ -400,7 +400,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .stack-num { font-family: var(--f-display); font-weight: 800; font-size: 18px; color: var(--c); }
 .stack-card h3 {
   margin: 18px 0 10px; font-family: var(--f-display); font-weight: 800; text-transform: uppercase;
-  font-size: clamp(40px, 6vw, 92px); line-height: 0.88; font-variation-settings: 'wdth' 78; letter-spacing: -0.01em;
+  font-size: clamp(48px, 6.8vw, 102px); line-height: 0.9; font-variation-settings: 'wdth' 75; letter-spacing: -0.02em;
 }
 .stack-card p { margin: 0 0 22px; font-size: clamp(16px, 1.4vw, 19px); max-width: 440px; color: var(--ink-2); }
 .stack-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 28px; }
@@ -970,7 +970,7 @@ a.c-card > span { position: absolute; top: 16px; right: 18px; opacity: 1; font-s
   .hero-split .hero-actions { justify-content: center; }
 }
 @media (max-width: 480px) {
-  .display { font-size: clamp(42px, 12.5vw, 56px); }
+  .display, .stack-card h3 { font-size: clamp(42px, 12.5vw, 56px); }
   .hero.hero-split { padding: 100px 0 34px; }
   .hero-split .hero-title { font-size: clamp(42px, 12.5vw, 56px); }
   .promo-slider.is-hero { border-radius: 22px; }

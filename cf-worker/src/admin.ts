@@ -422,7 +422,7 @@ export async function saveProduct(request: Request, env: Env) {
   }
 
   const name = requiredText(a.name, 80, "Name");
-  const description = requiredText(a.description, 2000, "Description");
+  const description = text(a.description ?? "", 2000, "Description");
   const badge = typeof a.badge === "string" && a.badge.trim() ? requiredText(a.badge, 20, "Badge") : null;
   const mockupShape = requiredText(a.mockupShape, 30, "Illustration");
   const isFeatured = a.isFeatured ? 1 : 0;

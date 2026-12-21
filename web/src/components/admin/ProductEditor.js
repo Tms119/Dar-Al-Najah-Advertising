@@ -144,8 +144,8 @@ export default function ProductEditor({ product, structure }) {
             <label className="a-field"><span>Web address</span>
               <div className="a-prefix"><em>/products/</em><input className="a-input" required maxLength={80} value={f.slug} onChange={(e) => { setSlugTouched(true); set('slug', slugify(e.target.value)); }} /></div>
             </label>
-            <label className="a-field"><span>Description</span>
-              <textarea className="a-input" rows={5} required maxLength={2000} value={f.description} onChange={(e) => set('description', e.target.value)} />
+            <label className="a-field"><span>Description <small>(optional)</small></span>
+              <textarea className="a-input" rows={5} maxLength={2000} value={f.description} onChange={(e) => set('description', e.target.value)} />
             </label>
             <div className="a-row3">
               <label className="a-field"><span>Badge (optional)</span><input className="a-input" maxLength={20} value={f.badge} onChange={(e) => set('badge', e.target.value)} placeholder="Bestseller" /></label>
